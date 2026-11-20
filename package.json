@@ -1,6 +1,6 @@
 {
   "name": "@neyu703/react-lib",
-  "version": "0.5.0-rc.2",
+  "version": "0.5.0-rc.3",
   "description": "Gemeinsame React-Komponenten, Tokens und Sass-Mixins für Programme",
   "private": true,
   "type": "module",
@@ -20,7 +20,8 @@
     "./scss/styles": "./scss/styles.scss",
     "./scss/mixins": "./scss/_mixins.scss",
     "./package.json": "./package.json",
-    "./search-field.css": "./dist/search-field.css"
+    "./search-field.css": "./dist/search-field.css",
+    "./scss/auth-gate": "./scss/auth-gate.scss"
   },
   "files": [
     "dist",
