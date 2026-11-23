@@ -30,7 +30,8 @@ textarea {
   touch-action: manipulation;
 }
 
-button {
+// Zero specificity, so the default look of `.button` (also :where) and any app rule wins
+:where(button) {
   background: none;
   border: 0;
   padding: 0;
