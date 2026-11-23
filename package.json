@@ -1,6 +1,6 @@
 {
   "name": "@neyu703/react-lib",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Gemeinsame React-Komponenten, Tokens und Sass-Mixins für KTE-Programme",
   "private": true,
   "type": "module",
