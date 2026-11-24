@@ -32,7 +32,7 @@ Modulgrenzen: Module importieren sich nicht gegenseitig außer über `index.ts` 
 
 Für den Einbau zuerst die [Anwendungsübersicht mit Beispielen](../README.md#einstieg-für-menschen-und-agenten) öffnen. Dieser Abschnitt beschreibt die gemeinsame Architektur.
 
-1. `pnpm add github:Neyu703/React-Lib#<Tag>` (Tags: `v0.5.1` stabil, `v0.5.0-rc.N` Vorabversion). Optional `pnpm add @reduxjs/toolkit react-redux` (Peers).
+1. `pnpm add github:Neyu703/react-lib#<Tag>` (Tags: `v0.5.1` stabil, `v0.5.0-rc.N` Vorabversion). Optional `pnpm add @reduxjs/toolkit react-redux` (Peers).
 2. Store: `{ [REACT_LIB_STATE_KEY]: reactLibReducer }` zu den eigenen Reducern. Ein Store für die ganze App, auch für das Anmelde-Gate.
 3. SCSS: `@use "@neyu703/react-lib/scss/base";` (Tokens, Reset) und `@use "@neyu703/react-lib/scss/styles";` vor den App-Stilen. Bei eigener Palette die benötigten Lib-Tokens auf die App-Variablen abbilden, etwa `--tint`, `--label-secondary`, `--bg-card` und für Statusanzeigen `--green`, `--orange`, `--red`. EXEBuilder bindet die Komponentenstile per SCSS ein und mappt die Farben in `frontend/src/styles/_tokens.scss`. Planner lädt die gebauten Komponentenstile in `main.tsx` vor dem eigenen SCSS. RenameTool begrenzt die Komponentenstile vorerst auf seine React-Bereiche.
 4. `configureReactLib({ ... })` **einmal mit allen Handlern** aufrufen: der Aufruf ersetzt alle Handler. Muss das Anmelde-Gate vorher laufen, wird `authApi` im frühen und im späteren Aufruf mitgegeben (Beispiel: `Planner/frontend/src/lib/reactLibHost.ts`).
@@ -55,7 +55,7 @@ REST-Basis ist **FastAPI überall**. Umgestellt: Planner, Schichtplan (schon Fas
 ## Release und Branches
 
 - Der gesamte Umbau läuft auf dem Branch **`react-lib-refactor`** in allen betroffenen Repos. Auf `main` liegt der Stand vor dem Umbau (die Lib-Tags bis `v0.4.0` und die gepushten Lib-Commits auf `main` sind bewusst nicht zurückgenommen, die alten Apps pinnen `v0.1.0`).
-- Lib-Release: Version in `package.json`, `pnpm build`, `pnpm test` (100 %), Commit inkl. `dist`, Tag `vX.Y.Z`, Push von Branch und Tag. Apps pinnen den Tag (`github:Neyu703/React-Lib#v0.5.1`), nie einen lokalen `file:`-Link.
+- Lib-Release: Version in `package.json`, `pnpm build`, `pnpm test` (100 %), Commit inkl. `dist`, Tag `vX.Y.Z`, Push von Branch und Tag. Apps pinnen den Tag (`github:Neyu703/react-lib#v0.5.1`), nie einen lokalen `file:`-Link.
 - Vor dem Merge in den jeweiligen Hauptbranch die App im Browser oder WebView2 prüfen und den Pin auf das gemeinsame Release umstellen. RenameTool verwendet `develop` als Hauptbranch.
 
 ## Stand der Repos (react-lib-refactor)
