@@ -1,6 +1,20 @@
-# React-Lib
+# Lib_ReactComponents
 
 Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anleitung verwendet den veröffentlichten Tag `v0.5.1`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen und den Umbaustand der Apps fest.
+
+## Schnellstart
+
+Repo: [Neyu703/react-lib](https://github.com/Neyu703/react-lib), Standard-Branch `develop`.
+
+```powershell
+git clone https://github.com/Neyu703/react-lib.git
+cd Lib_ReactComponents
+pnpm install --frozen-lockfile
+pnpm build
+pnpm test
+```
+
+Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.5.1"`.
 
 ## Einstieg für Menschen und Agenten
 
