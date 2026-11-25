@@ -9,7 +9,7 @@ Repo: [Neyu703/react-lib](https://github.com/Neyu703/react-lib), Standard-Branch
 ```powershell
 git clone https://github.com/Neyu703/react-lib.git
 cd Lib_ReactComponents
-pnpm install --frozen-lockfile
+.\setup.ps1   # pnpm install --frozen-lockfile (Node.js und pnpm aus Tools\Setup-Python)
 pnpm build
 pnpm test
 ```
