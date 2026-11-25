@@ -9,7 +9,7 @@ Repo: [KTE-Developers/Lib_ReactComponents](https://github.com/KTE-Developers/Lib
 ```powershell
 git clone https://github.com/KTE-Developers/Lib_ReactComponents.git
 cd Lib_ReactComponents
-pnpm install --frozen-lockfile
+.\setup.ps1   # pnpm install --frozen-lockfile (Node.js und pnpm aus Tools\Setup-Python)
 pnpm build
 pnpm test
 ```
