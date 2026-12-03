@@ -1,7 +1,29 @@
 import { useState } from "react";
 import { DialogFrame, Modal } from "../dialogs/index.js";
 import { reactLibHandlers } from "../../core/host.js";
-import type { UpdateInfo } from "./types.js";
+import type { ChangelogEntry, UpdateInfo } from "./types.js";
+
+/** Entry text for the update list: {tab|Label} (a link in the changelog dialog) shows as its plain label. */
+const plain = (text: string): string => text.replace(/\{\w+\|([^}]+)\}/g, "$1");
+
+function UpdateNotes({ notes }: { notes: ChangelogEntry[] }) {
+  return (
+    <div
+      id="update-notes"
+      className="update-notes"
+    >
+      <p className="muted">Neu seit deiner Version</p>
+      <ul>
+        {notes.map((note, index) => (
+          <li key={`${note.date}-${note.group}-${note.title}-${index}`}>
+            <span className="muted">{note.date.slice(0, 6)}</span> <strong>{note.title || note.group}</strong>
+            <div>{plain(note.text)}</div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function UpdateDialog({
   info,
@@ -78,6 +100,7 @@ export function UpdateDialog({
             ? "Das Installationsfenster übernimmt, dieses Fenster schließt sich gleich. Bitte nicht schließen."
             : `Eine neue Version (${info.info}) ist da. Jetzt aktualisieren?`}
         </p>
+        {!started && info.notes?.length ? <UpdateNotes notes={info.notes} /> : null}
         {error ? (
           <p
             id="update-error"

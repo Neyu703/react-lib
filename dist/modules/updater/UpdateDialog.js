@@ -2,6 +2,11 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import { useState } from "react";
 import { DialogFrame, Modal } from "../dialogs/index.js";
 import { reactLibHandlers } from "../../core/host.js";
+/** Entry text for the update list: {tab|Label} (a link in the changelog dialog) shows as its plain label. */
+const plain = (text) => text.replace(/\{\w+\|([^}]+)\}/g, "$1");
+function UpdateNotes({ notes }) {
+    return (_jsxs("div", { id: "update-notes", className: "update-notes", children: [_jsx("p", { className: "muted", children: "Neu seit deiner Version" }), _jsx("ul", { children: notes.map((note, index) => (_jsxs("li", { children: [_jsx("span", { className: "muted", children: note.date.slice(0, 6) }), " ", _jsx("strong", { children: note.title || note.group }), _jsx("div", { children: plain(note.text) })] }, `${note.date}-${note.group}-${note.title}-${index}`))) })] }));
+}
 export function UpdateDialog({ info, onClose, }) {
     const [silence, setSilence] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -30,5 +35,5 @@ export function UpdateDialog({ info, onClose, }) {
                 onClose(silence);
         }, children: _jsxs(DialogFrame, { id: "update-form", titleId: "update-title", title: "Neue Version verf\u00FCgbar", onSubmit: (event) => event.preventDefault(), actions: _jsxs(_Fragment, { children: [silence ? null : (_jsx("button", { type: "button", id: "update-later", disabled: busy, onClick: () => onClose(false), children: "Sp\u00E4ter" })), _jsx("button", { type: "button", id: "update-now", className: "primary", disabled: busy, onClick: () => (silence ? onClose(true) : void now()), children: silence ? "Schließen" : retry ? "Erneut versuchen" : "Jetzt aktualisieren" })] }), children: [_jsx("p", { id: "update-text", children: started
                         ? "Das Installationsfenster übernimmt, dieses Fenster schließt sich gleich. Bitte nicht schließen."
-                        : `Eine neue Version (${info.info}) ist da. Jetzt aktualisieren?` }), error ? (_jsx("p", { id: "update-error", className: "muted", children: error })) : null, _jsxs("label", { className: "check-row", children: [_jsx("input", { type: "checkbox", id: "update-silence", checked: silence, onChange: (event) => setSilence(event.target.checked) }), " ", "Bis zum n\u00E4chsten Start nicht mehr fragen"] })] }) }));
+                        : `Eine neue Version (${info.info}) ist da. Jetzt aktualisieren?` }), !started && info.notes?.length ? _jsx(UpdateNotes, { notes: info.notes }) : null, error ? (_jsx("p", { id: "update-error", className: "muted", children: error })) : null, _jsxs("label", { className: "check-row", children: [_jsx("input", { type: "checkbox", id: "update-silence", checked: silence, onChange: (event) => setSilence(event.target.checked) }), " ", "Bis zum n\u00E4chsten Start nicht mehr fragen"] })] }) }));
 }

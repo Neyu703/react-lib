@@ -1173,6 +1173,33 @@ dialog label {
   width: min(600px, 94vw);
 }
 
+.update-notes {
+  margin-top: 12px;
+}
+
+.update-notes > p {
+  margin: 0 0 4px;
+  font-size: 12px;
+}
+
+.update-notes ul {
+  margin: 0;
+  padding: 8px 12px;
+  max-height: 180px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.update-notes li + li {
+  margin-top: 8px;
+}
+
+.update-notes li > div {
+  font-size: 13px;
+}
+
 #changelog-entries {
   max-height: 55vh;
   overflow-y: auto;

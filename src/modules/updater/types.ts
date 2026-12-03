@@ -10,6 +10,8 @@ export interface UpdateStatus {
 export interface UpdateInfo {
   state: string;
   info: string;
+  /** What is new since the running build (newest first); the dialog lists it when present. */
+  notes?: ChangelogEntry[];
 }
 
 export interface ChangelogEntry {

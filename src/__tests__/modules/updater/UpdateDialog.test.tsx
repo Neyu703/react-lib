@@ -38,6 +38,43 @@ beforeEach(() => {
   configureReactLib({ startUpdate: postMock });
 });
 
+describe("UpdateDialog notes", () => {
+  const notes = [
+    { group: "Plan", date: "03.12.2026", title: "Tauschen", text: "Neu: {plan|Plan} tauschen." },
+    { group: "Plan", date: "02.12.2026", title: "", text: "Ohne Titel." },
+  ];
+
+  it("lists what is new, with tab links as plain text and the group for entries without a title", () => {
+    render(
+      <UpdateDialog
+        info={{ ...info, notes }}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Neu seit deiner Version")).toBeInTheDocument();
+    expect(screen.getByText("Tauschen")).toBeInTheDocument();
+    expect(screen.getByText("Neu: Plan tauschen.")).toBeInTheDocument();
+    expect(screen.getByText("Plan")).toBeInTheDocument();
+  });
+
+  it("shows no list without notes", () => {
+    open();
+    expect(screen.queryByText("Neu seit deiner Version")).toBeNull();
+  });
+
+  it("hides the list once the installation started", async () => {
+    postMock.mockResolvedValue({ state: "restarting", message: "" });
+    render(
+      <UpdateDialog
+        info={{ ...info, notes }}
+        onClose={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Jetzt aktualisieren" }));
+    await waitFor(() => expect(screen.queryByText("Neu seit deiner Version")).toBeNull());
+  });
+});
+
 describe("UpdateDialog", () => {
   it("offers Später and Jetzt aktualisieren by default", () => {
     open();
