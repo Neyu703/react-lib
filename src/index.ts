@@ -1,7 +1,23 @@
 export { Segmented } from './Segmented.js'
 export { IconButton, type IconName } from './IconButton.js'
-export { CheckIcon, CloseIcon, EditIcon, ExitIcon, PlusIcon, RefreshIcon, SwapIcon, TrashIcon } from './icons.js'
-export { Button } from './Button.js'
+export {
+  CheckIcon,
+  CloseIcon,
+  EditIcon,
+  ExitIcon,
+  GridIcon,
+  PanelIcon,
+  PlusIcon,
+  RefreshIcon,
+  ServerIcon,
+  SlidersIcon,
+  SwapIcon,
+  TerminalIcon,
+  TrashIcon,
+  WrenchIcon,
+} from './icons.js'
+export { Button, type ButtonBadge, type ButtonSize, type ButtonVariant } from './Button.js'
+export { Sidebar } from './Sidebar.js'
 export { StatusPill } from './StatusPill.js'
 export { Select } from './Select.js'
 export { InfoTip } from './InfoTip.js'

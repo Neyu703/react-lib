@@ -11,7 +11,7 @@ describe("Button", () => {
     expect(button.className).toBe("button button-secondary");
   });
 
-  it.each(["primary", "secondary", "danger"] as const)("applies the %s variant", (variant) => {
+  it.each(["primary", "secondary", "danger", "danger-outline"] as const)("applies the %s variant", (variant) => {
     render(<Button variant={variant}>X</Button>);
     expect(screen.getByRole("button")).toHaveClass(`button-${variant}`);
   });
@@ -26,6 +26,21 @@ describe("Button", () => {
       </Button>,
     );
     expect(screen.getByRole("button").className).toBe("button button-secondary button-small wide");
+  });
+
+  it("applies the big size", () => {
+    render(<Button size="big">X</Button>);
+    expect(screen.getByRole("button").className).toBe("button button-secondary button-big");
+  });
+
+  it.each(["attention", "ready"] as const)("marks the %s badge", (badge) => {
+    render(<Button badge={badge}>X</Button>);
+    expect(screen.getByRole("button").className).toBe(`button button-secondary button-${badge}`);
+  });
+
+  it("is a toggle with aria-pressed", () => {
+    render(<Button aria-pressed="true">X</Button>);
+    expect(screen.getByRole("button", { pressed: true })).toBeInTheDocument();
   });
 
   it("passes native attributes through", async () => {

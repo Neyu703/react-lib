@@ -1,0 +1,147 @@
+// Collapsible side navigation (Sidebar plus a vertical Tabs inside). Widths: --sidebar-width / --sidebar-width-collapsed.
+.sidebar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: var(--sidebar-width, 176px);
+  padding: 8px;
+  border-right: 1px solid var(--separator);
+  overflow: hidden;
+  transition: width 180ms ease;
+
+  .tabs {
+    gap: 2px;
+    overflow: visible;
+    border-bottom: 0;
+  }
+
+  .tab {
+    width: 100%;
+    min-height: 36px;
+    padding: 0 12px;
+    justify-content: flex-start;
+    border: 0;
+    border-radius: var(--radius-control, 8px);
+    font-weight: 500;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+
+    > svg {
+      flex: none;
+      width: 18px;
+      height: 18px;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--fill-hover);
+      }
+    }
+
+    &:active {
+      background: var(--fill-hover);
+    }
+
+    &[aria-selected="true"] {
+      background: color-mix(in srgb, var(--tint) 14%, transparent);
+      color: var(--tint);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+}
+
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--separator);
+  border-radius: var(--radius-control, 8px) var(--radius-control, 8px) 0 0;
+  background: none;
+  color: var(--label-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease;
+
+  > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--fill-hover);
+      color: var(--label);
+    }
+  }
+
+  &:active {
+    background: var(--fill-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: -2px;
+  }
+}
+
+// Collapsed, or a narrow window: icons only
+.sidebar-collapsed {
+  width: var(--sidebar-width-collapsed, 56px);
+
+  .tab {
+    justify-content: center;
+    padding: 0;
+
+    > span {
+      display: none;
+    }
+  }
+
+  .sidebar-toggle {
+    justify-content: center;
+    padding: 0;
+
+    > span {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .sidebar {
+    width: var(--sidebar-width-collapsed, 56px);
+
+    .tab {
+      justify-content: center;
+      padding: 0;
+
+      > span {
+        display: none;
+      }
+    }
+  }
+
+  .sidebar-toggle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar .tab,
+  .sidebar-toggle {
+    transition: none;
+  }
+}

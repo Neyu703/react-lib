@@ -57,3 +57,39 @@ export const ExitIcon = () => (
     <path d="M6.5 2.5h-3v11h3M6 8h7.5M11 5.5L13.5 8 11 10.5" />
   </svg>
 );
+
+export const TerminalIcon = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M4 3h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM5 6.5l2 1.5-2 1.5M8.5 10H11" />
+  </svg>
+);
+
+export const SlidersIcon = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M2.5 5h6.1M11.4 5h2.1M2.5 11h2.1M7.4 11h6.1M8.6 5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M4.6 11a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0" />
+  </svg>
+);
+
+export const PanelIcon = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M4 3h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM6.3 3v10" />
+  </svg>
+);
+
+export const WrenchIcon = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M9.7 4.3a2.7 2.7 0 0 0 3.3 3.3l-6.6 6.6a1.4 1.4 0 0 1-2-2l6.6-6.6A2.7 2.7 0 0 0 9.7 4.3z" />
+  </svg>
+);
+
+export const GridIcon = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M3.5 2.5h2.5a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1zM10 2.5h2.5a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1zM3.5 9h2.5a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM10 9h2.5a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1z" />
+  </svg>
+);
+
+export const ServerIcon = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M3.5 2.5h9A1.5 1.5 0 0 1 14 4v1a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 5V4a1.5 1.5 0 0 1 1.5-1.5zM3.5 9h9a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-1A1.5 1.5 0 0 1 3.5 9zM5 4.5h.01M5 11h.01" />
+  </svg>
+);

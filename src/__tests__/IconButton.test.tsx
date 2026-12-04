@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { IconButton, type IconName } from "../index.js";
 
-const ICONS: IconName[] = ["edit", "trash", "save", "close", "plus", "swap", "refresh", "exit"];
+const ICONS: IconName[] = ["edit", "trash", "save", "close", "plus", "swap", "refresh", "exit", "terminal", "sliders", "panel", "wrench", "grid", "server"];
 
 describe("IconButton", () => {
   it.each(ICONS)("draws the %s icon as one svg path", (icon) => {

@@ -1,3 +1,6 @@
+@use "button-states" as *;
+
+// Square icon button; states (hover, press, toggled with aria-pressed, focus, disabled) as for .button
 .icon-button {
   display: inline-grid;
   place-items: center;
@@ -5,14 +8,11 @@
   min-height: 34px;
   padding: 0;
   line-height: 0;
-}
+  cursor: pointer;
 
-// Default look at zero specificity, so an app's own button rules win
-:where(.icon-button) {
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-control, 8px);
-  background: var(--bg-card);
-  color: var(--label);
+  @include button-states;
+  @include button-look;
+  @include button-colors(var(--bg-card));
 }
 
 // Icon plus visible text

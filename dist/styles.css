@@ -113,13 +113,55 @@
   min-height: 34px;
   padding: 0;
   line-height: 0;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
 }
-
+.icon-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.icon-button[aria-pressed=true] {
+  --button-bg: color-mix(in srgb, var(--tint) 14%, transparent);
+  --button-border: var(--tint);
+  --button-border-hover: var(--tint);
+  --button-color: var(--tint);
+  --button-bg-hover: color-mix(in srgb, var(--tint) 22%, transparent);
+  --button-bg-active: color-mix(in srgb, var(--tint) 30%, transparent);
+}
+.icon-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.icon-button:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-button {
+    transition: none;
+  }
+}
 :where(.icon-button) {
-  border: 1px solid var(--separator);
+  border: 1px solid var(--button-border);
   border-radius: var(--radius-control, 8px);
-  background: var(--bg-card);
-  color: var(--label);
+  background: var(--button-bg);
+  color: var(--button-color);
+}
+@media (hover: hover) {
+  :where(.icon-button:hover:not(:disabled)) {
+    border-color: var(--button-border-hover);
+    background: var(--button-bg-hover);
+  }
+}
+:where(.icon-button:active:not(:disabled)) {
+  background: var(--button-bg-active);
+}
+:where(.icon-button) {
+  --button-bg: var(--bg-card);
+  --button-border: var(--control-border, var(--separator));
+  --button-color: var(--label);
+  --button-bg-hover: var(--fill-hover);
+  --button-border-hover: var(--button-border);
+  --button-bg-active: color-mix(in srgb, var(--label) 14%, var(--bg-card));
 }
 
 .icon-button.icon-button-text {
@@ -1443,6 +1485,7 @@ dialog label {
 }
 
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1451,11 +1494,22 @@ dialog label {
   padding: 0 16px;
   font: inherit;
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 140ms ease, opacity 140ms ease;
+  user-select: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
 }
 .button:active:not(:disabled) {
-  opacity: 0.7;
+  transform: translateY(1px);
+}
+.button[aria-pressed=true] {
+  --button-bg: color-mix(in srgb, var(--tint) 14%, transparent);
+  --button-border: var(--tint);
+  --button-border-hover: var(--tint);
+  --button-color: var(--tint);
+  --button-bg-hover: color-mix(in srgb, var(--tint) 22%, transparent);
+  --button-bg-active: color-mix(in srgb, var(--tint) 30%, transparent);
 }
 .button:disabled {
   opacity: 0.45;
@@ -1465,35 +1519,119 @@ dialog label {
   outline: 2px solid var(--tint);
   outline-offset: 2px;
 }
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+:where(.button) {
+  border: 1px solid var(--button-border);
+  border-radius: var(--radius-control, 8px);
+  background: var(--button-bg);
+  color: var(--button-color);
+}
+@media (hover: hover) {
+  :where(.button:hover:not(:disabled)) {
+    border-color: var(--button-border-hover);
+    background: var(--button-bg-hover);
+  }
+}
+:where(.button:active:not(:disabled)) {
+  background: var(--button-bg-active);
+}
+:where(.button) {
+  --button-bg: var(--fill);
+  --button-border: var(--control-border, var(--separator));
+  --button-color: var(--label);
+  --button-bg-hover: var(--fill-hover);
+  --button-border-hover: var(--button-border);
+  --button-bg-active: color-mix(in srgb, var(--label) 14%, var(--bg-card));
+}
 .button.button-small {
   min-height: 30px;
   padding: 0 10px;
   font-size: 13px;
 }
-
-:where(.button) {
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-control, 8px);
-  background: var(--fill);
-  color: var(--label);
-}
-
-:where(.button-secondary:hover:not(:disabled)) {
-  background: var(--fill-hover);
+.button.button-big {
+  min-height: calc(var(--tap-target, 36px) + 4px);
+  padding: 0 20px;
 }
 
 :where(.button-primary) {
-  border-color: transparent;
-  background: var(--tint);
-  color: var(--on-tint);
+  --button-bg: var(--tint);
+  --button-border: transparent;
+  --button-color: var(--on-tint);
+  --button-bg-hover: color-mix(in srgb, var(--tint) 88%, var(--label));
+  --button-bg-active: color-mix(in srgb, var(--tint) 76%, var(--label));
 }
 
 :where(.button-danger) {
-  border-color: transparent;
-  background: var(--red);
-  color: var(--on-tint);
+  --button-bg: var(--red);
+  --button-border: transparent;
+  --button-color: var(--on-tint);
+  --button-bg-hover: color-mix(in srgb, var(--red) 88%, var(--label));
+  --button-bg-active: color-mix(in srgb, var(--red) 76%, var(--label));
 }
 
+:where(.button-danger-outline) {
+  --button-bg: var(--bg-card);
+  --button-border: color-mix(in srgb, var(--red) 70%, var(--bg-card));
+  --button-color: var(--red);
+  --button-bg-hover: color-mix(in srgb, var(--red) 12%, var(--bg-card));
+  --button-border-hover: var(--red);
+  --button-bg-active: color-mix(in srgb, var(--red) 22%, var(--bg-card));
+}
+
+.button-primary:disabled {
+  filter: saturate(0.5);
+}
+
+.button.button-attention {
+  --button-border: var(--orange);
+}
+
+.button.button-ready {
+  --button-border: var(--green);
+}
+
+.button-attention::after,
+.button-ready::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg-card);
+  pointer-events: none;
+}
+
+.button-attention::after {
+  background: var(--orange);
+  animation: button-badge-pulse 2s ease-in-out infinite;
+}
+
+.button-ready::after {
+  background: var(--green);
+}
+
+.button-attention:disabled::after,
+.button-ready:disabled::after {
+  opacity: 0.6;
+  animation: none;
+}
+
+@keyframes button-badge-pulse {
+  50% {
+    transform: scale(1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button-attention::after {
+    animation: none;
+  }
+}
 .status-pill {
   display: inline-flex;
   align-items: center;
@@ -1603,4 +1741,127 @@ label.float > .select {
   font-size: 11px;
   line-height: 18px;
   text-align: center;
+}
+
+.sidebar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: var(--sidebar-width, 176px);
+  padding: 8px;
+  border-right: 1px solid var(--separator);
+  overflow: hidden;
+  transition: width 180ms ease;
+}
+.sidebar .tabs {
+  gap: 2px;
+  overflow: visible;
+  border-bottom: 0;
+}
+.sidebar .tab {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  justify-content: flex-start;
+  border: 0;
+  border-radius: var(--radius-control, 8px);
+  font-weight: 500;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.sidebar .tab > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+@media (hover: hover) {
+  .sidebar .tab:hover {
+    background: var(--fill-hover);
+  }
+}
+.sidebar .tab:active {
+  background: var(--fill-hover);
+}
+.sidebar .tab[aria-selected=true] {
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  color: var(--tint);
+}
+.sidebar .tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--separator);
+  border-radius: var(--radius-control, 8px) var(--radius-control, 8px) 0 0;
+  background: none;
+  color: var(--label-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+.sidebar-toggle > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+@media (hover: hover) {
+  .sidebar-toggle:hover {
+    background: var(--fill-hover);
+    color: var(--label);
+  }
+}
+.sidebar-toggle:active {
+  background: var(--fill-hover);
+}
+.sidebar-toggle:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: -2px;
+}
+
+.sidebar-collapsed {
+  width: var(--sidebar-width-collapsed, 56px);
+}
+.sidebar-collapsed .tab {
+  justify-content: center;
+  padding: 0;
+}
+.sidebar-collapsed .tab > span {
+  display: none;
+}
+.sidebar-collapsed .sidebar-toggle {
+  justify-content: center;
+  padding: 0;
+}
+.sidebar-collapsed .sidebar-toggle > span {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .sidebar {
+    width: var(--sidebar-width-collapsed, 56px);
+  }
+  .sidebar .tab {
+    justify-content: center;
+    padding: 0;
+  }
+  .sidebar .tab > span {
+    display: none;
+  }
+  .sidebar-toggle {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar .tab,
+  .sidebar-toggle {
+    transition: none;
+  }
 }
