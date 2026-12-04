@@ -1,4 +1,10 @@
+@use "button-states" as *;
+
+// Text button. Variants: secondary (default), primary, danger (solid), danger-outline; sizes: small, big;
+// badges: attention (warning outline plus pulsing dot: "this has work to do"), ready (green dot: "press it right away").
+// Toggled with aria-pressed="true". Look and hover sit at zero specificity (see _button-states.scss).
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -7,52 +13,101 @@
   padding: 0 16px;
   font: inherit;
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
-  transition:
-    background-color 140ms ease,
-    opacity 140ms ease;
+  user-select: none;
 
-  &:active:not(:disabled) {
-    opacity: 0.7;
-  }
-
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--tint);
-    outline-offset: 2px;
-  }
+  @include button-states;
+  @include button-look;
+  @include button-colors(var(--fill));
 
   &.button-small {
     min-height: 30px;
     padding: 0 10px;
     font-size: 13px;
   }
-}
 
-// Default look at zero specificity, so an app's own button rules win
-:where(.button) {
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-control, 8px);
-  background: var(--fill);
-  color: var(--label);
-}
-
-:where(.button-secondary:hover:not(:disabled)) {
-  background: var(--fill-hover);
+  &.button-big {
+    min-height: calc(var(--tap-target, 36px) + 4px);
+    padding: 0 20px;
+  }
 }
 
 :where(.button-primary) {
-  border-color: transparent;
-  background: var(--tint);
-  color: var(--on-tint);
+  --button-bg: var(--tint);
+  --button-border: transparent;
+  --button-color: var(--on-tint);
+  --button-bg-hover: color-mix(in srgb, var(--tint) 88%, var(--label));
+  --button-bg-active: color-mix(in srgb, var(--tint) 76%, var(--label));
 }
 
 :where(.button-danger) {
-  border-color: transparent;
-  background: var(--red);
-  color: var(--on-tint);
+  --button-bg: var(--red);
+  --button-border: transparent;
+  --button-color: var(--on-tint);
+  --button-bg-hover: color-mix(in srgb, var(--red) 88%, var(--label));
+  --button-bg-active: color-mix(in srgb, var(--red) 76%, var(--label));
+}
+
+:where(.button-danger-outline) {
+  --button-bg: var(--bg-card);
+  --button-border: color-mix(in srgb, var(--red) 70%, var(--bg-card));
+  --button-color: var(--red);
+  --button-bg-hover: color-mix(in srgb, var(--red) 12%, var(--bg-card));
+  --button-border-hover: var(--red);
+  --button-bg-active: color-mix(in srgb, var(--red) 22%, var(--bg-card));
+}
+
+.button-primary:disabled {
+  filter: saturate(0.5);
+}
+
+// Badges: the ring keeps the dot readable on any background
+.button.button-attention {
+  --button-border: var(--orange);
+}
+
+.button.button-ready {
+  --button-border: var(--green);
+}
+
+.button-attention::after,
+.button-ready::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg-card);
+  pointer-events: none;
+}
+
+.button-attention::after {
+  background: var(--orange);
+  animation: button-badge-pulse 2s ease-in-out infinite;
+}
+
+.button-ready::after {
+  background: var(--green);
+}
+
+.button-attention:disabled::after,
+.button-ready:disabled::after {
+  opacity: 0.6;
+  animation: none;
+}
+
+@keyframes button-badge-pulse {
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button-attention::after {
+    animation: none;
+  }
 }

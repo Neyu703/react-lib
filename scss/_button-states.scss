@@ -1,0 +1,72 @@
+// Shared look and states of text buttons (.button) and icon buttons (.icon-button).
+// The colours come from the --button-* variables, which a variant sets; the states only read them.
+// Everything that paints (border, background, colour, hover, press) sits at zero specificity (:where), so an app's own rules win.
+
+@mixin button-look {
+  :where(&) {
+    border: 1px solid var(--button-border);
+    border-radius: var(--radius-control, 8px);
+    background: var(--button-bg);
+    color: var(--button-color);
+  }
+
+  // Hover only with a pointer; a disabled button gives no feedback
+  @media (hover: hover) {
+    :where(&:hover:not(:disabled)) {
+      border-color: var(--button-border-hover);
+      background: var(--button-bg-hover);
+    }
+  }
+
+  :where(&:active:not(:disabled)) {
+    background: var(--button-bg-active);
+  }
+}
+
+@mixin button-states {
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 140ms ease;
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  // Toggled (aria-pressed="true"): stays highlighted, e.g. while the panel it opens is shown
+  &[aria-pressed="true"] {
+    --button-bg: color-mix(in srgb, var(--tint) 14%, transparent);
+    --button-border: var(--tint);
+    --button-border-hover: var(--tint);
+    --button-color: var(--tint);
+    --button-bg-hover: color-mix(in srgb, var(--tint) 22%, transparent);
+    --button-bg-active: color-mix(in srgb, var(--tint) 30%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// Variable defaults of the plain (secondary) look; variants override them
+@mixin button-colors($background) {
+  :where(&) {
+    --button-bg: #{$background};
+    --button-border: var(--control-border, var(--separator));
+    --button-color: var(--label);
+    --button-bg-hover: var(--fill-hover);
+    --button-border-hover: var(--button-border);
+    --button-bg-active: color-mix(in srgb, var(--label) 14%, var(--bg-card));
+  }
+}

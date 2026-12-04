@@ -76,9 +76,10 @@ Alle folgenden Exporte kommen direkt aus `@neyu703/react-lib`. Werte aus einem E
 
 | Export | Einsatz und Vertrag |
 |---|---|
-| `Button` | Textbutton. `variant` ist `primary`, `secondary` (Standard) oder `danger`. `size` ist `normal` oder `small`. Native Button-Props gelten weiter. Standardtyp ist `button`. Für ein Formular gezielt `type="submit"` setzen. |
-| `IconButton` | Pflicht-Props `icon` und `label`. `label` ist zugänglicher Name und Tooltip. `text` ergänzt sichtbaren Text. `IconName` erlaubt `edit`, `trash`, `save`, `close`, `plus`, `swap`, `refresh` und `exit`. Gestaltungsklassen sind etwa `primary` und `danger-solid`. |
-| Icons | `CheckIcon`, `CloseIcon`, `EditIcon`, `ExitIcon`, `PlusIcon`, `RefreshIcon`, `SwapIcon` und `TrashIcon` können direkt in eigener Darstellung verwendet werden. Bei einer Aktion die Beschriftung am Button anbringen. |
+| `Button` | Textbutton. `variant` ist `primary`, `secondary` (Standard), `danger` (gefüllt) oder `danger-outline`. `size` ist `normal`, `small` oder `big`. `badge="attention"` (Warnrand, pulsierender Punkt: hier gibt es zu tun) oder `"ready"` (grüner Punkt: sofort startbar). Mit `aria-pressed` wird er zum Umschalter. Zustände: Hover, gedrückt, umgeschaltet, Tastaturfokus, deaktiviert. Native Button-Props gelten weiter. Standardtyp ist `button`. Für ein Formular gezielt `type="submit"` setzen. |
+| `IconButton` | Pflicht-Props `icon` und `label`. `label` ist zugänglicher Name und Tooltip. `text` ergänzt sichtbaren Text. `IconName` erlaubt `edit`, `trash`, `save`, `close`, `plus`, `swap`, `refresh`, `exit`, `terminal`, `sliders`, `panel`, `wrench`, `grid` und `server`. Gestaltungsklassen sind etwa `primary` und `danger-solid`. Hover, gedrückt, `aria-pressed` (Umschalter), Fokus und deaktiviert wie beim `Button`. |
+| Icons | `CheckIcon`, `CloseIcon`, `EditIcon`, `ExitIcon`, `GridIcon`, `PanelIcon`, `PlusIcon`, `RefreshIcon`, `ServerIcon`, `SlidersIcon`, `SwapIcon`, `TerminalIcon`, `TrashIcon` und `WrenchIcon` können direkt in eigener Darstellung verwendet werden. Bei einer Aktion die Beschriftung am Button anbringen. |
+| `Sidebar` | Einklappbare Seitenleiste: Umschalter oben, darunter die Navigation, meist `<Tabs orientation="vertical" … />` mit `icon` je Tab. Pflicht-Props `label`, `collapsed` und `onToggle`; der Zustand gehört der App (z. B. in `localStorage` oder Redux). Eingeklappt bleiben nur die Icons, unter 640 px immer. Texte über `toggleText`, `collapseLabel` und `expandLabel`. Breiten über `--sidebar-width` und `--sidebar-width-collapsed`. |
 | `StatusPill` | Kurzer Status mit Inhalt und `tone="ok"`, `"warn"`, `"fail"` oder `"neutral"`. `live` setzt `role="status"`, etwa für ein Ergebnis nach einem Abruf. |
 | `InfoTip` | Kleiner visueller Infohinweis neben einer Überschrift. Pflichtangaben und Formularfehler zusätzlich direkt im Formular anzeigen. |
 | `WizardSteps` | Zeigt `steps: string[]` an. `current` ist nullbasiert. Die App steuert Weiter, Zurück und Validierung. |
@@ -422,7 +423,7 @@ Eine Sass-App lädt Tokens und Reset zuerst, dann Komponentenstile und zuletzt d
 | `@neyu703/react-lib/scss/base` / `@neyu703/react-lib/base.css` | Tokens, Reset und `.container`. `base.css` ist die gebaute Variante für Projekte ohne Sass. |
 | `@neyu703/react-lib/scss/styles` / `@neyu703/react-lib/styles.css` | Alle Komponentenstile. In Projekten ohne Sass CSS-Imports am Browser-Einstieg verwenden. |
 | `@neyu703/react-lib/scss/auth-gate` | Nur die Styles für die Anmeldemaske bei Sass-Nutzung. |
-| `@neyu703/react-lib/scss/mixins` | Sass-Helfer für Typografie (`title-large`, `title`, `headline`, `body`, `subhead`, `footnote`), Eingabeziele (`tap-target`), Flächen und Layouts (`card`, `card-section`, `tile`, `two-column-grid`, `grouped-list`, `filled-button`). Benötigen die Basis-Tokens. |
+| `@neyu703/react-lib/scss/mixins` | Sass-Helfer für Typografie (`title-large`, `title`, `headline`, `body`, `subhead`, `footnote`), Eingabeziele (`tap-target`), Flächen und Layouts (`chevron` und `chevron-closed` für den Auf-/Zuklapp-Pfeil eines Titels (im `::before`), `card`, `card-section`, `tile`, `two-column-grid`, `grouped-list`, `filled-button`). Benötigen die Basis-Tokens. |
 | `@neyu703/react-lib/search-field.css` | Gebautes CSS für eine eigenständige Suche. Planner kopiert es für seine statische Hilfe beim App-Build. |
 | `@neyu703/react-lib/package.json` | Versions- und Paketmetadaten zur Diagnose. |
 

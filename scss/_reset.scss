@@ -21,10 +21,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-button,
-input,
-select,
-textarea {
+// Zero specificity: a class rule such as `.button-primary { color }` must win over the inherited colour
+:where(button, input, select, textarea) {
   font: inherit;
   color: inherit;
   touch-action: manipulation;

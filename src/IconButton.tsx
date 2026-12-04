@@ -1,5 +1,20 @@
 import type { ButtonHTMLAttributes } from "react";
-import { CheckIcon, CloseIcon, EditIcon, ExitIcon, PlusIcon, RefreshIcon, SwapIcon, TrashIcon } from "./icons.js";
+import {
+  CheckIcon,
+  CloseIcon,
+  EditIcon,
+  ExitIcon,
+  GridIcon,
+  PanelIcon,
+  PlusIcon,
+  RefreshIcon,
+  ServerIcon,
+  SlidersIcon,
+  SwapIcon,
+  TerminalIcon,
+  TrashIcon,
+  WrenchIcon,
+} from "./icons.js";
 
 const ICONS = {
   edit: EditIcon,
@@ -10,6 +25,12 @@ const ICONS = {
   swap: SwapIcon,
   refresh: RefreshIcon,
   exit: ExitIcon,
+  terminal: TerminalIcon,
+  sliders: SlidersIcon,
+  panel: PanelIcon,
+  wrench: WrenchIcon,
+  grid: GridIcon,
+  server: ServerIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;
@@ -19,7 +40,7 @@ type Props = { icon: IconName; label: string; text?: string } & Omit<
   "aria-label" | "title" | "children"
 >;
 
-/** A square button with an icon instead of text (or, with `text`, icon plus visible text); the label is its accessible name and its tooltip. Use `primary` for save/add, `danger-solid` for delete. */
+/** A square button with an icon instead of text (or, with `text`, icon plus visible text); the label is its accessible name and its tooltip. Use `primary` for save/add, `danger-solid` for delete. `aria-pressed` makes it a toggle. */
 export function IconButton({ icon, label, text, className, type = "button", ...rest }: Props) {
   const Icon = ICONS[icon];
   return (

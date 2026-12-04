@@ -1,6 +1,21 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { CheckIcon, CloseIcon, EditIcon, ExitIcon, PlusIcon, RefreshIcon, SwapIcon, TrashIcon } from "../index.js";
+import {
+  CheckIcon,
+  CloseIcon,
+  EditIcon,
+  ExitIcon,
+  GridIcon,
+  PanelIcon,
+  PlusIcon,
+  RefreshIcon,
+  ServerIcon,
+  SlidersIcon,
+  SwapIcon,
+  TerminalIcon,
+  TrashIcon,
+  WrenchIcon,
+} from "../index.js";
 
 describe("icons", () => {
   it.each([
@@ -12,6 +27,12 @@ describe("icons", () => {
     ["CloseIcon", CloseIcon],
     ["RefreshIcon", RefreshIcon],
     ["ExitIcon", ExitIcon],
+    ["TerminalIcon", TerminalIcon],
+    ["SlidersIcon", SlidersIcon],
+    ["PanelIcon", PanelIcon],
+    ["WrenchIcon", WrenchIcon],
+    ["GridIcon", GridIcon],
+    ["ServerIcon", ServerIcon],
   ])("%s is a decorative 16px stroke icon", (_name, Icon) => {
     const { container } = render(<Icon />);
     const svg = container.querySelector("svg") as SVGElement;
