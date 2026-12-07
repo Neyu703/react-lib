@@ -26,6 +26,7 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
     }, [text]);
     function format(marker) {
         const input = editor.current;
+        /* v8 ignore next -- @preserve: type guard, the textarea is mounted whenever a format button is */
         if (!input)
             return;
         let start = input.selectionStart;
@@ -34,6 +35,9 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
             start = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
         if (marker === "- " && end > start && text[end - 1] === "\n")
             end -= 1;
+        // Whole lines only: a cursor inside an existing "- " must see the marker.
+        if (marker === "- ")
+            end = text.indexOf("\n", end) === -1 ? text.length : text.indexOf("\n", end);
         const selected = text.slice(start, end);
         const replacement = selected.split("\n").map((line) => {
             if (marker === "- ")
