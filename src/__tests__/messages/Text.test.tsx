@@ -59,3 +59,28 @@ it("shows a fallback for an unavailable preview", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Vorschau laden" }));
   expect(await screen.findByText("Keine Vorschau verfügbar.")).toBeVisible();
 });
+
+it("skips an address that cannot be parsed", () => {
+  expect(firstPreviewLink("https://[ und https://example.org/b")).toBe("https://example.org/b");
+});
+
+it("formats without a link renderer, with and without a wrapper class", () => {
+  const { container, rerender } = render(<MessageText text={"*a* https://example.org/\n- b"} formatted />);
+  expect(container.querySelector("a")).toBeNull();
+  expect(container.firstElementChild).toHaveClass("message-text");
+  rerender(<MessageText text="a" formatted className="wrap" />);
+  expect(container.firstElementChild?.tagName).toBe("DIV");
+  expect(container.firstElementChild).toHaveClass("wrap");
+  rerender(<MessageText text="a" />);
+  expect(container.firstElementChild).toHaveAttribute("class", "message-text");
+});
+
+it("links to the host in a new tab when the preview has no title, image or description", async () => {
+  const load = () => Promise.resolve({ title: "", description: "", thumbnail: "" });
+  const { container } = render(<MessageLinkPreview url="https://example.org/x" loadPreview={load} />);
+  fireEvent.click(screen.getByRole("button", { name: "Vorschau laden" }));
+  const link = await screen.findByRole("link", { name: "example.org" });
+  expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  expect(link).toHaveAttribute("target", "_blank");
+  expect(container.querySelector("img, small, figcaption span")).toBeNull();
+});
