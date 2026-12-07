@@ -14,6 +14,11 @@
       "types": "./dist/testing/index.d.ts",
       "import": "./dist/testing/index.js"
     },
+    "./messages": {
+      "types": "./dist/messages/index.d.ts",
+      "import": "./dist/messages/index.js"
+    },
+    "./messages.css": "./dist/messages.css",
     "./styles.css": "./dist/styles.css",
     "./base.css": "./dist/base.css",
     "./scss/base": "./scss/base.scss",
@@ -33,7 +38,8 @@
     "**/*.scss"
   ],
   "scripts": {
-    "build": "tsc --project tsconfig.json && sass --no-source-map --style=expanded scss/base.scss:dist/base.css scss/styles.scss:dist/styles.css scss/search-field-page.scss:dist/search-field.css",
+    "build": "tsc --project tsconfig.json && sass --no-source-map --style=expanded scss/base.scss:dist/base.css scss/styles.scss:dist/styles.css scss/search-field-page.scss:dist/search-field.css scss/messages.scss:dist/messages.css",
+    "build:messages": "tsc --project tsconfig.messages.json && sass --no-source-map --style=expanded scss/messages.scss:dist/messages.css",
     "typecheck": "tsc --project tsconfig.json --noEmit",
     "test": "vitest run --coverage"
   },

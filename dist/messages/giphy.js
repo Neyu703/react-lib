@@ -1,0 +1,100 @@
+export const MAX_GIPHY_QUERY_CHARS = 50;
+const MAX_RESULTS = 12;
+const GIF_ID = /^[a-zA-Z0-9]{1,64}$/;
+export function validGiphyKey(key) {
+    return typeof key === "string" && /^[a-zA-Z0-9]{1,128}$/.test(key);
+}
+function object(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value)
+        ? value
+        : undefined;
+}
+function mediaUrl(value) {
+    if (typeof value !== "string")
+        return undefined;
+    try {
+        const url = new URL(value);
+        if (url.protocol === "https:" && /^media[0-9]*\.giphy\.com$/.test(url.hostname)
+            && !url.port && !url.username && !url.password) {
+            return value;
+        }
+    }
+    catch {
+        return undefined;
+    }
+    return undefined;
+}
+function parseGif(value, detail = false) {
+    const gif = object(value);
+    if (typeof gif?.id !== "string" || !GIF_ID.test(gif.id))
+        return undefined;
+    const images = object(gif.images);
+    const small = object(images?.fixed_height_small);
+    const still = mediaUrl(object(images?.fixed_height_small_still)?.url);
+    const preview = object(images?.fixed_height);
+    const searchImage = mediaUrl(preview?.webp) ?? mediaUrl(preview?.url)
+        ?? mediaUrl(small?.webp) ?? mediaUrl(small?.url) ?? mediaUrl(object(images?.fixed_width_small)?.url) ?? still;
+    const previewUrl = detail
+        ? mediaUrl(object(images?.fixed_width)?.url) ?? mediaUrl(object(images?.downsized)?.url)
+            ?? mediaUrl(object(images?.original)?.url) ?? searchImage
+        : searchImage;
+    if (!previewUrl)
+        return undefined;
+    return {
+        id: gif.id,
+        title: nonEmptyText(gif.title) ?? (detail ? "" : "GIF"),
+        thumbnailUrl: still ?? mediaUrl(small?.webp) ?? mediaUrl(small?.url) ?? previewUrl,
+        previewUrl,
+        attribution: nonEmptyText(object(gif.user)?.display_name) ?? nonEmptyText(gif.username)
+            ?? nonEmptyText(gif.source_tld) ?? "GIPHY",
+        pageUrl: `https://giphy.com/gifs/${gif.id}`,
+    };
+}
+function nonEmptyText(value) {
+    return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+async function requestGiphy(address, params, signal) {
+    const url = new URL(`https://api.giphy.com/v1/gifs/${address}`);
+    url.search = params.toString();
+    const response = await fetch(url, {
+        mode: "cors",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
+    });
+    if (!response.ok)
+        throw new Error("GIPHY ist gerade nicht erreichbar.");
+    return response.json();
+}
+export async function searchGiphy(key, query, signal) {
+    const params = new URLSearchParams({ api_key: key, rating: "g", limit: String(MAX_RESULTS) });
+    if (query !== null) {
+        params.set("q", Array.from(query).slice(0, MAX_GIPHY_QUERY_CHARS).join(""));
+        params.set("lang", "de");
+    }
+    const body = await requestGiphy(query === null ? "trending" : "search", params, signal);
+    const data = object(body)?.data;
+    if (!Array.isArray(data))
+        throw new Error("GIPHY hat keine gültigen Suchergebnisse geliefert.");
+    const gifs = new Map();
+    for (const result of data.slice(0, MAX_RESULTS)) {
+        const gif = parseGif(result);
+        if (gif && !gifs.has(gif.id))
+            gifs.set(gif.id, gif);
+    }
+    return [...gifs.values()];
+}
+export async function lookupGif({ id, apiKey }, signal) {
+    if (!GIF_ID.test(id) || !validGiphyKey(apiKey))
+        return null;
+    try {
+        const body = await requestGiphy(id, new URLSearchParams({ api_key: apiKey, rating: "g" }), signal);
+        const gif = parseGif(object(body)?.data, true);
+        return gif?.id === id ? gif : null;
+    }
+    catch {
+        return null;
+    }
+}

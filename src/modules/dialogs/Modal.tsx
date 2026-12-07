@@ -10,7 +10,7 @@ import {
 import { createPortal } from "react-dom";
 import { saveDialogBox } from "./dialogBoxes.js";
 import { blockNativeContextMenu } from "./nativeContextMenu.js";
-import { moveTo, remember, place } from "./placement.js";
+import { moveTo, remember, place, placeAlongsideDialogs } from "./placement.js";
 import { dialogClosed, dialogOpened } from "./slice.js";
 import { applyPortalTheme } from "../portalTheme/index.js";
 import {
@@ -22,6 +22,8 @@ import {
 
 interface Props {
   id: string;
+  /** Unterscheidet gleichzeitige Aufrufe desselben Dialogtyps. Die Position bleibt über `id` gespeichert. */
+  instanceId?: string;
   /** Fixed per dialog: the launcher recognises the popup window by `Planner · <windowTitle>`. */
   windowTitle: string;
   open: boolean;
@@ -36,6 +38,8 @@ interface Props {
 }
 
 const TITLE_STRIP = 56;
+const WINDOW_STEP = 36;
+const popupSlots = new Set<number>();
 
 let topLayer = 1000;
 
@@ -59,6 +63,7 @@ function useFloating(
     dialog.dataset.wantedY = String(box?.y ?? 0.5);
     const refit = (): void => place(dialog);
     refit();
+    if (!box) placeAlongsideDialogs(dialog);
     const onUp = (): void => {
       remember(dialog);
       refit();
@@ -84,6 +89,7 @@ function useFloating(
     dialog.dataset.wantedX = "0.5";
     dialog.dataset.wantedY = "0.5";
     place(dialog);
+    placeAlongsideDialogs(dialog);
   }, [resets, active, ref]);
 }
 
@@ -95,6 +101,7 @@ window.addEventListener("pagehide", () => {
 
 export function Modal({
   id,
+  instanceId,
   windowTitle,
   open,
   onClose,
@@ -107,7 +114,7 @@ export function Modal({
   const dispatch = useReactLibDispatch();
   const store = useReactLibStore();
   const portal = useReactLibSelector((state) => state.portalTheme);
-  const registered = useReactLibSelector((state) => state.dialogs.openIds.includes(id));
+  const instance = instanceId ? `${id}-${instanceId}` : id;
   const ref = useRef<HTMLDialogElement>(null);
   const [popup, setPopup] = useState<Window | null>(null);
   const mode = exempt ? "fixed" : portal.dialogMode;
@@ -116,9 +123,9 @@ export function Modal({
   // stable identity: an inline onClose would otherwise re-run the show/hide effect on every parent render and steal the focus
   const latestOnClose = useRef(onClose);
   latestOnClose.current = onClose;
+  const escapeBlocked = useRef(blockEscape);
+  escapeBlocked.current = blockEscape;
   const close = useCallback(() => latestOnClose.current(), []);
-  const tracking = useRef(false); // true while this dialog is registered by its own show effect
-  const wasRegistered = useRef(false);
 
   // Popup window for mode "window"; falls back to floating when the browser blocks it.
   useLayoutEffect(() => {
@@ -128,15 +135,19 @@ export function Modal({
     }
     const width = 640;
     const height = 560;
+    let slot = 0;
+    while (popupSlots.has(slot)) slot++;
+    const offset = slot * WINDOW_STEP;
     const opened = window.open(
       "",
-      `dialog-${id}`,
-      `popup=yes,width=${width},height=${height},left=${Math.round(window.screenX + (window.outerWidth - width) / 2)},top=${Math.round(window.screenY + (window.outerHeight - height) / 2)}`,
+      `dialog-${instance}`,
+      `popup=yes,width=${width},height=${height},left=${Math.round(window.screenX + (window.outerWidth - width) / 2 + offset)},top=${Math.round(window.screenY + (window.outerHeight - height) / 2 + offset)}`,
     );
     if (!opened) {
       setPopup(null);
       return undefined;
     }
+    popupSlots.add(slot);
     const doc = opened.document;
     doc.title = `Planner · ${windowTitle}`;
     doc.documentElement.lang = "de";
@@ -150,21 +161,34 @@ export function Modal({
       .querySelectorAll("style")
       .forEach((style) => doc.head.append(doc.importNode(style, true)));
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") close();
+      if (event.key === "Escape" && !event.defaultPrevented && !escapeBlocked.current) close();
     };
     doc.addEventListener("keydown", onKey);
     blockNativeContextMenu(doc);
+    let reportedClosed = false;
     const onHide = (): void => {
-      if (!reloading) close();
+      if (reloading || reportedClosed) return;
+      reportedClosed = true;
+      close();
     };
+    // Beim Schließen über die Fenstersteuerung kann das pagehide-Ereignis ausbleiben.
+    const checkClosed = (): void => {
+      if (opened.closed) onHide();
+    };
+    const closeCheck = window.setInterval(checkClosed, 250);
     opened.addEventListener("pagehide", onHide);
+    window.addEventListener("focus", checkClosed);
     setPopup(opened);
     return () => {
+      popupSlots.delete(slot);
+      window.clearInterval(closeCheck);
+      window.removeEventListener("focus", checkClosed);
+      doc.removeEventListener("keydown", onKey);
       opened.removeEventListener("pagehide", onHide);
       setPopup(null);
       if (!opened.closed) opened.close();
     };
-  }, [wantsWindow, id, windowTitle, close]);
+  }, [wantsWindow, instance, windowTitle, close]);
 
   useEffect(() => {
     if (popup) applyPortalTheme(popup.document.documentElement, portal);
@@ -184,29 +208,25 @@ export function Modal({
       if (asFloat || inWindow) dialog.show();
       else dialog.showModal();
     }
-    // the slice evicts the oldest non-exempt dialog beyond the limit; `evicted` below then closes it
-    if (!exempt) {
-      tracking.current = true;
-      dispatch(dialogOpened({ id }));
-    }
     return () => {
-      tracking.current = false;
-      if (!exempt) dispatch(dialogClosed({ id }));
       if (dialog.open) dialog.close();
     };
-  }, [open, asFloat, inWindow, id, exempt, dispatch]);
+  }, [open, asFloat, inWindow, id, exempt]);
 
-  // Closed by the host's dialog limit: another dialog opened and this was the oldest one.
+  // Ein Wechsel der Darstellung lässt die Reihenfolge der geöffneten Dialoge bestehen.
   useEffect(() => {
-    if (registered) {
-      wasRegistered.current = true;
-      return;
-    }
-    if (wasRegistered.current) {
-      wasRegistered.current = false;
-      if (tracking.current) close();
-    }
-  }, [registered, close]);
+    if (!open || exempt) return undefined;
+    dispatch(dialogOpened({ id: instance }));
+    const unsubscribe = store.subscribe(() => {
+      if (selectReactLib(store.getState()).dialogs.openIds.includes(instance)) return;
+      unsubscribe();
+      close();
+    });
+    return () => {
+      unsubscribe();
+      dispatch(dialogClosed({ id: instance }));
+    };
+  }, [open, exempt, instance, dispatch, store, close]);
 
   useFloating(id, asFloat, ref);
 
@@ -219,12 +239,23 @@ export function Modal({
     if (!asFloat) return undefined;
     const onKey = (event: KeyboardEvent): void => {
       if (
-        event.key === "Escape" &&
-        !blockEscape &&
-        ref.current &&
-        Number(ref.current.style.zIndex) >= topLayer
-      )
-        close();
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        blockEscape ||
+        !ref.current?.open ||
+        document.querySelector("dialog:modal")
+      ) {
+        return;
+      }
+
+      const currentLayer = Number(ref.current.style.zIndex);
+      const floatingDialogs = document.querySelectorAll<HTMLDialogElement>("dialog.floating[open]");
+      const covered = Array.from(floatingDialogs).some(
+        (dialog) => Number(dialog.style.zIndex) > currentLayer,
+      );
+      if (covered) return;
+      event.preventDefault();
+      close();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -260,13 +291,17 @@ export function Modal({
   const element = (
     <dialog
       ref={ref}
-      id={id}
+      id={instance}
+      data-dialog-id={instanceId ? id : undefined}
       className={[className, asFloat ? "floating" : "", inWindow ? "in-window" : ""]
         .filter(Boolean)
         .join(" ")}
       aria-labelledby={labelledBy}
       data-window-title={windowTitle}
       onCancel={onCancel}
+      onFocus={() => {
+        if (asFloat && ref.current?.style.zIndex) ref.current.style.zIndex = String(++topLayer);
+      }}
       onPointerDown={onPointerDown}
     >
       {open ? children : null}
@@ -283,5 +318,6 @@ export function Modal({
       ) : null}
     </dialog>
   );
-  return inWindow && popup ? createPortal(element, popup.document.body) : element;
+  // Das Portal hält Dialoge aus den Stapelkontexten von Kopfzeilen und anderen Auslösern heraus.
+  return createPortal(element, inWindow && popup ? popup.document.body : document.body);
 }

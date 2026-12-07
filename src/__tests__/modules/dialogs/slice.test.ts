@@ -44,6 +44,15 @@ describe("dialogs slice", () => {
     expect(libState(store).dialogs.openIds).toEqual([]);
   });
 
+  it("behält beim Senken des Limits die zuletzt geöffneten Dialoge", () => {
+    const store = createTestStore();
+    store.dispatch(dialogLimitSet(4));
+    for (const id of ["a", "b", "c", "d"]) store.dispatch(dialogOpened({ id }));
+
+    store.dispatch(dialogLimitSet(2));
+    expect(libState(store).dialogs.openIds).toEqual(["c", "d"]);
+  });
+
   it("never lets the limit drop below 1", () => {
     const store = createTestStore();
     store.dispatch(dialogLimitSet(0));

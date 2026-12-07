@@ -1,0 +1,214 @@
+.message-composer {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.message-composer[data-dragging=true] > textarea {
+  outline: 2px dashed var(--accent, Highlight);
+  outline-offset: -2px;
+}
+.message-composer > textarea {
+  width: 100%;
+  min-height: 5rem;
+  resize: vertical;
+  background: var(--panel, var(--card, Canvas));
+  color: var(--text);
+  border: 1px solid var(--line, var(--border, GrayText));
+  border-radius: 6px;
+  padding: 6px 10px;
+  font: inherit;
+}
+.message-composer > button {
+  justify-self: start;
+}
+.message-composer > .banner {
+  margin: 0;
+}
+.message-composer__controls, .message-composer__preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.message-composer__preview {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.message-composer__preview img {
+  max-width: min(100%, 10rem);
+  max-height: 6rem;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.message-composer__formatted {
+  border-left: 2px solid var(--line, var(--border, GrayText));
+  padding-left: 12px;
+  overflow-wrap: anywhere;
+}
+.message-composer__formatted p,
+.message-composer__formatted ul {
+  margin: 0.25rem 0;
+}
+.message-composer__formatted ul {
+  padding-left: 1.5rem;
+}
+.message-composer__link > summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.message-composer__link > form {
+  margin-top: 6px;
+}
+.message-composer__link input {
+  min-width: 12rem;
+}
+
+.giphy-picker {
+  min-width: 0;
+}
+.giphy-picker__panel {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 34rem);
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--line, var(--separator));
+  border-radius: 6px;
+  background: var(--panel, var(--surface));
+}
+.giphy-picker__panel p {
+  margin: 0;
+}
+.giphy-picker__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.giphy-picker__controls input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.giphy-picker__results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6rem), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.giphy-picker__results li {
+  min-width: 0;
+}
+.giphy-picker__results li button {
+  display: block;
+  width: 100%;
+  height: 5rem;
+  padding: 2px;
+  background: var(--bg, var(--surface));
+}
+.giphy-picker__results li button:hover {
+  border-color: var(--accent);
+}
+.giphy-picker__results li button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.giphy-picker__results img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.giphy-picker__source {
+  display: block;
+  overflow: hidden;
+  color: var(--muted, var(--label-2));
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.giphy-picker__attribution {
+  justify-self: end;
+  width: 7rem;
+  height: auto;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #17191c;
+}
+
+.message-text,
+.message-list,
+.message-link-preview {
+  white-space: pre-wrap;
+}
+.message-text a,
+.message-list a,
+.message-link-preview a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.message-preview-button {
+  align-self: flex-start;
+}
+
+.message-link-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 4px 0 0;
+  padding: 8px;
+  max-width: 34rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.message-link-preview img {
+  width: min(30%, 112px);
+  max-height: 84px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.message-link-preview figcaption {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.message-list {
+  margin: 0;
+  padding-inline-start: 1.5em;
+}
+
+.message-image {
+  align-self: flex-start;
+  max-width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  margin-top: 4px;
+}
+
+.message-giphy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+
+.message-giphy-credit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.message-giphy-credit img {
+  width: 120px;
+  max-width: 100%;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background-color: #121212;
+}
