@@ -6,14 +6,15 @@ type Props = {
   className?: string;
 };
 
-const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s](?:[^*]*[^*\s])?\*|_[^_\s](?:[^_]*[^_\s])?_)/;
+// Web addresses are matched so their stars and underscores stay; "_" inside a word is no marker.
+const INLINE = /(https?:\/\/\S+|\*\*[^*]+\*\*|`[^`]+`|\*[^*\s](?:[^*]*[^*\s])?\*|(?<![\p{L}\p{N}_])_[^_\s](?:[^_]*[^_\s])?_(?![\p{L}\p{N}_]))/u;
 const BULLET = /^[-*] +(.*)$/;
 const NUMBERED = /^\d+[.)] +(.*)$/;
 
 /** Bold, italic and code of one line; everything else (also HTML and URLs) stays literal text. */
 function inline(text: string): ReactNode[] {
   return text.split(INLINE).map((part, index) => {
-    if (index % 2 === 0) return part;
+    if (index % 2 === 0 || part.startsWith("http")) return part;
     if (part.startsWith("**")) return <strong key={index}>{inline(part.slice(2, -2))}</strong>;
     if (part.startsWith("`")) return <code key={index}>{part.slice(1, -1)}</code>;
     return <em key={index}>{inline(part.slice(1, -1))}</em>;
