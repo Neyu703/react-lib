@@ -1,0 +1,80 @@
+.message-composer {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+
+  &[data-dragging="true"] > textarea {
+    outline: 2px dashed var(--accent, Highlight);
+    outline-offset: -2px;
+  }
+
+  > textarea {
+    width: 100%;
+    min-height: 5rem;
+    resize: vertical;
+    background: var(--panel, var(--card, Canvas));
+    color: var(--text);
+    border: 1px solid var(--line, var(--border, GrayText));
+    border-radius: 6px;
+    padding: 6px 10px;
+    font: inherit;
+  }
+
+  > button {
+    justify-self: start;
+  }
+
+  > .banner {
+    margin: 0;
+  }
+
+  &__controls,
+  &__preview {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__preview {
+    overflow-wrap: anywhere;
+    min-width: 0;
+
+    img {
+      max-width: min(100%, 10rem);
+      max-height: 6rem;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+  }
+
+  &__formatted {
+    border-left: 2px solid var(--line, var(--border, GrayText));
+    padding-left: 12px;
+    overflow-wrap: anywhere;
+
+    p,
+    ul {
+      margin: 0.25rem 0;
+    }
+
+    ul {
+      padding-left: 1.5rem;
+    }
+  }
+
+  &__link {
+    > summary {
+      width: fit-content;
+      cursor: pointer;
+    }
+
+    > form {
+      margin-top: 6px;
+    }
+
+    input {
+      min-width: 12rem;
+    }
+  }
+}

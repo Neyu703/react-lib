@@ -1,6 +1,8 @@
 import { type ReactNode } from "react";
 interface Props {
     id: string;
+    /** Unterscheidet gleichzeitige Aufrufe desselben Dialogtyps. Die Position bleibt über `id` gespeichert. */
+    instanceId?: string;
     /** Fixed per dialog: the launcher recognises the popup window by `Planner · <windowTitle>`. */
     windowTitle: string;
     open: boolean;
@@ -13,5 +15,5 @@ interface Props {
     /** Esc is ignored while true (running jobs cannot be cancelled). */
     blockEscape?: boolean;
 }
-export declare function Modal({ id, windowTitle, open, onClose, children, className, labelledBy, exempt, blockEscape, }: Props): import("react").JSX.Element;
+export declare function Modal({ id, instanceId, windowTitle, open, onClose, children, className, labelledBy, exempt, blockEscape, }: Props): import("react").ReactPortal;
 export {};

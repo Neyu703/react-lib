@@ -7,3 +7,5 @@ export declare const wanted: (dialog: HTMLDialogElement) => {
 };
 /** Puts the dialog where the wanted fractions say, for the current window size. */
 export declare function place(dialog: HTMLDialogElement): void;
+/** Versetzt einen neuen Dialog, damit die Titelzeilen der bereits offenen Dialoge erreichbar bleiben. */
+export declare function placeAlongsideDialogs(dialog: HTMLDialogElement): void;

@@ -12,7 +12,9 @@ const dialogsSlice = createSlice({
             state.openIds = state.openIds.filter((id) => id !== payload.id);
         },
         dialogLimitSet: (state, { payload }) => {
-            state.limit = Math.max(1, Number(payload) || 1);
+            state.limit = Math.max(1, Math.floor(Number(payload)) || 1);
+            if (state.openIds.length > state.limit)
+                state.openIds = state.openIds.slice(-state.limit);
         },
         dialogBoxesLoaded: (state, { payload }) => {
             state.boxes = payload;

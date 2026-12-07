@@ -201,6 +201,23 @@ describe("Modal exempt and the dialog limit", () => {
     rerender(modal({ onClose, open: false }));
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it("schließt überschüssige Dialoge auch dann, wenn sie im selben Render öffnen", () => {
+    const store = createTestStore();
+    store.dispatch(dialogLimitSet(2));
+    const closeOldest = vi.fn();
+    renderWithLibStore(
+      <>
+        {modal({ id: "oldest", onClose: closeOldest })}
+        {modal({ id: "middle" })}
+        {modal({ id: "newest" })}
+      </>,
+      store,
+    );
+
+    expect(closeOldest).toHaveBeenCalledTimes(1);
+    expect(libState(store).dialogs.openIds).toEqual(["middle", "newest"]);
+  });
 });
 
 describe("Modal floating", () => {
@@ -279,6 +296,29 @@ describe("Modal floating", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(closeA).toHaveBeenCalledTimes(1);
     expect(closeB).toHaveBeenCalledTimes(1);
+  });
+
+  it("schließt mit Escape auch den nächsten sichtbaren Dialog", () => {
+    store.dispatch(dialogLimitSet(2));
+    const closeOlder = vi.fn();
+    const closeNewer = vi.fn();
+    const older = modal({ id: "older", onClose: closeOlder });
+    const newer = modal({ id: "newer", onClose: closeNewer });
+    const { rerender } = renderWithLibStore(
+      <>
+        {older}
+        {newer}
+      </>,
+      store,
+    );
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(closeNewer).toHaveBeenCalledTimes(1);
+    expect(closeOlder).not.toHaveBeenCalled();
+
+    rerender(<>{older}</>);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(closeOlder).toHaveBeenCalledTimes(1);
   });
 
   it("refits on window resize", () => {
@@ -446,12 +486,66 @@ describe("Modal in a popup window", () => {
     expect(menu.defaultPrevented).toBe(true);
   });
 
+  it("beachtet die Escape-Sperre im eigenen Fenster, ohne es neu zu öffnen", () => {
+    const onClose = vi.fn();
+    setMode(store, "window");
+    const { rerender } = renderWithLibStore(modal({ onClose, blockEscape: true }), store);
+    popup.document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(onClose).not.toHaveBeenCalled();
+
+    rerender(modal({ onClose }));
+    popup.document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
   it("closes when the user closes the popup window", () => {
     const onClose = vi.fn();
     setMode(store, "window");
     renderWithLibStore(modal({ onClose }), store);
     popup.dispatchEvent(new Event("pagehide"));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("erkennt ein geschlossenes Zusatzfenster auch ohne pagehide", () => {
+    const onClose = vi.fn();
+    setMode(store, "window");
+    renderWithLibStore(modal({ onClose }), store);
+    popup.closed = true;
+    window.dispatchEvent(new Event("focus"));
+    popup.dispatchEvent(new Event("pagehide"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("öffnet mehrere Aufrufe desselben Dialogtyps in unabhängigen, versetzten Fenstern", () => {
+    const first = fakePopup();
+    const second = fakePopup();
+    const closeFirst = vi.fn();
+    const closeSecond = vi.fn();
+    open.mockReset()
+      .mockReturnValueOnce(first as unknown as Window)
+      .mockReturnValueOnce(second as unknown as Window);
+    store.dispatch(dialogLimitSet(2));
+    setMode(store, "window");
+    renderWithLibStore(
+      <>
+        {modal({ id: "person", instanceId: "first", onClose: closeFirst })}
+        {modal({ id: "person", instanceId: "second", onClose: closeSecond })}
+      </>,
+      store,
+    );
+
+    expect(open.mock.calls.map((call) => call[1])).toEqual(["dialog-person-first", "dialog-person-second"]);
+    expect(open.mock.calls[0]?.[2]).not.toBe(open.mock.calls[1]?.[2]);
+    expect(dialogOf(first.document).id).toBe("person-first");
+    expect(dialogOf(second.document).id).toBe("person-second");
+    expect(libState(store).dialogs.openIds).toEqual(["person-first", "person-second"]);
+
+    act(() => { store.dispatch(dialogLimitSet(1)); });
+    expect(closeFirst).toHaveBeenCalledTimes(1);
+    expect(closeSecond).not.toHaveBeenCalled();
+    second.document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(closeSecond).toHaveBeenCalledTimes(1);
   });
 
   it("closes the popup when the dialog goes away", () => {

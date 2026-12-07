@@ -16,6 +16,8 @@ pnpm test
 
 Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.5.2"`.
 
+Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Die Apps beziehen das lokale Paket unter dem Alias `@neyu703/react-messages` aus `Projects_Python/Misc/React-Lib`. Nach Änderungen an den Nachrichtenbausteinen `pnpm build:messages` ausführen und die Frontend-Abhängigkeiten neu installieren.
+
 ## Einstieg für Menschen und Agenten
 
 1. Im Ziel-Frontend `package.json` und `pnpm-lock.yaml` öffnen. Den installierten Lib-Tag und den vorhandenen Store prüfen.
@@ -319,7 +321,9 @@ export function ReportDialog() {
 
 - Für eine einfache Rückfrage `ConfirmView` nur bei offener Rückfrage mounten. `ConfirmViewProps` umfasst `title`, `text`, `yesLabel`, optional `preview` und `done(answer)`. Bestätigen ergibt `true`, Abbrechen oder Schließen `false`. Die App führt die Aktion erst nach `true` aus.
 - `portalThemeSet({ dialogMode, attributes, cssVariables })` übergibt das Aussehen und den Modus. `"float"` ist verschiebbar, `"window"` öffnet ein eigenes Browserfenster. Bei blockierten Popups weicht die Lib auf einen verschiebbaren Dialog aus. Andere Werte ergeben ein festes Modal. Für eigene Fenster kann `applyPortalTheme(root, theme)` die Werte direkt auf ein Wurzelelement anwenden.
-- `dialogLimitSet(2)` erlaubt zwei normale Dialoge. Beim weiteren Öffnen wird der älteste verdrängt. `exempt` hält einen Dialog fest und nimmt ihn vom Limit aus. `blockEscape` blockiert Escape, etwa während einer laufenden Aktion.
+- `Modal` hängt den Dialog direkt unter `body` des jeweiligen Fensters ein. Verschiebbare Dialoge liegen über der gemeinsamen Abdunklung und lassen die Seite bedienbar. Feste Dialoge sperren die Seite mit dem nativen Dialoghintergrund. `data-dim="off"` am Wurzelelement lässt die Abdunklung weg.
+- `dialogLimitSet(2)` erlaubt zwei normale Dialoge. Beim weiteren Öffnen oder Senken des Limits schließen überschüssige Dialoge vom ältesten an. `exempt` hält einen Dialog fest und nimmt ihn vom Limit aus. `blockEscape` blockiert Escape, etwa während einer laufenden Aktion.
+- Neue Dialoge öffnen sich in der Standardposition versetzt. Wenn derselbe Dialogtyp mehrfach gleichzeitig geöffnet werden kann, unterscheidet `instanceId` seine Aufrufe für Fenstername, DOM-ID und Limit. Position und Größe bleiben nach `id` gespeichert. `data-dialog-id` enthält dann die gemeinsame `id` für CSS-Selektoren.
 - `dialogBoxesLoaded(boxes)` lädt bekannte Positionen. `DialogBoxes` ordnet jeder ID einen `DialogBox` zu. `x` und `y` sind Anteile am freien Platz von `0` bis `1`. `width` und `height` sind optionale CSS-Längen. `dialogBoxesReset()` leert den Lib-Zustand. Gespeicherte Daten löscht die App separat.
 - `Modal` registriert seine Öffnungen mit `dialogOpened` und `dialogClosed`. Eigene Dialogimplementierungen können `dialogBoxSaved` für Redux oder `saveDialogBox(store, id, element)` für Redux und Host-Speicherung verwenden. Für eine bewusst angepasste Desktop-Oberfläche kann `blockNativeContextMenu(document)` beim Start das native Kontextmenü unterdrücken.
 

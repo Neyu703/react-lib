@@ -28,3 +28,23 @@ export function place(dialog) {
     const target = wanted(dialog);
     moveTo(dialog, target.x * Math.max(0, window.innerWidth - rect.width), target.y * Math.max(0, window.innerHeight - rect.height));
 }
+/** Versetzt einen neuen Dialog, damit die Titelzeilen der bereits offenen Dialoge erreichbar bleiben. */
+export function placeAlongsideDialogs(dialog) {
+    const bounds = dialog.getBoundingClientRect();
+    const neighbors = Array.from(document.querySelectorAll("dialog.floating[open]"))
+        .filter((other) => other !== dialog && other.style.zIndex)
+        .map((other) => other.getBoundingClientRect())
+        .filter((other) => other.left < bounds.right && other.right > bounds.left);
+    if (!neighbors.length)
+        return;
+    const step = 36;
+    const top = Math.max(bounds.top, ...neighbors.map((other) => other.top + step));
+    if (top === bounds.top)
+        return;
+    const freeHeight = window.innerHeight - bounds.height;
+    const left = top > freeHeight
+        ? Math.max(bounds.left, ...neighbors.map((other) => other.left + step))
+        : bounds.left;
+    moveTo(dialog, left, top > freeHeight ? bounds.top : top);
+    remember(dialog);
+}
