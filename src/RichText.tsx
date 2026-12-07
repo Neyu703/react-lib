@@ -34,7 +34,7 @@ function blocks(text: string): Block[] {
       result.push({ kind: "p", lines: [] }); // a blank line ends the block
       continue;
     }
-    const content = match ? match[1] : line;
+    const content = match?.[1] ?? line;
     if (last && last.kind === kind && !(kind === "p" && last.lines.length === 0 && false)) last.lines.push(content);
     else result.push({ kind, lines: [content] });
   }
