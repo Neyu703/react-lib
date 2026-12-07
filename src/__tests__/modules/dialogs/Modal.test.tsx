@@ -613,3 +613,40 @@ describe("Modal without a provider", () => {
     expect(dialogOf()).toHaveAttribute("open");
   });
 });
+
+describe("Modal focus", () => {
+  it("raises a floating dialog that receives the focus", () => {
+    const store = createTestStore();
+    setMode(store, "float");
+    renderWithLibStore(
+      <>
+        {modal({ id: "first" })}
+        {modal({ id: "second" })}
+      </>,
+      store,
+    );
+    const first = document.getElementById("first") as HTMLDialogElement;
+    const second = document.getElementById("second") as HTMLDialogElement;
+    fireEvent.focus(first);
+    expect(Number(first.style.zIndex)).toBeGreaterThan(Number(second.style.zIndex));
+    second.style.zIndex = "";
+    fireEvent.focus(second);
+    expect(second.style.zIndex).toBe("");
+  });
+
+  it("does not stack a fixed dialog", () => {
+    renderWithLibStore(modal());
+    fireEvent.focus(dialogOf());
+    expect(dialogOf().style.zIndex).toBe("");
+  });
+
+  it("keeps a popup that is still open when the app window gets the focus", () => {
+    const store = createTestStore();
+    const onClose = vi.fn();
+    vi.spyOn(window, "open").mockReturnValue(fakePopup() as unknown as Window);
+    setMode(store, "window");
+    renderWithLibStore(modal({ onClose }), store);
+    fireEvent.focus(window);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});

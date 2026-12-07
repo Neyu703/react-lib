@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { moveTo, place, remember, wanted } from "../../../modules/dialogs/placement.js";
+import { moveTo, place, placeAlongsideDialogs, remember, wanted } from "../../../modules/dialogs/placement.js";
 
 const dialogWith = (rect: Partial<DOMRect>): HTMLDialogElement => {
   const dialog = document.createElement("dialog");
@@ -77,5 +77,47 @@ describe("place", () => {
     dialog.dataset.wantedY = "0.5";
     place(dialog);
     expect([dialog.style.left, dialog.style.top]).toEqual(["0px", "0px"]);
+  });
+});
+
+describe("placeAlongsideDialogs", () => {
+  const openAt = (left: number, top: number, zIndex = "1"): HTMLDialogElement => {
+    const dialog = dialogWith({ left, top, width: 200, height: 100, right: left + 200 });
+    dialog.className = "floating";
+    dialog.setAttribute("open", "");
+    dialog.style.zIndex = zIndex;
+    document.body.append(dialog);
+    return dialog;
+  };
+  afterEach(() => document.body.replaceChildren());
+
+  it("leaves the dialog alone without an overlapping, stacked neighbor", () => {
+    openAt(600, 300);
+    openAt(300, 300, "");
+    const dialog = openAt(300, 300);
+    placeAlongsideDialogs(dialog);
+    expect(dialog.style.top).toBe("");
+  });
+
+  it("leaves a dialog that already sits below the neighbor's title", () => {
+    openAt(300, 100);
+    const dialog = openAt(300, 300);
+    placeAlongsideDialogs(dialog);
+    expect(dialog.style.top).toBe("");
+  });
+
+  it("moves below the neighbor's title and remembers the place", () => {
+    openAt(300, 300);
+    const dialog = openAt(300, 300);
+    placeAlongsideDialogs(dialog);
+    expect([dialog.style.left, dialog.style.top]).toEqual(["300px", "336px"]);
+    expect(dialog.dataset.wantedX).toBeDefined();
+  });
+
+  it("moves sideways when there is no room below", () => {
+    openAt(300, 690);
+    const dialog = openAt(300, 690);
+    placeAlongsideDialogs(dialog);
+    expect([dialog.style.left, dialog.style.top]).toEqual(["336px", "690px"]);
   });
 });
