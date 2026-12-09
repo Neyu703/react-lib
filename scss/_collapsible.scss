@@ -1,0 +1,85 @@
+// Collapsible card: the content closes over its row height (1fr to 0fr); only title and arrow button stay.
+// Duration and easing come from --motion and --motion-ease, so an app can slow them down or switch them off.
+.collapsible-card {
+  position: relative;
+}
+
+// The arrow sits in the left column, in the first row; collapsed it turns to the right
+.collapsible-toggle {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  min-width: 0;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+
+  &::after {
+    content: "";
+    flex: none;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    margin: 0 8px;
+    border: solid currentcolor;
+    border-width: 0 2px 2px 0;
+    border-radius: 1px;
+    translate: 0 -2px;
+    rotate: 45deg;
+    transition:
+      rotate var(--motion, 0.2s) var(--motion-ease, ease),
+      translate var(--motion, 0.2s) var(--motion-ease, ease);
+  }
+}
+
+.collapsed .collapsible-toggle::after {
+  translate: -2px 0;
+  rotate: -45deg;
+}
+
+.collapsible-title {
+  position: absolute;
+  top: 9px;
+  left: 44px;
+  line-height: 26px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion, 0.2s) var(--motion-ease, ease);
+}
+
+.collapsed .collapsible-title {
+  opacity: 1;
+}
+
+.collapsible-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--motion, 0.2s) var(--motion-ease, ease);
+}
+
+.collapsible-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.collapsed .collapsible-body {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--motion, 0.2s) var(--motion-ease, ease),
+    visibility 0s var(--motion, 0.2s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsible-toggle::after,
+  .collapsible-title,
+  .collapsible-body,
+  .collapsed .collapsible-body {
+    transition: none;
+  }
+}

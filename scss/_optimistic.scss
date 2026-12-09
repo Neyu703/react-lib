@@ -1,0 +1,51 @@
+// Instant feedback of useOptimistic: an element leaves at once; a failed request brings it back with a red flash.
+// The durations follow --motion, so an app that sets it to 0s shows the result without movement.
+.is-leaving {
+  overflow: hidden;
+  pointer-events: none;
+  animation: optimistic-leave calc(var(--motion, 0.2s) * 1.5) var(--motion-ease, ease) forwards;
+}
+
+.is-rollback {
+  animation: optimistic-rollback calc(var(--motion, 0.2s) * 3) var(--motion-ease, ease);
+}
+
+@keyframes optimistic-leave {
+  from {
+    max-height: var(--leave-height);
+    opacity: 1;
+  }
+
+  to {
+    max-height: 0;
+    margin-block: 0;
+    padding-block: 0;
+    border-width: 0;
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes optimistic-rollback {
+  0% {
+    opacity: 0.4;
+    transform: translateX(-8px);
+    box-shadow: 0 0 0 2px var(--red);
+    background: color-mix(in srgb, var(--red) 14%, var(--bg-card));
+  }
+
+  35% {
+    transform: translateX(5px);
+  }
+
+  65% {
+    transform: translateX(-3px);
+    box-shadow: 0 0 0 2px var(--red);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+    box-shadow: none;
+  }
+}
