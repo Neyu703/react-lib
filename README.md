@@ -83,6 +83,10 @@ Alle folgenden Exporte kommen direkt aus `@neyu703/react-lib`. Werte aus einem E
 | Icons | `CheckIcon`, `CloseIcon`, `EditIcon`, `ExitIcon`, `GridIcon`, `PanelIcon`, `PlusIcon`, `RefreshIcon`, `ServerIcon`, `SlidersIcon`, `SwapIcon`, `TerminalIcon`, `TrashIcon` und `WrenchIcon` können direkt in eigener Darstellung verwendet werden. Bei einer Aktion die Beschriftung am Button anbringen. |
 | `Sidebar` | Einklappbare Seitenleiste: Umschalter oben, darunter die Navigation, meist `<Tabs orientation="vertical" … />` mit `icon` je Tab. Pflicht-Props `label`, `collapsed` und `onToggle`; der Zustand gehört der App (z. B. in `localStorage` oder Redux). Eingeklappt bleiben nur die Icons, unter 640 px immer. Texte über `toggleText`, `collapseLabel` und `expandLabel`. Breiten über `--sidebar-width` und `--sidebar-width-collapsed`. |
 | `StatusPill` | Kurzer Status mit Inhalt und `tone="ok"`, `"warn"`, `"fail"` oder `"neutral"`. `live` setzt `role="status"`, etwa für ein Ergebnis nach einem Abruf. |
+| `Switch` | Schalter mit Text: eine Checkbox mit `role="switch"` in einem `label.switch`. `checked` und `onChange(an)` sind Pflicht, `id`, `title` und `className` optional. Farben aus `--tint`, `--separator` und `--bg-card`. |
+| `DeleteButton` | Löscht erst beim zweiten Klick: der erste zeigt `armedText` (Standard „Löschen?"), Verlassen nimmt ihn zurück. `label` ist der Name des Papierkorb-Buttons, `onDelete` Pflicht, `className` gilt für beide Zustände. |
+| `Collapsible` | Einklappbare Karte: Inhalt faltet sich über die Zeilenhöhe zu, Titel und Pfeil bleiben. Gesteuert über `collapsed` und `onToggle`, den Zustand speichert die App. `title`, `id`, `className`, `toggleLabel`, `onMouseOver` und `onMouseOut` optional. Dauer und Verlauf aus `--motion` und `--motion-ease`. |
+| `ContextMenu` | Rechtsklick-Menü an `x` und `y` mit `onClose`. Kinder sind Buttons mit `role="menuitem"` und `ContextMenuSeparator`. Schließt bei Klick daneben, Escape und Fensterfokus-Verlust und bleibt im Fenster. `title`, `id`, `titleId` und `className` optional. |
 | `InfoTip` | Kleiner visueller Infohinweis neben einer Überschrift. Pflichtangaben und Formularfehler zusätzlich direkt im Formular anzeigen. |
 | `WizardSteps` | Zeigt `steps: string[]` an. `current` ist nullbasiert. Die App steuert Weiter, Zurück und Validierung. |
 
@@ -192,6 +196,14 @@ export function StoreList({ busy, stores }: { busy: boolean; stores: string[] })
   );
 }
 ```
+
+### Sofort-Rückmeldung und Bewegung
+
+| Export | Einsatz und Vertrag |
+|---|---|
+| `useOptimistic()` | Zeigt die Wirkung einer Anfrage sofort: `props` (`ref`, `className`, `style`, `onAnimationEnd`) auf das Element legen, `run(anfrage, leave?)` startet die Anfrage. Mit `leave` blendet das Element sofort aus. Ein Fehlschlag (`null`, `ok: false` oder eine Ausnahme) bringt es mit rotem Blinken zurück. `Track` ist der Typ von `run`, `OptimisticProps` der von `props`. Die Stile `.is-leaving` und `.is-rollback` stehen in `styles.css`. |
+| `useFlip(container, token)` | Lässt Elemente mit `data-tile` gleiten, wenn sich `token` ändert: bleibende wandern an ihren neuen Platz, neue wachsen ein, entfernte blenden aus. Der Container braucht `position: relative`. `motionMs()` liest die Dauer aus `--motion`. Ohne Web Animations oder bei `0s` bewegt sich nichts. |
+| `.visually-hidden` | Klasse für Text, der nur Screenreader erreicht (Live-Regionen, Beschriftung reiner Icons). |
 
 ## Redux und App-Handler
 

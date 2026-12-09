@@ -1861,3 +1861,222 @@ label.float > .select {
     transition: none;
   }
 }
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.switch input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--separator);
+  cursor: pointer;
+  transition: background var(--motion, 0.2s);
+}
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  transition: transform var(--motion, 0.2s) var(--motion-ease, ease);
+}
+.switch input:checked {
+  background: var(--tint);
+}
+.switch input:checked::after {
+  transform: translateX(14px);
+}
+.switch input:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+
+.collapsible-card {
+  position: relative;
+}
+
+.collapsible-toggle {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  min-width: 0;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+.collapsible-toggle::after {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  margin: 0 8px;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  border-radius: 1px;
+  translate: 0 -2px;
+  rotate: 45deg;
+  transition: rotate var(--motion, 0.2s) var(--motion-ease, ease), translate var(--motion, 0.2s) var(--motion-ease, ease);
+}
+
+.collapsed .collapsible-toggle::after {
+  translate: -2px 0;
+  rotate: -45deg;
+}
+
+.collapsible-title {
+  position: absolute;
+  top: 9px;
+  left: 44px;
+  line-height: 26px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion, 0.2s) var(--motion-ease, ease);
+}
+
+.collapsed .collapsible-title {
+  opacity: 1;
+}
+
+.collapsible-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--motion, 0.2s) var(--motion-ease, ease);
+}
+
+.collapsible-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.collapsed .collapsible-body {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows var(--motion, 0.2s) var(--motion-ease, ease), visibility 0s var(--motion, 0.2s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsible-toggle::after,
+  .collapsible-title,
+  .collapsible-body,
+  .collapsed .collapsible-body {
+    transition: none;
+  }
+}
+.context-menu {
+  position: fixed;
+  z-index: 50;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--separator);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--label);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+.context-menu button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.context-menu button:hover, .context-menu button:focus-visible {
+  background: var(--tint);
+  color: var(--on-tint);
+}
+.context-menu button[hidden] {
+  display: none;
+}
+.context-menu[hidden] {
+  display: none;
+}
+
+.context-menu-title {
+  padding: 4px 10px 6px;
+  color: var(--label-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.context-menu-sep {
+  margin: 6px 4px;
+  border: 0;
+  border-top: 1px solid var(--separator);
+}
+.context-menu-sep[hidden] {
+  display: none;
+}
+
+.is-leaving {
+  overflow: hidden;
+  pointer-events: none;
+  animation: optimistic-leave calc(var(--motion, 0.2s) * 1.5) var(--motion-ease, ease) forwards;
+}
+
+.is-rollback {
+  animation: optimistic-rollback calc(var(--motion, 0.2s) * 3) var(--motion-ease, ease);
+}
+
+@keyframes optimistic-leave {
+  from {
+    max-height: var(--leave-height);
+    opacity: 1;
+  }
+  to {
+    max-height: 0;
+    margin-block: 0;
+    padding-block: 0;
+    border-width: 0;
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes optimistic-rollback {
+  0% {
+    opacity: 0.4;
+    transform: translateX(-8px);
+    box-shadow: 0 0 0 2px var(--red);
+    background: color-mix(in srgb, var(--red) 14%, var(--bg-card));
+  }
+  35% {
+    transform: translateX(5px);
+  }
+  65% {
+    transform: translateX(-3px);
+    box-shadow: 0 0 0 2px var(--red);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    box-shadow: none;
+  }
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
