@@ -34,7 +34,8 @@ const editor = () =>
   screen.getByRole<HTMLTextAreaElement>("textbox", { name: /^(Nachricht|Message)$/ });
 const write = (value: string) => fireEvent.change(editor(), { target: { value } });
 const root = () => document.querySelector(".message-composer") as HTMLElement;
-const linkForm = () => document.querySelector("details form") as HTMLFormElement;
+const linkForm = () => document.querySelector(".message-composer__link") as HTMLFormElement;
+const openLink = () => fireEvent.click(button("Bildlink einfügen"));
 const click = (name: string) => act(async () => void fireEvent.click(button(name)));
 const choose = (files: unknown, label = "Bilddatei") =>
   act(async () => void fireEvent.change(screen.getByLabelText(label), { target: { files } }));
@@ -76,6 +77,28 @@ describe("text", () => {
     await click("Nachricht senden");
     expect(onSend).toHaveBeenLastCalledWith({ text: "Hallo" });
     expect(editor()).toHaveValue("");
+  });
+
+  it("sends with Ctrl+Enter or Cmd+Enter only when a message can be sent", async () => {
+    render(composer());
+    fireEvent.keyDown(editor(), { key: "Enter", ctrlKey: true });
+    expect(onSend).not.toHaveBeenCalled();
+    write("Hallo");
+    fireEvent.keyDown(editor(), { key: "Enter" });
+    fireEvent.keyDown(editor(), { key: "a", ctrlKey: true });
+    expect(onSend).not.toHaveBeenCalled();
+    await act(async () => void fireEvent.keyDown(editor(), { key: "Enter", ctrlKey: true }));
+    expect(onSend).toHaveBeenCalledWith({ text: "Hallo" });
+    write("Nochmal");
+    await act(async () => void fireEvent.keyDown(editor(), { key: "Enter", metaKey: true }));
+    expect(onSend).toHaveBeenCalledTimes(2);
+  });
+
+  it("marks the send button as busy and puts the hint in English", () => {
+    render(composer({ busy: true, locale: "en" }));
+    expect(button("Send message")).toHaveAttribute("aria-busy", "true");
+    expect(button("Send message")).toHaveAttribute("title", "Ctrl+Enter");
+    expect(screen.getByText(/Drop an image or image link here/)).toBeInTheDocument();
   });
 
   it("shows length errors and a preview of formatted text", () => {
@@ -217,13 +240,35 @@ describe("images", () => {
 
   it("imports from a typed URL and clears the field", async () => {
     render(composer());
-    const address = screen.getByLabelText("HTTPS-Bildlink");
+    expect(screen.queryByLabelText("HTTPS-Bildlink")).toBeNull();
+    openLink();
+    expect(button("Bildlink einfügen")).toHaveAttribute("aria-expanded", "true");
     expect(button("Bild laden")).toBeDisabled();
-    fireEvent.change(address, { target: { value: "https://example.org/cat.png" } });
+    fireEvent.change(screen.getByLabelText("HTTPS-Bildlink"), { target: { value: "https://example.org/cat.png" } });
     await act(async () => void fireEvent.submit(linkForm()));
     expect(fetchImage).toHaveBeenCalledWith("https://example.org/cat.png", "de");
-    expect(address).toHaveValue("");
+    expect(screen.queryByLabelText("HTTPS-Bildlink")).toBeNull();
     expect(screen.getByText("cat.png")).toBeInTheDocument();
+  });
+
+  it("closes the link field with the toggle or Escape and ignores other keys", () => {
+    render(composer());
+    openLink();
+    fireEvent.keyDown(screen.getByLabelText("HTTPS-Bildlink"), { key: "a" });
+    expect(screen.getByLabelText("HTTPS-Bildlink")).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByLabelText("HTTPS-Bildlink"), { key: "Escape" });
+    expect(screen.queryByLabelText("HTTPS-Bildlink")).toBeNull();
+    openLink();
+    openLink();
+    expect(screen.queryByLabelText("HTTPS-Bildlink")).toBeNull();
+  });
+
+  it("closes the link field when a message is sent", async () => {
+    render(composer());
+    write("Hallo");
+    openLink();
+    await click("Nachricht senden");
+    expect(screen.queryByLabelText("HTTPS-Bildlink")).toBeNull();
   });
 });
 
@@ -266,7 +311,8 @@ describe("drag and drop", () => {
     fireEvent.dragOver(root(), { dataTransfer: data });
     expect(data.dropEffect).toBe("none");
     await drop(transfer([file], ["Files"]));
-    await act(async () => void fireEvent.submit(linkForm()));
+    expect(button("Bildlink einfügen")).toBeDisabled();
+    expect(button("Bild auswählen")).toBeDisabled();
     expect(readImage).not.toHaveBeenCalled();
     expect(fetchImage).not.toHaveBeenCalled();
   });

@@ -1,42 +1,144 @@
+// One card: toolbar on top, editor, previews, footer with the drop hint and the send button.
+// Colours fall back across the token sets of the apps (--panel/--line/--text and --surface/--separator/--label).
 .message-composer {
+  --composer-line: var(--line, var(--separator, var(--border, GrayText)));
+  --composer-muted: var(--muted, var(--label-2, GrayText));
+  --composer-accent: var(--accent, Highlight);
+
   display: grid;
   gap: 8px;
   margin-bottom: 10px;
+  padding: 8px;
+  background: var(--panel, var(--surface, Canvas));
+  border: 1px solid var(--composer-line);
+  border-radius: 8px;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 
-  &[data-dragging="true"] > textarea {
-    outline: 2px dashed var(--accent, Highlight);
-    outline-offset: -2px;
+  &:focus-within {
+    border-color: var(--composer-accent);
+    box-shadow: 0 0 0 1px var(--composer-accent);
+  }
+
+  &[data-dragging="true"] {
+    border-color: var(--composer-accent);
+    outline: 2px dashed var(--composer-accent);
+    outline-offset: 2px;
   }
 
   > textarea {
     width: 100%;
     min-height: 5rem;
     resize: vertical;
-    background: var(--panel, var(--card, Canvas));
-    color: var(--text);
-    border: 1px solid var(--line, var(--border, GrayText));
-    border-radius: 6px;
-    padding: 6px 10px;
+    box-sizing: border-box;
+    background: transparent;
+    color: var(--text, var(--label));
+    border: 0;
+    border-radius: 4px;
+    padding: 4px 6px;
     font: inherit;
-  }
+    line-height: 1.45;
 
-  > button {
-    justify-self: start;
+    &:focus-visible {
+      outline: none;
+    }
   }
 
   > .banner {
     margin: 0;
   }
 
-  &__controls,
+  &__toolbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--composer-line);
+  }
+
+  &__tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    background: transparent;
+    color: var(--composer-muted);
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease, transform 0.12s ease;
+
+    @media (hover: hover) {
+      &:not(:disabled):hover {
+        background: color-mix(in srgb, currentColor 12%, transparent);
+        color: var(--text, var(--label));
+      }
+    }
+
+    &:not(:disabled):active {
+      transform: scale(0.96);
+    }
+
+    &[aria-expanded="true"] {
+      background: color-mix(in srgb, var(--composer-accent) 18%, transparent);
+      color: var(--composer-accent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus, var(--composer-accent));
+      outline-offset: 1px;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  &__divider {
+    align-self: stretch;
+    width: 1px;
+    margin: 4px 6px;
+    background: var(--composer-line);
+  }
+
+  // The GIF search opens as a popover under the toolbar instead of pushing the editor down.
+  &__toolbar .giphy-picker {
+    position: static;
+
+    &__panel {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      z-index: 5;
+      margin: 0;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+    }
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
   &__preview {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-  }
-
-  &__preview {
     overflow-wrap: anywhere;
     min-width: 0;
 
@@ -49,7 +151,7 @@
   }
 
   &__formatted {
-    border-left: 2px solid var(--line, var(--border, GrayText));
+    border-left: 2px solid var(--composer-line);
     padding-left: 12px;
     overflow-wrap: anywhere;
 
@@ -63,18 +165,80 @@
     }
   }
 
-  &__link {
-    > summary {
-      width: fit-content;
-      cursor: pointer;
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+
+    .hint {
+      color: var(--composer-muted);
+      font-size: 0.8rem;
+    }
+  }
+
+  // Primary action of the card; the colour of the text follows the accent.
+  &__send {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    padding: 0 14px;
+    min-height: 32px;
+    background: var(--composer-accent);
+    color: var(--accent-text, #06121f);
+    border: 1px solid var(--composer-accent);
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.12s ease, transform 0.12s ease, opacity 0.12s ease;
+
+    @media (prefers-color-scheme: light) {
+      color: var(--accent-text, #fff);
     }
 
-    > form {
-      margin-top: 6px;
+    @media (hover: hover) {
+      &:not(:disabled):hover {
+        filter: brightness(1.1);
+      }
     }
 
-    input {
-      min-width: 12rem;
+    &:not(:disabled):active {
+      transform: scale(0.98);
     }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus, var(--composer-accent));
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    &[aria-busy="true"]::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: message-composer-spin 0.7s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[aria-busy="true"]::before {
+        animation: none;
+      }
+    }
+  }
+}
+
+@keyframes message-composer-spin {
+  to {
+    transform: rotate(360deg);
   }
 }

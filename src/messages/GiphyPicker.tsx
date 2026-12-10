@@ -36,9 +36,10 @@ interface Props {
   onSelect: (gif: GiphyGif) => void;
   locale?: "de" | "en";
   buttonClassName?: string;
+  toggleClassName?: string;
 }
 
-export function GiphyPicker({ apiKey, disabled, onSelect, locale, buttonClassName }: Props) {
+export function GiphyPicker({ apiKey, disabled, onSelect, locale, buttonClassName, toggleClassName }: Props) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const panelId = useId();
@@ -53,7 +54,7 @@ export function GiphyPicker({ apiKey, disabled, onSelect, locale, buttonClassNam
       <button
         ref={trigger}
         type="button"
-        className={buttonClassName}
+        className={toggleClassName ?? buttonClassName}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         disabled={disabled}
