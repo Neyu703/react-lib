@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { Button } from "../../Button.js";
 import { InfoTip } from "../../InfoTip.js";
 import { Switch } from "../../Switch.js";
 import { DialogFrame, Modal } from "../dialogs/index.js";
@@ -153,12 +154,12 @@ export function ChangelogDialog({
             >
               Nicht nochmal anzeigen
             </Switch>
-            <button
+            <Button
               type="submit"
-              className="primary"
+              variant="primary"
             >
               Schließen
-            </button>
+            </Button>
           </>
         }
       >
