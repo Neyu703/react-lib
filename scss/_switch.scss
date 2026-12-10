@@ -1,6 +1,7 @@
 // On/off switch: a checkbox with role="switch" and its text beside it
 .switch {
   display: inline-flex;
+  flex-direction: row; // also inside dialogs, where `dialog label` stacks its children
   align-items: center;
   gap: 8px;
   cursor: pointer;

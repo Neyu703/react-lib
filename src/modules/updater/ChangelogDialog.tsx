@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { InfoTip } from "../../InfoTip.js";
+import { Switch } from "../../Switch.js";
 import { DialogFrame, Modal } from "../dialogs/index.js";
 import { reactLibHandlers } from "../../core/host.js";
 import type { ChangelogData, ChangelogEntry } from "./types.js";
@@ -145,15 +146,13 @@ export function ChangelogDialog({
         actionsClassName="changelog-actions"
         actions={
           <>
-            <label className="inline-check">
-              <input
-                type="checkbox"
-                id="changelog-hide"
-                checked={hidden}
-                onChange={(event) => setHidden(event.target.checked)}
-              />{" "}
+            <Switch
+              id="changelog-hide"
+              checked={hidden}
+              onChange={setHidden}
+            >
               Nicht nochmal anzeigen
-            </label>
+            </Switch>
             <button
               type="submit"
               className="primary"
