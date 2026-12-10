@@ -1,22 +1,21 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ChangelogDialog, type ChangelogData } from "../../../modules/updater/ChangelogDialog.js";
+import { areaHue, ChangelogDialog, type ChangelogData } from "../../../modules/updater/ChangelogDialog.js";
 import { configureReactLib } from "../../../core/index.js";
 import { renderWithLibStore } from "../../../testing/index.js";
 
 const data: ChangelogData = {
   hidden: false,
   entries: [
-    { group: "Version 2", date: "2026-02-01", title: "", text: "Nur Text ohne Link." },
+    { group: "Schichten", date: "02.02.2026", title: "", text: "Nur Text ohne Link." },
     {
-      group: "Version 1",
-      date: "2026-01-01",
+      group: "Plan",
+      date: "02.02.2026",
       title: "Planung",
       text: "Siehe {plan|Planner} und {team|Team}!",
     },
-    { group: "Version 1", date: "2026-01-02", title: "", text: "Mehr im {plan|Plan}." },
-    { group: "Version 0", date: "2025-12-01", title: "", text: "Erster" },
-    { group: "Version 0", date: "2025-12-02", title: "", text: "Zweiter" },
+    { group: "Personen", date: "01.01.2026", title: "", text: "Mehr im {plan|Plan}." },
+    { group: "Personen", date: "01.12.2025", title: "", text: "Erster" },
   ],
 };
 
@@ -34,34 +33,47 @@ const open = (changelog: ChangelogData = data) => {
 };
 
 describe("ChangelogDialog", () => {
-  it("groups consecutive entries and opens only the newest group", () => {
+  it("groups entries by date and opens only the newest day", () => {
     open();
-    const groups = document.querySelectorAll("details.changelog-group");
-    expect([...groups].map((group) => group.querySelector("summary")?.firstChild?.textContent)).toEqual([
-      "Version 2",
-      "Version 1",
-      "Version 0",
+    const days = [...document.querySelectorAll<HTMLDetailsElement>("details.changelog-day")];
+    expect(days.map((day) => day.querySelector(".changelog-date")?.textContent)).toEqual([
+      "02.02.2026",
+      "01.01.2026",
+      "01.12.2025",
     ]);
-    expect([...groups].map((group) => (group as HTMLDetailsElement).open)).toEqual([
-      true,
-      false,
-      false,
+    expect(days.map((day) => day.querySelector(".changelog-count")?.textContent)).toEqual([
+      "2",
+      "1",
+      "1",
+    ]);
+    expect(days.map((day) => day.open)).toEqual([true, false, false]);
+  });
+
+  it("renders each entry as a card with its area chip and optional title", () => {
+    open();
+    const cards = [...document.querySelectorAll(".changelog-card")];
+    expect(cards.map((card) => card.querySelector(".changelog-area")?.textContent)).toEqual([
+      "Schichten",
+      "Plan",
+      "Personen",
+      "Personen",
+    ]);
+    expect(cards.map((card) => card.querySelector("h3")?.textContent ?? null)).toEqual([
+      null,
+      "Planung",
+      null,
+      null,
     ]);
   });
 
-  it("shows the date next to a group with one untitled entry only", () => {
+  it("gives the same area the same chip colour", () => {
     open();
-    const groups = document.querySelectorAll("details.changelog-group");
-    expect(groups[0]?.querySelector("summary .muted")).toHaveTextContent("2026-02-01");
-    expect(groups[1]?.querySelector(":scope > summary .muted")).toBeNull();
-    expect(groups[2]?.querySelector(":scope > summary .muted")).toBeNull();
-  });
-
-  it("renders titled entries as nested details with their date", () => {
-    open();
-    const entry = document.querySelector("details.changelog-entry") as HTMLDetailsElement;
-    expect(entry.open).toBe(true);
-    expect(entry.querySelector("summary")).toHaveTextContent("Planung 2026-01-01");
+    const chips = [...document.querySelectorAll<HTMLElement>(".changelog-area")];
+    const hue = (chip: HTMLElement) => chip.style.getPropertyValue("--area-hue");
+    expect(hue(chips[2] as HTMLElement)).toBe(hue(chips[3] as HTMLElement));
+    expect(hue(chips[0] as HTMLElement)).toBe(String(areaHue("Schichten")));
+    expect(areaHue("Schichten")).not.toBe(areaHue("Plan"));
+    expect(areaHue("")).toBe(0);
   });
 
   it("turns {tab|Label} into links that close the dialog and open the tab", () => {

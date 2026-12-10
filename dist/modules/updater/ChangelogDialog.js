@@ -20,27 +20,32 @@ function ChangelogText({ text, onTab }) {
     parts.push(text.slice(last));
     return _jsx(_Fragment, { children: parts });
 }
+/** Stable hue (0-359) per area name, so the same area always gets the same chip colour. */
+export function areaHue(name) {
+    let hash = 0;
+    for (const char of name)
+        hash = (hash * 31 + char.charCodeAt(0)) % 360;
+    return hash;
+}
+function ChangelogCard({ entry, onTab }) {
+    return (_jsxs("article", { className: "changelog-card", children: [_jsxs("header", { children: [_jsx("span", { className: "changelog-area", style: { "--area-hue": areaHue(entry.group) }, children: entry.group }), entry.title ? _jsx("h3", { children: entry.title }) : null] }), _jsx("p", { children: _jsx(ChangelogText, { text: entry.text, onTab: onTab }) })] }));
+}
 export function ChangelogDialog({ data, onClose, }) {
     const [hidden, setHidden] = useState(data.hidden);
-    const groups = [];
+    const days = [];
     data.entries.forEach((entry) => {
-        const last = groups[groups.length - 1];
-        if (last && last.name === entry.group)
+        const last = days[days.length - 1];
+        if (last && last.date === entry.date)
             last.entries.push(entry);
         else
-            groups.push({ name: entry.group, entries: [entry] });
+            days.push({ date: entry.date, entries: [entry] });
     });
+    const openTab = (tab) => {
+        onClose(hidden);
+        reactLibHandlers().openTab(tab);
+    };
     return (_jsx(Modal, { id: "changelog-dialog", windowTitle: "Neuigkeiten", open: true, labelledBy: "changelog-title", onClose: () => onClose(hidden), children: _jsx(DialogFrame, { id: "changelog-form", titleId: "changelog-title", title: _jsxs(_Fragment, { children: ["Feature-Log", " ", _jsx(InfoTip, { children: "Alle Funktionen des Planners, neueste zuerst. Du findest sie jederzeit \u00FCber \u201EFeature-Log\u201C oben rechts." })] }), onSubmit: (event) => {
                 event.preventDefault();
                 onClose(hidden);
-            }, actionsClassName: "changelog-actions", actions: _jsxs(_Fragment, { children: [_jsxs("label", { className: "inline-check", children: [_jsx("input", { type: "checkbox", id: "changelog-hide", checked: hidden, onChange: (event) => setHidden(event.target.checked) }), " ", "Nicht nochmal anzeigen"] }), _jsx("button", { type: "submit", className: "primary", children: "Schlie\u00DFen" })] }), children: _jsx("div", { id: "changelog-entries", children: groups.map((group, index) => {
-                    const single = group.entries.length === 1 && !group.entries[0]?.title;
-                    return (_jsxs("details", { className: "changelog-group", open: index === 0, children: [_jsxs("summary", { children: [group.name, single ? (_jsxs(_Fragment, { children: [" ", _jsx("span", { className: "muted", children: group.entries[0]?.date })] })) : null] }), group.entries.map((entry, at) => entry.title ? (_jsxs("details", { className: "changelog-entry", open: true, children: [_jsxs("summary", { children: [entry.title, " ", _jsx("span", { className: "muted", children: entry.date })] }), _jsx("p", { children: _jsx(ChangelogText, { text: entry.text, onTab: (tab) => {
-                                                onClose(hidden);
-                                                reactLibHandlers().openTab(tab);
-                                            } }) })] }, at)) : (_jsx("p", { children: _jsx(ChangelogText, { text: entry.text, onTab: (tab) => {
-                                        onClose(hidden);
-                                        reactLibHandlers().openTab(tab);
-                                    } }) }, at)))] }, group.name + index));
-                }) }) }) }));
+            }, actionsClassName: "changelog-actions", actions: _jsxs(_Fragment, { children: [_jsxs("label", { className: "inline-check", children: [_jsx("input", { type: "checkbox", id: "changelog-hide", checked: hidden, onChange: (event) => setHidden(event.target.checked) }), " ", "Nicht nochmal anzeigen"] }), _jsx("button", { type: "submit", className: "primary", children: "Schlie\u00DFen" })] }), children: _jsx("div", { id: "changelog-entries", children: days.map((day, index) => (_jsxs("details", { className: "changelog-day", open: index === 0, children: [_jsxs("summary", { children: [_jsx("span", { className: "changelog-date", children: day.date }), _jsx("span", { className: "changelog-count", children: day.entries.length })] }), day.entries.map((entry, at) => (_jsx(ChangelogCard, { entry: entry, onTab: openTab }, at)))] }, day.date + index))) }) }) }));
 }

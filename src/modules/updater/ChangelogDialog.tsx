@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { InfoTip } from "../../InfoTip.js";
 import { DialogFrame, Modal } from "../dialogs/index.js";
 import { reactLibHandlers } from "../../core/host.js";
@@ -32,6 +32,35 @@ function ChangelogText({ text, onTab }: { text: string; onTab: (tab: string) => 
   return <>{parts}</>;
 }
 
+/** Stable hue (0-359) per area name, so the same area always gets the same chip colour. */
+export function areaHue(name: string): number {
+  let hash = 0;
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) % 360;
+  return hash;
+}
+
+function ChangelogCard({ entry, onTab }: { entry: ChangelogEntry; onTab: (tab: string) => void }) {
+  return (
+    <article className="changelog-card">
+      <header>
+        <span
+          className="changelog-area"
+          style={{ "--area-hue": areaHue(entry.group) } as CSSProperties}
+        >
+          {entry.group}
+        </span>
+        {entry.title ? <h3>{entry.title}</h3> : null}
+      </header>
+      <p>
+        <ChangelogText
+          text={entry.text}
+          onTab={onTab}
+        />
+      </p>
+    </article>
+  );
+}
+
 export function ChangelogDialog({
   data,
   onClose,
@@ -40,12 +69,16 @@ export function ChangelogDialog({
   onClose: (hidden: boolean) => void;
 }) {
   const [hidden, setHidden] = useState(data.hidden);
-  const groups: { name: string; entries: ChangelogEntry[] }[] = [];
+  const days: { date: string; entries: ChangelogEntry[] }[] = [];
   data.entries.forEach((entry) => {
-    const last = groups[groups.length - 1];
-    if (last && last.name === entry.group) last.entries.push(entry);
-    else groups.push({ name: entry.group, entries: [entry] });
+    const last = days[days.length - 1];
+    if (last && last.date === entry.date) last.entries.push(entry);
+    else days.push({ date: entry.date, entries: [entry] });
   });
+  const openTab = (tab: string) => {
+    onClose(hidden);
+    reactLibHandlers().openTab(tab);
+  };
   return (
     <Modal
       id="changelog-dialog"
@@ -92,58 +125,25 @@ export function ChangelogDialog({
         }
       >
         <div id="changelog-entries">
-          {groups.map((group, index) => {
-            const single = group.entries.length === 1 && !group.entries[0]?.title;
-            return (
-              <details
-                className="changelog-group"
-                key={group.name + index}
-                open={index === 0}
-              >
-                <summary>
-                  {group.name}
-                  {single ? (
-                    <>
-                      {" "}
-                      <span className="muted">{group.entries[0]?.date}</span>
-                    </>
-                  ) : null}
-                </summary>
-                {group.entries.map((entry, at) =>
-                  entry.title ? (
-                    <details
-                      className="changelog-entry"
-                      open
-                      key={at}
-                    >
-                      <summary>
-                        {entry.title} <span className="muted">{entry.date}</span>
-                      </summary>
-                      <p>
-                        <ChangelogText
-                          text={entry.text}
-                          onTab={(tab) => {
-                            onClose(hidden);
-                            reactLibHandlers().openTab(tab);
-                          }}
-                        />
-                      </p>
-                    </details>
-                  ) : (
-                    <p key={at}>
-                      <ChangelogText
-                        text={entry.text}
-                        onTab={(tab) => {
-                          onClose(hidden);
-                          reactLibHandlers().openTab(tab);
-                        }}
-                      />
-                    </p>
-                  ),
-                )}
-              </details>
-            );
-          })}
+          {days.map((day, index) => (
+            <details
+              className="changelog-day"
+              key={day.date + index}
+              open={index === 0}
+            >
+              <summary>
+                <span className="changelog-date">{day.date}</span>
+                <span className="changelog-count">{day.entries.length}</span>
+              </summary>
+              {day.entries.map((entry, at) => (
+                <ChangelogCard
+                  key={at}
+                  entry={entry}
+                  onTab={openTab}
+                />
+              ))}
+            </details>
+          ))}
         </div>
       </DialogFrame>
     </Modal>
