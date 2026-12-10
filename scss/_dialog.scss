@@ -358,6 +358,19 @@ dialog label {
   font-size: 13px;
   line-height: 1.5;
 }
+.changelog-card p + p,
+.changelog-card ul + p {
+  margin-top: 4px;
+}
+.changelog-card ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.changelog-card li + li {
+  margin-top: 2px;
+}
 .changelog-actions {
   align-items: center;
   justify-content: space-between;

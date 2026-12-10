@@ -66,6 +66,31 @@ describe("ChangelogDialog", () => {
     ]);
   });
 
+  it("renders lines starting with a dash as a bullet list and others as paragraphs", () => {
+    open({
+      hidden: false,
+      entries: [
+        {
+          group: "Plan",
+          date: "03.03.2026",
+          title: "Liste",
+          text: "Einleitung\n- Erstens mit {plan|Plan}\n- Zweitens\n\nSchluss",
+        },
+      ],
+    });
+    const card = document.querySelector(".changelog-card") as HTMLElement;
+    expect([...card.querySelectorAll("p")].map((paragraph) => paragraph.textContent)).toEqual([
+      "Einleitung",
+      "Schluss",
+    ]);
+    expect([...card.querySelectorAll("li")].map((item) => item.textContent)).toEqual([
+      "Erstens mit Plan",
+      "Zweitens",
+    ]);
+    expect(card.querySelectorAll("ul")).toHaveLength(1);
+    expect(card.querySelector("li a.tab-link")).toHaveTextContent("Plan");
+  });
+
   it("gives the same area the same chip colour", () => {
     open();
     const chips = [...document.querySelectorAll<HTMLElement>(".changelog-area")];
