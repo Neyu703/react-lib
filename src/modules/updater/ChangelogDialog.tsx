@@ -39,6 +39,47 @@ export function areaHue(name: string): number {
   return hash;
 }
 
+/** Entry body: lines starting with "- " become a bullet list, other lines stay paragraphs. */
+function ChangelogBody({ text, onTab }: { text: string; onTab: (tab: string) => void }) {
+  const blocks: { bullets: boolean; lines: string[] }[] = [];
+  text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .forEach((line) => {
+      const bullets = line.startsWith("- ");
+      const last = blocks[blocks.length - 1];
+      const content = bullets ? line.slice(2) : line;
+      if (last && last.bullets && bullets) last.lines.push(content);
+      else blocks.push({ bullets, lines: [content] });
+    });
+  return (
+    <>
+      {blocks.map((block, index) =>
+        block.bullets ? (
+          <ul key={index}>
+            {block.lines.map((line, at) => (
+              <li key={at}>
+                <ChangelogText
+                  text={line}
+                  onTab={onTab}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p key={index}>
+            <ChangelogText
+              text={block.lines[0] as string}
+              onTab={onTab}
+            />
+          </p>
+        ),
+      )}
+    </>
+  );
+}
+
 function ChangelogCard({ entry, onTab }: { entry: ChangelogEntry; onTab: (tab: string) => void }) {
   return (
     <article className="changelog-card">
@@ -51,12 +92,10 @@ function ChangelogCard({ entry, onTab }: { entry: ChangelogEntry; onTab: (tab: s
         </span>
         {entry.title ? <h3>{entry.title}</h3> : null}
       </header>
-      <p>
-        <ChangelogText
-          text={entry.text}
-          onTab={onTab}
-        />
-      </p>
+      <ChangelogBody
+        text={entry.text}
+        onTab={onTab}
+      />
     </article>
   );
 }

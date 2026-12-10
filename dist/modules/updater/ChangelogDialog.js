@@ -27,8 +27,26 @@ export function areaHue(name) {
         hash = (hash * 31 + char.charCodeAt(0)) % 360;
     return hash;
 }
+/** Entry body: lines starting with "- " become a bullet list, other lines stay paragraphs. */
+function ChangelogBody({ text, onTab }) {
+    const blocks = [];
+    text
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .forEach((line) => {
+        const bullets = line.startsWith("- ");
+        const last = blocks[blocks.length - 1];
+        const content = bullets ? line.slice(2) : line;
+        if (last && last.bullets && bullets)
+            last.lines.push(content);
+        else
+            blocks.push({ bullets, lines: [content] });
+    });
+    return (_jsx(_Fragment, { children: blocks.map((block, index) => block.bullets ? (_jsx("ul", { children: block.lines.map((line, at) => (_jsx("li", { children: _jsx(ChangelogText, { text: line, onTab: onTab }) }, at))) }, index)) : (_jsx("p", { children: _jsx(ChangelogText, { text: block.lines[0], onTab: onTab }) }, index))) }));
+}
 function ChangelogCard({ entry, onTab }) {
-    return (_jsxs("article", { className: "changelog-card", children: [_jsxs("header", { children: [_jsx("span", { className: "changelog-area", style: { "--area-hue": areaHue(entry.group) }, children: entry.group }), entry.title ? _jsx("h3", { children: entry.title }) : null] }), _jsx("p", { children: _jsx(ChangelogText, { text: entry.text, onTab: onTab }) })] }));
+    return (_jsxs("article", { className: "changelog-card", children: [_jsxs("header", { children: [_jsx("span", { className: "changelog-area", style: { "--area-hue": areaHue(entry.group) }, children: entry.group }), entry.title ? _jsx("h3", { children: entry.title }) : null] }), _jsx(ChangelogBody, { text: entry.text, onTab: onTab })] }));
 }
 export function ChangelogDialog({ data, onClose, }) {
     const [hidden, setHidden] = useState(data.hidden);
