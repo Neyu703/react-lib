@@ -21,7 +21,7 @@ export function GiphyAttribution() {
 export function GiphySource({ gif }) {
     return _jsx("a", { className: "giphy-picker__source", href: gif.pageUrl, target: "_blank", rel: "noopener noreferrer", children: gif.attribution });
 }
-export function GiphyPicker({ apiKey, disabled, onSelect, locale, buttonClassName }) {
+export function GiphyPicker({ apiKey, disabled, onSelect, locale, buttonClassName, toggleClassName }) {
     const [open, setOpen] = useState(false);
     const trigger = useRef(null);
     const panelId = useId();
@@ -29,7 +29,7 @@ export function GiphyPicker({ apiKey, disabled, onSelect, locale, buttonClassNam
         setOpen(false);
         trigger.current?.focus();
     }
-    return (_jsxs("div", { className: "giphy-picker", children: [_jsx("button", { ref: trigger, type: "button", className: buttonClassName, "aria-expanded": open, "aria-controls": open ? panelId : undefined, disabled: disabled, onClick: () => setOpen(!open), children: "GIFs & Memes" }), open && (_jsx(GiphySearch, { id: panelId, apiKey: apiKey, disabled: disabled, locale: locale, buttonClassName: buttonClassName, onClose: close, onSelect: (gif) => {
+    return (_jsxs("div", { className: "giphy-picker", children: [_jsx("button", { ref: trigger, type: "button", className: toggleClassName ?? buttonClassName, "aria-expanded": open, "aria-controls": open ? panelId : undefined, disabled: disabled, onClick: () => setOpen(!open), children: "GIFs & Memes" }), open && (_jsx(GiphySearch, { id: panelId, apiKey: apiKey, disabled: disabled, locale: locale, buttonClassName: buttonClassName, onClose: close, onSelect: (gif) => {
                     onSelect(gif);
                     close();
                 } }, apiKey))] }));

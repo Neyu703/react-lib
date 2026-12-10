@@ -9,6 +9,7 @@ interface Props {
     onSelect: (gif: GiphyGif) => void;
     locale?: "de" | "en";
     buttonClassName?: string;
+    toggleClassName?: string;
 }
-export declare function GiphyPicker({ apiKey, disabled, onSelect, locale, buttonClassName }: Props): import("react").JSX.Element;
+export declare function GiphyPicker({ apiKey, disabled, onSelect, locale, buttonClassName, toggleClassName }: Props): import("react").JSX.Element;
 export {};
