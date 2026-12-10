@@ -279,31 +279,84 @@ dialog label {
   max-height: 55vh;
   overflow-y: auto;
 }
-.changelog-group {
-  margin: 8px 0;
+.changelog-day {
+  margin: 0 0 10px;
 }
-.changelog-group > summary {
+.changelog-day > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
   cursor: pointer;
-  font-size: 16px;
-  font-weight: 700;
+  list-style: none;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-card);
 }
-.changelog-entry {
-  margin: 6px 0 0 16px;
+.changelog-day > summary::-webkit-details-marker {
+  display: none;
 }
-.changelog-entry > summary {
-  cursor: pointer;
+.changelog-day > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--label-secondary);
+  border-bottom: 2px solid var(--label-secondary);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+.changelog-day[open] > summary::before {
+  transform: rotate(45deg);
+}
+.changelog-date {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-secondary);
+}
+.changelog-count {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.changelog-card {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-control, 9px);
+  background: var(--fill);
+}
+.changelog-card header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.changelog-card h3 {
+  margin: 0;
   font-size: 14px;
   font-weight: 600;
 }
-.changelog-group summary .muted {
-  font-weight: 400;
-  font-size: 12px;
+.changelog-area {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: hsl(var(--area-hue) 70% 50% / 0.18);
+  color: color-mix(in srgb, hsl(var(--area-hue) 80% 55%) 65%, var(--label));
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
-.changelog-group p {
-  margin: 2px 0 0 16px;
-}
-.changelog-entry p {
-  margin: 2px 0 0;
+.changelog-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
 }
 .changelog-actions {
   align-items: center;
