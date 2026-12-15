@@ -254,7 +254,7 @@ Der vollständige Reducer ist der Standard. Wer gezielt Slices einbindet, kombin
 
 ### App-Handler registrieren
 
-`configureReactLib(handlers)` beim Start der App vor ihrem ersten Render aufrufen. Jeder Aufruf ersetzt die gesamte Konfiguration und ergänzt fehlende Handler aus den Defaults. Wer bereits vor der Anmeldung konfiguriert, gibt beim zweiten Aufruf auch den Anmelde-Client wieder mit. `reactLibHandlers()` liest die aktuelle Konfiguration.
+`configureReactLib(handlers)` beim Start der App vor ihrem ersten Render aufrufen. Jeder Aufruf ersetzt die gesamte Konfiguration und ergänzt fehlende Handler aus den Defaults. Wer bereits vor der Anmeldung konfiguriert, gibt beim zweiten Aufruf auch den Anmelde-Client wieder mit. `reactLibHandlers()` liest die aktuelle Konfiguration. Mit `configureReactLib(handlers, { requires: ["openTab", …] })` meldet die Lib vergessene Handler der aktiven Module einmal mit Namen in der Konsole; an der Konfiguration ändert das nichts.
 
 | Feld von `ReactLibHandlers` | Aufgabe |
 |---|---|
@@ -269,7 +269,7 @@ Der vollständige Reducer ist der Standard. Wer gezielt Slices einbindet, kombin
 
 ### Tabs und Auswahl speichern
 
-`Tabs` speichert die Auswahl getrennt je `group`. `useActiveTab(group, fallback)` liest sie, `tabSelected({ group, tab })` setzt sie aus der App. `TabItem` enthält `id`, `label` und optional `badge`. Pfeil links/rechts, Pos1 und Ende wechseln den Fokus und die Auswahl. `TabsProps` beschreibt die öffentliche Schnittstelle.
+`Tabs` speichert die Auswahl getrennt je `group`. `useActiveTab(group, fallback)` liest sie, `tabSelected({ group, tab })` setzt sie aus der App. `TabItem` enthält `id`, `label` und optional `badge`. Pfeil links/rechts, Pos1 und Ende wechseln den Fokus und die Auswahl. `TabsProps` beschreibt die öffentliche Schnittstelle. Ist die gespeicherte oder gesteuerte ID ungültig (Tab ausgeblendet oder gesperrt), zeigt die Leiste den ersten freien Tab; `useEffectiveTab(group, tabs, defaultTab?)` und `effectiveTab(tabs, id)` liefern dieselbe ID für den Inhalt daneben, ohne den gespeicherten Wert zu ändern.
 
 Für dauerhafte Auswahl den gespeicherten Wert als `defaultTab` und als Fallback an `useActiveTab` übergeben. Nach einer Auswahl kann ein Redux-Listener auf `tabSelected` reagieren und den Wert in den App-Einstellungen speichern. EXEBuilder macht das mit der Gruppe `pages` und `/api/settings`. Den Listener auf die eigenen Gruppen und gültigen IDs begrenzen.
 
