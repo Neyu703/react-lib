@@ -31,9 +31,7 @@ export function PreviewSelect({ id, label, value, options, onChange, onPreview }
         const outside = (event) => {
             if (root.current?.contains(event.target))
                 return;
-            setOpen(false);
-            setActive(-1);
-            onPreview(null);
+            close();
         };
         document.addEventListener("pointerdown", outside);
         return () => document.removeEventListener("pointerdown", outside);
