@@ -1,6 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { pad } from "./dates.js";
+import { useDismiss } from "./useDismiss.js";
 import { Wheel } from "./Wheel.js";
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
 /** Time field without free typing: click opens two endless wheels (hours, minutes), so only valid HH:MM values are possible. */
@@ -10,27 +11,8 @@ export function TimeField({ value, onChange, name, required }) {
     const [draft, setDraft] = useState({ hour: 0, minute: 0 });
     const rootRef = useRef(null);
     const popoverRef = useRef(null);
-    useEffect(() => {
-        if (!open)
-            return undefined;
-        const close = (event) => {
-            if (!popoverRef.current?.contains(event.target) &&
-                !rootRef.current?.contains(event.target))
-                setOpen(false);
-        };
-        const onKey = (event) => {
-            if (event.key === "Escape") {
-                event.stopPropagation();
-                setOpen(false);
-            }
-        };
-        document.addEventListener("pointerdown", close);
-        document.addEventListener("keydown", onKey, true);
-        return () => {
-            document.removeEventListener("pointerdown", close);
-            document.removeEventListener("keydown", onKey, true);
-        };
-    }, [open]);
+    const close = useCallback(() => setOpen(false), []);
+    useDismiss(open, close, rootRef, popoverRef);
     const toggle = () => {
         if (!open && rootRef.current) {
             const rect = rootRef.current.getBoundingClientRect();

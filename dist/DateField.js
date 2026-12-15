@@ -1,6 +1,8 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarPopover } from "./CalendarPopover.js";
+import { CalendarToggleButton } from "./CalendarToggleButton.js";
+import { useDismiss } from "./useDismiss.js";
 import { autoDateText, completeDateText } from "./dateTyping.js";
 const pad = (value) => String(value).padStart(2, "0");
 const toIso = (year, month, day) => `${year}-${pad(month + 1)}-${pad(day)}`;
@@ -28,27 +30,8 @@ export function DateField({ value, onChange, id, min, required, disabled }) {
     const rootRef = useRef(null);
     const popoverRef = useRef(null);
     useEffect(() => setText(formatDate(value)), [value]);
-    useEffect(() => {
-        if (!open)
-            return undefined;
-        const close = (event) => {
-            if (!popoverRef.current?.contains(event.target) &&
-                !rootRef.current?.contains(event.target))
-                setOpen(false);
-        };
-        const onKey = (event) => {
-            if (event.key === "Escape") {
-                event.stopPropagation();
-                setOpen(false);
-            }
-        };
-        document.addEventListener("pointerdown", close);
-        document.addEventListener("keydown", onKey, true);
-        return () => {
-            document.removeEventListener("pointerdown", close);
-            document.removeEventListener("keydown", onKey, true);
-        };
-    }, [open]);
+    const close = useCallback(() => setOpen(false), []);
+    useDismiss(open, close, rootRef, popoverRef);
     const toggle = () => {
         if (!open && rootRef.current) {
             const rect = rootRef.current.getBoundingClientRect();
@@ -90,5 +73,5 @@ export function DateField({ value, onChange, id, min, required, disabled }) {
                         event.preventDefault();
                         toggle();
                     }
-                } }), _jsx("button", { type: "button", className: "date-toggle", disabled: disabled, "aria-label": "Kalender \u00F6ffnen", "aria-expanded": open, onClick: toggle, children: _jsxs("svg", { viewBox: "0 0 16 16", width: "14", height: "14", "aria-hidden": "true", children: [_jsx("rect", { x: "1.7", y: "3", width: "12.6", height: "11", rx: "2", fill: "none", stroke: "currentColor", strokeWidth: "1.4" }), _jsx("path", { d: "M1.7 6.6h12.6M5 1.5v3M11 1.5v3", fill: "none", stroke: "currentColor", strokeWidth: "1.4", strokeLinecap: "round" })] }) }), open ? (_jsx(CalendarPopover, { popoverRef: popoverRef, position: position, value: value, min: min, required: required, label: "Datum w\u00E4hlen", onPick: choose })) : null] }));
+                } }), _jsx(CalendarToggleButton, { open: open, disabled: disabled, onClick: toggle }), open ? (_jsx(CalendarPopover, { popoverRef: popoverRef, position: position, value: value, min: min, required: required, label: "Datum w\u00E4hlen", onPick: choose })) : null] }));
 }
