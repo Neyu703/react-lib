@@ -6,5 +6,5 @@ export const tabsModule = {
     reducer: tabsReducer,
     components: { Tabs },
 };
-export { Tabs, useActiveTab } from "./Tabs.js";
+export { Tabs, effectiveTab, useActiveTab, useEffectiveTab } from "./Tabs.js";
 export { tabSelected } from "./slice.js";

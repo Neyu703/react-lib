@@ -1,6 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Tabs, tabSelected, useActiveTab } from "../../../modules/tabs/index.js";
+import { Tabs, effectiveTab, tabSelected, useActiveTab, useEffectiveTab } from "../../../modules/tabs/index.js";
 import { createTestStore, libState, renderWithLibStore } from "../../../testing/index.js";
 
 const TABS = [
@@ -135,5 +135,48 @@ describe("Tabs", () => {
     store.dispatch(tabSelected({ group: "g", tab: "picked" }));
     renderWithLibStore(<Probe />, store);
     expect(screen.getByText("picked")).toBeInTheDocument();
+  });
+});
+
+describe("effectiveTab and useEffectiveTab", () => {
+  const items = [{ id: "one", label: "Eins", disabled: true }, { id: "two", label: "Zwei" }, { id: "three", label: "Drei" }];
+
+  it("keeps an enabled tab and replaces a missing, locked or empty request by the first enabled one", () => {
+    expect(effectiveTab(items, "three")).toBe("three");
+    expect(effectiveTab(items, "one")).toBe("two");
+    expect(effectiveTab(items, "gone")).toBe("two");
+    expect(effectiveTab(items, "")).toBe("two");
+    expect(effectiveTab([{ id: "x", label: "X", disabled: true }], "x")).toBe("");
+    expect(effectiveTab([], "x")).toBe("");
+  });
+
+  it("gives the content the same tab as the bar and leaves the stored value alone", () => {
+    const store = createTestStore();
+    store.dispatch(tabSelected({ group: "main", tab: "one" }));
+    function Page() {
+      const shown = useEffectiveTab("main", items);
+      const stored = useActiveTab("main", "?");
+      return <p data-testid="page">{`${shown}|${stored}`}</p>;
+    }
+    renderWithLibStore(
+      <>
+        <Tabs group="main" tabs={items} label="Bereiche" />
+        <Page />
+      </>,
+      store,
+    );
+    expect(screen.getByRole("tab", { name: "Zwei" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByTestId("page")).toHaveTextContent("two|one");
+    expect(libState(store).tabs.active).toEqual({ main: "one" });
+  });
+
+  it("uses defaultTab, else the first enabled tab, before anything is stored", () => {
+    function Page({ defaultTab }: { defaultTab?: string }) {
+      return <p data-testid="page">{useEffectiveTab("fresh", items, defaultTab)}</p>;
+    }
+    const { rerender } = renderWithLibStore(<Page />);
+    expect(screen.getByTestId("page")).toHaveTextContent("two");
+    rerender(<Page defaultTab="three" />);
+    expect(screen.getByTestId("page")).toHaveTextContent("three");
   });
 });

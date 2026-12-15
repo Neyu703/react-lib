@@ -8,6 +8,6 @@ export const tabsModule = {
   components: { Tabs },
 } as const;
 
-export { Tabs, useActiveTab } from "./Tabs.js";
+export { Tabs, effectiveTab, useActiveTab, useEffectiveTab } from "./Tabs.js";
 export { tabSelected, type TabsState } from "./slice.js";
 export type { TabItem, TabsProps } from "./types.js";
