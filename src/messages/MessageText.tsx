@@ -27,6 +27,7 @@ function renderInline(text: string, renderLink?: MessageLinkRenderer) {
   return messageInlineParts(text).map(({ text, emphasis }, index) => {
     const content = renderLinks(text, renderLink);
     if (emphasis === "bold") return <strong key={index}>{content}</strong>;
+    if (emphasis === "bold-italic") return <strong key={index}><em>{content}</em></strong>;
     if (emphasis === "italic") return <em key={index}>{content}</em>;
     return <Fragment key={index}>{content}</Fragment>;
   });

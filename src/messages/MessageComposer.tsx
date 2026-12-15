@@ -1,7 +1,6 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import {
   ACCEPTED_IMAGES,
-  MAX_RICH_TEXT_CHARS,
   fetchImage,
   prepareMessage,
   readImage,
@@ -10,7 +9,7 @@ import {
 } from "./draft.js";
 import { GiphyAttribution, GiphyPicker, GiphySource } from "./GiphyPicker.js";
 import { validGiphyKey } from "./giphy.js";
-import { MessagePreview } from "./MessagePreview.js";
+import { editorText } from "./text.js";
 
 interface Props {
   busy: boolean;
@@ -36,14 +35,26 @@ const icons = {
   send: icon(["M22 2 11 13", "M22 2l-7 20-4-9-9-4z"]),
 };
 
-interface ToolProps { label: string; icon: ReactNode; disabled: boolean; expanded?: boolean; onClick: () => void }
+interface ToolProps { label: string; icon: ReactNode; disabled: boolean; expanded?: boolean; pressed?: boolean; onClick: () => void }
 
-function ToolButton({ label, icon: glyph, disabled, expanded, onClick }: ToolProps) {
+/** Hält die Markierung im Editor, wenn ein Knopf mit der Maus gedrückt wird. */
+const keepSelection = (event: MouseEvent) => event.preventDefault();
+
+function ToolButton({ label, icon: glyph, disabled, expanded, pressed, onClick }: ToolProps) {
   return (
-    <button className="message-composer__tool" type="button" aria-label={label} title={label} aria-expanded={expanded} disabled={disabled} onClick={onClick}>
+    <button className="message-composer__tool" type="button" aria-label={label} title={label} aria-expanded={expanded} aria-pressed={pressed} disabled={disabled} onMouseDown={keepSelection} onClick={onClick}>
       {glyph}
     </button>
   );
+}
+
+/** Ob der Editor-Befehl am Cursor gerade gilt; nicht jeder Host kennt die Befehls-API, dann gilt er als aus. */
+function commandState(command: string): boolean {
+  try {
+    return document.queryCommandState(command);
+  } catch {
+    return false;
+  }
 }
 
 export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonClassName, onSend }: Props) {
@@ -54,46 +65,34 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
   const [imageError, setImageError] = useState("");
   const [address, setAddress] = useState("");
   const [linkOpen, setLinkOpen] = useState(false);
-  const editor = useRef<HTMLTextAreaElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
-  const selection = useRef<[number, number]>(null);
+  const [active, setActive] = useState({ bold: false, italic: false, list: false });
   const [unavailable, setUnavailable] = useState(false);
   const { message, error } = prepareMessage(text, media, locale);
   const labelFor = (german: string, english: string) => locale === "en" ? english : german;
   const sendable = Boolean(message) && !busy && !reading;
 
-  useLayoutEffect(() => {
-    if (selection.current && editor.current) {
-      editor.current.focus();
-      editor.current.setSelectionRange(...selection.current);
-      selection.current = null;
-    }
-  }, [text]);
+  const refreshActive = () => {
+    const anchor = document.getSelection()?.anchorNode;
+    if (!anchor || !editor.current?.contains(anchor)) return;
+    setActive({ bold: commandState("bold"), italic: commandState("italic"), list: commandState("insertUnorderedList") });
+  };
 
-  function format(marker: "**" | "*" | "- ") {
+  useEffect(() => {
+    document.addEventListener("selectionchange", refreshActive);
+    return () => document.removeEventListener("selectionchange", refreshActive);
+  }, []);
+
+  /** Fett, Kursiv und Liste wirken wie bei WhatsApp auf die Markierung und schalten bei erneutem Klick wieder aus; Fett und Kursiv lassen sich kombinieren. */
+  function toggle(kind: "bold" | "italic" | "list") {
     const input = editor.current;
-    /* v8 ignore next -- @preserve: type guard, the textarea is mounted whenever a format button is */
+    /* v8 ignore next -- @preserve: type guard, the editor is mounted whenever a format button is */
     if (!input) return;
-    let start = input.selectionStart;
-    let end = input.selectionEnd;
-    if (marker === "- ") start = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
-    if (marker === "- " && end > start && text[end - 1] === "\n") end -= 1;
-    // Whole lines only: a cursor inside an existing "- " must see the marker.
-    if (marker === "- ") end = text.indexOf("\n", end) === -1 ? text.length : text.indexOf("\n", end);
-
-    const selected = text.slice(start, end);
-    const replacement = selected.split("\n").map((line) => {
-      if (marker === "- ") return line.startsWith("- ") ? line : `${marker}${line}`;
-      if (selected === "") return marker.repeat(2);
-      return line.replace(/^((?:- )?\s*)(\S.*?)(\s*)$/, `$1${marker}$2${marker}$3`);
-    }).join("\n");
-    const next = text.slice(0, start) + replacement + text.slice(end);
-    if (next === text || Array.from(next).length > MAX_RICH_TEXT_CHARS) return;
-
-    const from = start + marker.length;
-    const to = start + replacement.length - (marker === "- " ? 0 : marker.length);
-    selection.current = [from, to];
-    setText(next);
+    input.focus();
+    document.execCommand(kind === "list" ? "insertUnorderedList" : kind);
+    setText(editorText(input));
+    refreshActive();
   }
 
   function attach(files: FileList | null) {
@@ -131,6 +130,8 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
 
   async function send() {
     if (message && await onSend(message)) {
+      /* v8 ignore next -- @preserve: type guard, the editor is mounted while a message is sent */
+      if (editor.current) editor.current.innerHTML = "";
       setText("");
       setAddress("");
       setLinkOpen(false);
@@ -169,9 +170,9 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
       }}
     >
       <div className="message-composer__toolbar" role="toolbar" aria-label={labelFor("Textformatierung", "Message formatting")}>
-        <ToolButton label={labelFor("Fett", "Bold")} icon={icons.bold} disabled={busy} onClick={() => format("**")} />
-        <ToolButton label={labelFor("Kursiv", "Italic")} icon={icons.italic} disabled={busy} onClick={() => format("*")} />
-        <ToolButton label={labelFor("Liste", "List")} icon={icons.list} disabled={busy} onClick={() => format("- ")} />
+        <ToolButton label={labelFor("Fett", "Bold")} icon={icons.bold} disabled={busy} pressed={active.bold} onClick={() => toggle("bold")} />
+        <ToolButton label={labelFor("Kursiv", "Italic")} icon={icons.italic} disabled={busy} pressed={active.italic} onClick={() => toggle("italic")} />
+        <ToolButton label={labelFor("Liste", "List")} icon={icons.list} disabled={busy} pressed={active.list} onClick={() => toggle("list")} />
         <span className="message-composer__divider" aria-hidden="true" />
         <input
           ref={picker}
@@ -235,24 +236,35 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
           <button className={buttonClassName} type="submit" disabled={busy || reading || !address.trim()}>{labelFor("Bild laden", "Import image")}</button>
         </form>
       )}
-      <textarea
+      <div
         ref={editor}
+        className="message-composer__editor"
+        role="textbox"
+        aria-multiline="true"
         aria-label={labelFor("Nachricht", "Message")}
-        placeholder={labelFor(`Nachricht an ${label} (erscheint nach dem nächsten Ping)`, `Message to ${label} (appears after the next ping)`)}
-        rows={4}
-        maxLength={MAX_RICH_TEXT_CHARS * 2}
-        disabled={busy}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
+        aria-disabled={busy}
+        contentEditable={!busy}
+        data-placeholder={labelFor(`Nachricht an ${label} (erscheint nach dem nächsten Ping)`, `Message to ${label} (appears after the next ping)`)}
+        data-empty={text.trim() === ""}
+        onInput={(event) => setText(editorText(event.currentTarget))}
         onKeyDown={(event) => {
-          if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && sendable) {
+          const modifier = event.ctrlKey || event.metaKey;
+          if (modifier && event.key === "Enter" && sendable) {
             event.preventDefault();
             void send();
+            return;
           }
+          const kind = { b: "bold", i: "italic" }[event.key.toLowerCase()];
+          if (!modifier || !kind) return;
+          event.preventDefault();
+          toggle(kind as "bold" | "italic");
+        }}
+        onPaste={(event) => {
+          event.preventDefault();
+          document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
         }}
       />
       {error && <p className="banner" role="alert">{error}</p>}
-      {message?.rich_text && <MessagePreview text={message.rich_text} locale={locale} />}
       {media?.kind === "image" && (
         <div className="message-composer__preview">
           <img

@@ -1,7 +1,8 @@
 const webAddress = /(?<![\p{L}\p{N}:./])https?:\/\/[^\s<>"“”]+/giu;
-const inlineFormat = new RegExp(webAddress.source + String.raw `|(?<!\*)(\*{1,2})([^*\r\n]+)\1(?!\*)`, "giu");
+const inlineFormat = new RegExp(webAddress.source + String.raw `|(?<!\*)(\*{1,3})([^*\r\n]+)\1(?!\*)`, "giu");
 const brackets = [["(", ")"], ["[", "]"]];
 export const LIST_ITEM = /^- (?=\S)/;
+const EMPHASIS_OF_MARKER = { "*": "italic", "**": "bold", "***": "bold-italic" };
 /** Trennt die unterstützte Textformatierung von Klartext und erhält Sterne in Webadressen. */
 export function messageInlineParts(text) {
     const parts = [];
@@ -11,7 +12,7 @@ export function messageInlineParts(text) {
         if (!range || !marker || content === undefined)
             continue;
         parts.push({ text: text.slice(cursor, match.index) });
-        parts.push({ text: content, emphasis: marker === "**" ? "bold" : "italic" });
+        parts.push({ text: content, emphasis: EMPHASIS_OF_MARKER[marker] });
         cursor = match.index + range.length;
     }
     parts.push({ text: text.slice(cursor) });
@@ -57,4 +58,65 @@ export function firstPreviewLink(text) {
             return link.href;
     }
     return undefined;
+}
+/** Die Textstücke einer Editor-Zeile mit ihrer Auszeichnung: `<b>`/`<strong>` ist fett, `<i>`/`<em>` kursiv, beides lässt sich verschachteln. */
+function inlineRuns(node, bold = false, italic = false) {
+    if (node instanceof Text)
+        return [{ text: node.data.replace(/\u00a0/g, " ").replace(/\u200b/g, ""), bold, italic }];
+    if (!(node instanceof Element))
+        return [];
+    if (node.tagName === "BR")
+        return [{ text: "\n", bold, italic }];
+    const nextBold = bold || ["B", "STRONG"].includes(node.tagName);
+    const nextItalic = italic || ["I", "EM"].includes(node.tagName);
+    return Array.from(node.childNodes).flatMap((child) => inlineRuns(child, nextBold, nextItalic));
+}
+/** Setzt die Marker je Zeile und je Stück um den Text ohne Randleerzeichen: fett `**`, kursiv `*`, beides `***`. */
+function markedText(runs) {
+    return runs
+        .map(({ text, bold, italic }) => {
+        const marker = bold ? (italic ? "***" : "**") : italic ? "*" : "";
+        return text
+            .split("\n")
+            .map((line) => {
+            const core = line.trim();
+            if (!marker || !core)
+                return line;
+            const start = line.indexOf(core);
+            return `${line.slice(0, start)}${marker}${core}${marker}${line.slice(start + core.length)}`;
+        })
+            .join("\n");
+    })
+        .join("");
+}
+function blockLines(element) {
+    const text = markedText(inlineRuns(element));
+    return (text.endsWith("\n") ? text.slice(0, -1) : text).split("\n");
+}
+/** Der gesendete Text des Editors: Zeilen aus Blöcken und Umbrüchen, Aufzählungspunkte als „- “, Fett, Kursiv und beides als `**`, `*` und `***`. */
+export function editorText(root) {
+    const lines = [];
+    let run = [];
+    const flush = () => {
+        const text = markedText(run);
+        if (text !== "")
+            lines.push(...text.split("\n"));
+        run = [];
+    };
+    for (const child of Array.from(root.childNodes)) {
+        if (child instanceof Element && ["UL", "OL"].includes(child.tagName)) {
+            flush();
+            for (const item of Array.from(child.children))
+                lines.push(`- ${blockLines(item).join(" ")}`);
+        }
+        else if (child instanceof Element && ["DIV", "P"].includes(child.tagName)) {
+            flush();
+            lines.push(...blockLines(child));
+        }
+        else {
+            run.push(...inlineRuns(child));
+        }
+    }
+    flush();
+    return lines.join("\n");
 }
