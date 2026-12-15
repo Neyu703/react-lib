@@ -4,6 +4,15 @@ import { PRESETS, HEX, hexToHsv, hsvToHex, clamp } from "./colors.js";
 import { customColorsSet } from "./slice.js";
 import { reactLibHandlers } from "../../core/host.js";
 import { useReactLibDispatch, useReactLibSelector } from "../../core/hooks.js";
+// Load and save answers may arrive out of order: an older answer must never overwrite a newer one in the shared list.
+let issuedRequests = 0;
+let appliedRequest = 0;
+const applyIfNewest = (request, apply) => {
+    if (request <= appliedRequest)
+        return;
+    appliedRequest = request;
+    apply();
+};
 /** Swatch button that opens a palette popover: preset grid, own saved colours (custom_colors.json in the data folder),
  *  a mixer (area plus hue slider) and a hex input. onChange fires on release, not on every drag step. */
 export function ColorField({ value, onChange, id, name, ariaLabel }) {
@@ -23,9 +32,10 @@ export function ColorField({ value, onChange, id, name, ariaLabel }) {
     useEffect(() => {
         if (!open)
             return undefined;
+        const request = ++issuedRequests;
         reactLibHandlers()
             .loadCustomColors()
-            .then((colors) => dispatch(customColorsSet(colors)))
+            .then((colors) => applyIfNewest(request, () => dispatch(customColorsSet(colors))))
             .catch(() => undefined);
         const close = (event) => {
             if (!popoverRef.current?.contains(event.target) &&
@@ -74,9 +84,10 @@ export function ColorField({ value, onChange, id, name, ariaLabel }) {
             pick(next);
     };
     const saveCustom = (colors) => {
+        const request = ++issuedRequests;
         reactLibHandlers()
             .saveCustomColors(colors)
-            .then((saved) => dispatch(customColorsSet(saved)))
+            .then((saved) => applyIfNewest(request, () => dispatch(customColorsSet(saved))))
             .catch(() => undefined);
     };
     const current = HEX.test(hex) ? hex.toLowerCase() : value.toLowerCase();
