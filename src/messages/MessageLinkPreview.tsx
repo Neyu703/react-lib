@@ -16,31 +16,37 @@ interface Props {
 }
 
 const labels = {
-  de: { load: "Vorschau laden", loading: "Vorschau wird geladen …", unavailable: "Keine Vorschau verfügbar." },
-  en: { load: "Load preview", loading: "Loading preview …", unavailable: "No preview available." },
+  de: { load: "Vorschau laden", loading: "Vorschau wird geladen …", unavailable: "Keine Vorschau verfügbar.", retry: "Erneut versuchen" },
+  en: { load: "Load preview", loading: "Loading preview …", unavailable: "No preview available.", retry: "Try again" },
 };
 
 function defaultLink(url: string, title: string) {
   return <a href={url} target="_blank" rel="noopener noreferrer">{title}</a>;
 }
 
-/** Zeigt eine per Benutzeraktion geladene Linkvorschau an. Die App stellt den Abruf bereit. */
+/** Zeigt eine per Benutzeraktion geladene Linkvorschau an. Die App stellt den Abruf bereit.
+ *  Schlägt der Abruf fehl, lässt er sich per Knopf wiederholen; eine Antwort gehört immer zu der Adresse, für die sie angefordert wurde. */
 export function MessageLinkPreview({
   url, loadPreview, renderLink = defaultLink, locale = "de", buttonClassName,
 }: Props) {
-  const [preview, setPreview] = useState<LinkPreview | "loading" | null>();
+  const [loaded, setLoaded] = useState<{ url: string; preview?: LinkPreview | "loading" | null }>({ url: "" });
   const text = labels[locale];
+  const preview = loaded.url === url ? loaded.preview : undefined;
+  const buttonClass = buttonClassName ? `message-preview-button ${buttonClassName}` : "message-preview-button";
 
   function load() {
-    setPreview("loading");
-    void loadPreview(url).then(setPreview, () => setPreview(null));
+    const requested = url;
+    const settle = (result: LinkPreview | null) =>
+      setLoaded((current) => (current.url === requested ? { url: requested, preview: result } : current));
+    setLoaded({ url: requested, preview: "loading" });
+    void loadPreview(requested).then(settle, () => settle(null));
   }
 
   if (preview === undefined) {
     return (
       <button
         type="button"
-        className={buttonClassName ? `message-preview-button ${buttonClassName}` : "message-preview-button"}
+        className={buttonClass}
         onClick={load}
       >
         {text.load}
@@ -48,7 +54,20 @@ export function MessageLinkPreview({
     );
   }
   if (preview === "loading") return <span role="status">{text.loading}</span>;
-  if (preview === null) return <span role="status">{text.unavailable}</span>;
+  if (preview === null) {
+    return (
+      <>
+        <span role="status">{text.unavailable}</span>{" "}
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={load}
+        >
+          {text.retry}
+        </button>
+      </>
+    );
+  }
 
   const host = new URL(url).hostname;
   return (
