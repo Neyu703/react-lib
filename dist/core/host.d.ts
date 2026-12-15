@@ -17,6 +17,12 @@ export interface ReactLibHandlers {
     /** The REST client of the sign-in (`createAuthApi`); without it the lib talks to `/api/auth`. */
     authApi?: AuthApi;
 }
-/** Replaces the given handlers; the others keep their harmless defaults. */
-export declare const configureReactLib: (next: Partial<ReactLibHandlers>) => void;
+interface ConfigureOptions {
+    /** The handlers the app's active modules need. Names missing from `next` are reported once in the console; nothing else changes. */
+    requires?: (keyof ReactLibHandlers)[];
+}
+/** Replaces the whole configuration: the given handlers are used, all others (also those of an earlier call) fall back to their harmless defaults.
+ *  Pass `requires` to be told about handlers the app forgot. */
+export declare const configureReactLib: (next: Partial<ReactLibHandlers>, options?: ConfigureOptions) => void;
 export declare const reactLibHandlers: () => ReactLibHandlers;
+export {};
