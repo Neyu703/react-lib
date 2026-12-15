@@ -1,11 +1,21 @@
 import type { KeyboardEvent } from "react";
 import { useReactLibDispatch, useReactLibSelector } from "../../core/hooks.js";
 import { tabSelected } from "./slice.js";
-import type { TabsProps } from "./types.js";
+import type { TabItem, TabsProps } from "./types.js";
 
 /** The active tab id of `group`, or `fallback` until a tab was picked. */
 export const useActiveTab = (group: string, fallback: string): string =>
   useReactLibSelector((state) => state.tabs.active[group] ?? fallback);
+
+/** The tab that is really shown for the `requested` id: that tab when it exists and is enabled, else the first enabled one ("" without any).
+ *  The bar and the content next to it must use the same answer, so the content does not show a tab that is hidden or locked. */
+export function effectiveTab(tabs: TabItem[], requested: string): string {
+  return tabs.some((tab) => tab.id === requested && !tab.disabled) ? requested : (tabs.find((tab) => !tab.disabled)?.id ?? "");
+}
+
+/** Like `useActiveTab`, but resolved against `tabs`: the id of the tab the bar of `group` actually shows. Nothing is written to the store. */
+export const useEffectiveTab = (group: string, tabs: TabItem[], defaultTab?: string): string =>
+  effectiveTab(tabs, useActiveTab(group, defaultTab ?? effectiveTab(tabs, "")));
 
 /** Index of the tab a navigation key moves to; undefined for any other key. */
 function targetIndex(key: string, index: number, count: number, vertical: boolean): number | undefined {
@@ -19,10 +29,8 @@ function targetIndex(key: string, index: number, count: number, vertical: boolea
 /** A tab bar that keeps its selection in the store (`tabs` slice); read it elsewhere with `useActiveTab`. */
 export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal", className, activeTab, onTabChange }: TabsProps) {
   const dispatch = useReactLibDispatch();
-  const firstEnabled = tabs.find((tab) => !tab.disabled)?.id ?? "";
-  const storedActive = useActiveTab(group, defaultTab ?? firstEnabled);
-  const requested = activeTab ?? storedActive;
-  const active = tabs.some((tab) => tab.id === requested && !tab.disabled) ? requested : firstEnabled;
+  const storedActive = useActiveTab(group, defaultTab ?? effectiveTab(tabs, ""));
+  const active = effectiveTab(tabs, activeTab ?? storedActive);
   const select = (id: string): void => {
     if (activeTab === undefined) dispatch(tabSelected({ group, tab: id }));
     onTabChange?.(id);

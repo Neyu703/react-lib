@@ -7,6 +7,6 @@ export declare const tabsModule: {
         readonly Tabs: typeof Tabs;
     };
 };
-export { Tabs, useActiveTab } from "./Tabs.js";
+export { Tabs, effectiveTab, useActiveTab, useEffectiveTab } from "./Tabs.js";
 export { tabSelected, type TabsState } from "./slice.js";
 export type { TabItem, TabsProps } from "./types.js";
