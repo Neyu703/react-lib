@@ -19,4 +19,30 @@ describe("host handlers", () => {
     expect(openTab).toHaveBeenCalledWith("plan");
     await expect(reactLibHandlers().loadCustomColors()).resolves.toEqual([]);
   });
+
+  it("a second call replaces the whole first configuration, not only single handlers", () => {
+    const openTab = vi.fn();
+    const autoCloseChanged = vi.fn();
+    configureReactLib({ openTab });
+    configureReactLib({ autoCloseChanged });
+    reactLibHandlers().openTab("plan");
+    reactLibHandlers().autoCloseChanged(true);
+    expect(openTab).not.toHaveBeenCalled();
+    expect(autoCloseChanged).toHaveBeenCalledWith(true);
+  });
+
+  it("names only the required handlers that are missing, once per call, and still configures the rest", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const openTab = vi.fn();
+    configureReactLib({ openTab }, { requires: ["openTab", "saveDialogBox", "autoCloseChanged"] });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toContain("saveDialogBox, autoCloseChanged");
+    expect(warn.mock.calls[0]?.[0]).not.toContain("openTab");
+    reactLibHandlers().openTab("plan");
+    expect(openTab).toHaveBeenCalledWith("plan");
+    configureReactLib({ openTab }, { requires: ["openTab"] });
+    configureReactLib({ openTab });
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
 });
