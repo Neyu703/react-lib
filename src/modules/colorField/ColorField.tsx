@@ -10,6 +10,15 @@ import { customColorsSet } from "./slice.js";
 import { reactLibHandlers } from "../../core/host.js";
 import { useReactLibDispatch, useReactLibSelector } from "../../core/hooks.js";
 
+// Load and save answers may arrive out of order: an older answer must never overwrite a newer one in the shared list.
+let issuedRequests = 0;
+let appliedRequest = 0;
+const applyIfNewest = (request: number, apply: () => void): void => {
+  if (request <= appliedRequest) return;
+  appliedRequest = request;
+  apply();
+};
+
 interface ColorFieldProps {
   value: string;
   onChange: (value: string) => void;
@@ -38,9 +47,10 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
 
   useEffect(() => {
     if (!open) return undefined;
+    const request = ++issuedRequests;
     reactLibHandlers()
       .loadCustomColors()
-      .then((colors) => dispatch(customColorsSet(colors)))
+      .then((colors) => applyIfNewest(request, () => dispatch(customColorsSet(colors))))
       .catch(() => undefined);
     const close = (event: Event): void => {
       if (
@@ -93,9 +103,10 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
   };
 
   const saveCustom = (colors: string[]): void => {
+    const request = ++issuedRequests;
     reactLibHandlers()
       .saveCustomColors(colors)
-      .then((saved) => dispatch(customColorsSet(saved)))
+      .then((saved) => applyIfNewest(request, () => dispatch(customColorsSet(saved))))
       .catch(() => undefined);
   };
   const current = HEX.test(hex) ? hex.toLowerCase() : value.toLowerCase();

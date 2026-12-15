@@ -280,6 +280,32 @@ describe("ColorField own colours", () => {
     );
   });
 
+  it("ignores a slow load that answers after a newer save", async () => {
+    const result = await setup();
+    let answerLoad: (colors: string[]) => void = () => undefined;
+    result.loadCustomColors.mockImplementation(() => new Promise<string[]>((resolve) => (answerLoad = resolve)));
+    fireEvent.click(document.querySelector(".color-swatch") as HTMLElement);
+    await waitFor(() => expect(result.loadCustomColors).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole("button", { name: "Speichern" }));
+    await waitFor(() => expect(libState(result.store).colorField.customColors).toEqual(["#ff0000"]));
+    await act(async () => answerLoad(["#aaaaaa"]));
+    expect(libState(result.store).colorField.customColors).toEqual(["#ff0000"]);
+  });
+
+  it("keeps the newest save when two saves answer in reverse order", async () => {
+    const result = await setup({ custom: ["#112233", "#445566"] });
+    await openPopover(result);
+    const answers: ((colors: string[]) => void)[] = [];
+    result.saveCustomColors.mockImplementation(() => new Promise<string[]>((resolve) => answers.push(resolve)));
+    fireEvent.click(screen.getByRole("button", { name: "#112233 entfernen" }));
+    fireEvent.click(screen.getByRole("button", { name: "#445566 entfernen" }));
+    expect(result.saveCustomColors).toHaveBeenNthCalledWith(1, ["#445566"]);
+    expect(result.saveCustomColors).toHaveBeenNthCalledWith(2, ["#112233"]);
+    await act(async () => answers[1]?.(["#112233"]));
+    await act(async () => answers[0]?.(["#445566"]));
+    expect(libState(result.store).colorField.customColors).toEqual(["#112233"]);
+  });
+
   it("cannot save a colour twice", async () => {
     const result = await setup({ custom: ["#ff0000"] });
     await openPopover(result);
