@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { pad } from "./dates.js";
+import { useDismiss } from "./useDismiss.js";
 import { Wheel } from "./Wheel.js";
 
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -19,28 +20,8 @@ export function TimeField({ value, onChange, name, required }: TimeFieldProps) {
   const rootRef = useRef<HTMLSpanElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (event: Event): void => {
-      if (
-        !popoverRef.current?.contains(event.target as Node) &&
-        !rootRef.current?.contains(event.target as Node)
-      )
-        setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        setOpen(false);
-      }
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", onKey, true);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", onKey, true);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, close, rootRef, popoverRef);
 
   const toggle = (): void => {
     if (!open && rootRef.current) {

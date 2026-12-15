@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarPopover } from "./CalendarPopover.js";
+import { CalendarToggleButton } from "./CalendarToggleButton.js";
+import { useDismiss } from "./useDismiss.js";
 import { autoDateText, completeDateText } from "./dateTyping.js";
 
 const pad = (value: number): string => String(value).padStart(2, "0");
@@ -43,28 +45,8 @@ export function DateField({ value, onChange, id, min, required, disabled }: Date
 
   useEffect(() => setText(formatDate(value)), [value]);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (event: Event): void => {
-      if (
-        !popoverRef.current?.contains(event.target as Node) &&
-        !rootRef.current?.contains(event.target as Node)
-      )
-        setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        setOpen(false);
-      }
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", onKey, true);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", onKey, true);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, close, rootRef, popoverRef);
 
   const toggle = (): void => {
     if (!open && rootRef.current) {
@@ -122,39 +104,11 @@ export function DateField({ value, onChange, id, min, required, disabled }: Date
           }
         }}
       />
-      <button
-        type="button"
-        className="date-toggle"
+      <CalendarToggleButton
+        open={open}
         disabled={disabled}
-        aria-label="Kalender öffnen"
-        aria-expanded={open}
         onClick={toggle}
-      >
-        <svg
-          viewBox="0 0 16 16"
-          width="14"
-          height="14"
-          aria-hidden="true"
-        >
-          <rect
-            x="1.7"
-            y="3"
-            width="12.6"
-            height="11"
-            rx="2"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-          />
-          <path
-            d="M1.7 6.6h12.6M5 1.5v3M11 1.5v3"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-        </svg>
-      </button>
+      />
       {open ? (
         <CalendarPopover
           popoverRef={popoverRef}
