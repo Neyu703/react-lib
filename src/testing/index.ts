@@ -1,9 +1,7 @@
 import {
   configureStore,
   type EnhancedStore,
-  type Reducer,
   type ReducersMapObject,
-  type UnknownAction,
 } from "@reduxjs/toolkit";
 import { render, type RenderResult } from "@testing-library/react";
 import { createElement, type ReactElement, type ReactNode } from "react";
