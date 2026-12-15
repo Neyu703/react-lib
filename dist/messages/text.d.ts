@@ -1,7 +1,8 @@
 export declare const LIST_ITEM: RegExp;
+type Emphasis = "bold" | "italic" | "bold-italic";
 type InlinePart = {
     text: string;
-    emphasis?: "bold" | "italic";
+    emphasis?: Emphasis;
 };
 /** Trennt die unterstützte Textformatierung von Klartext und erhält Sterne in Webadressen. */
 export declare function messageInlineParts(text: string): InlinePart[];
@@ -14,4 +15,6 @@ export declare function messageLinks(text: string): Generator<{
 }, void, unknown>;
 /** Wählt die erste HTTPS-Adresse für eine Vorschau am Standardport. */
 export declare function firstPreviewLink(text: string): string | undefined;
+/** Der gesendete Text des Editors: Zeilen aus Blöcken und Umbrüchen, Aufzählungspunkte als „- “, Fett, Kursiv und beides als `**`, `*` und `***`. */
+export declare function editorText(root: Node): string;
 export {};

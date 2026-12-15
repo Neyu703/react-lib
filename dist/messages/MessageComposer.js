@@ -1,9 +1,9 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useLayoutEffect, useRef, useState } from "react";
-import { ACCEPTED_IMAGES, MAX_RICH_TEXT_CHARS, fetchImage, prepareMessage, readImage, } from "./draft.js";
+import { useEffect, useRef, useState } from "react";
+import { ACCEPTED_IMAGES, fetchImage, prepareMessage, readImage, } from "./draft.js";
 import { GiphyAttribution, GiphyPicker, GiphySource } from "./GiphyPicker.js";
 import { validGiphyKey } from "./giphy.js";
-import { MessagePreview } from "./MessagePreview.js";
+import { editorText } from "./text.js";
 const icon = (paths) => (_jsx("svg", { viewBox: "0 0 24 24", width: "16", height: "16", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", focusable: "false", children: paths.map((path) => _jsx("path", { d: path }, path)) }));
 const icons = {
     bold: icon(["M7 5h6a3.5 3.5 0 0 1 0 7H7z", "M7 12h7a3.5 3.5 0 0 1 0 7H7z"]),
@@ -13,8 +13,19 @@ const icons = {
     link: icon(["M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.7 1.7", "M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.7-1.7"]),
     send: icon(["M22 2 11 13", "M22 2l-7 20-4-9-9-4z"]),
 };
-function ToolButton({ label, icon: glyph, disabled, expanded, onClick }) {
-    return (_jsx("button", { className: "message-composer__tool", type: "button", "aria-label": label, title: label, "aria-expanded": expanded, disabled: disabled, onClick: onClick, children: glyph }));
+/** Hält die Markierung im Editor, wenn ein Knopf mit der Maus gedrückt wird. */
+const keepSelection = (event) => event.preventDefault();
+function ToolButton({ label, icon: glyph, disabled, expanded, pressed, onClick }) {
+    return (_jsx("button", { className: "message-composer__tool", type: "button", "aria-label": label, title: label, "aria-expanded": expanded, "aria-pressed": pressed, disabled: disabled, onMouseDown: keepSelection, onClick: onClick, children: glyph }));
+}
+/** Ob der Editor-Befehl am Cursor gerade gilt; nicht jeder Host kennt die Befehls-API, dann gilt er als aus. */
+function commandState(command) {
+    try {
+        return document.queryCommandState(command);
+    }
+    catch {
+        return false;
+    }
 }
 export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonClassName, onSend }) {
     const [text, setText] = useState("");
@@ -26,47 +37,31 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
     const [linkOpen, setLinkOpen] = useState(false);
     const editor = useRef(null);
     const picker = useRef(null);
-    const selection = useRef(null);
+    const [active, setActive] = useState({ bold: false, italic: false, list: false });
     const [unavailable, setUnavailable] = useState(false);
     const { message, error } = prepareMessage(text, media, locale);
     const labelFor = (german, english) => locale === "en" ? english : german;
     const sendable = Boolean(message) && !busy && !reading;
-    useLayoutEffect(() => {
-        if (selection.current && editor.current) {
-            editor.current.focus();
-            editor.current.setSelectionRange(...selection.current);
-            selection.current = null;
-        }
-    }, [text]);
-    function format(marker) {
+    const refreshActive = () => {
+        const anchor = document.getSelection()?.anchorNode;
+        if (!anchor || !editor.current?.contains(anchor))
+            return;
+        setActive({ bold: commandState("bold"), italic: commandState("italic"), list: commandState("insertUnorderedList") });
+    };
+    useEffect(() => {
+        document.addEventListener("selectionchange", refreshActive);
+        return () => document.removeEventListener("selectionchange", refreshActive);
+    }, []);
+    /** Fett, Kursiv und Liste wirken wie bei WhatsApp auf die Markierung und schalten bei erneutem Klick wieder aus; Fett und Kursiv lassen sich kombinieren. */
+    function toggle(kind) {
         const input = editor.current;
-        /* v8 ignore next -- @preserve: type guard, the textarea is mounted whenever a format button is */
+        /* v8 ignore next -- @preserve: type guard, the editor is mounted whenever a format button is */
         if (!input)
             return;
-        let start = input.selectionStart;
-        let end = input.selectionEnd;
-        if (marker === "- ")
-            start = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
-        if (marker === "- " && end > start && text[end - 1] === "\n")
-            end -= 1;
-        // Whole lines only: a cursor inside an existing "- " must see the marker.
-        if (marker === "- ")
-            end = text.indexOf("\n", end) === -1 ? text.length : text.indexOf("\n", end);
-        const selected = text.slice(start, end);
-        const replacement = selected.split("\n").map((line) => {
-            if (marker === "- ")
-                return line.startsWith("- ") ? line : `${marker}${line}`;
-            if (selected === "")
-                return marker.repeat(2);
-            return line.replace(/^((?:- )?\s*)(\S.*?)(\s*)$/, `$1${marker}$2${marker}$3`);
-        }).join("\n");
-        const next = text.slice(0, start) + replacement + text.slice(end);
-        if (next === text || Array.from(next).length > MAX_RICH_TEXT_CHARS)
-            return;
-        const from = start + marker.length;
-        const to = start + replacement.length - (marker === "- " ? 0 : marker.length);
-        selection.current = [from, to];
-        setText(next);
+        input.focus();
+        document.execCommand(kind === "list" ? "insertUnorderedList" : kind);
+        setText(editorText(input));
+        refreshActive();
     }
     function attach(files) {
         if (busy || reading || !files?.length)
@@ -105,6 +100,9 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
     }
     async function send() {
         if (message && await onSend(message)) {
+            /* v8 ignore next -- @preserve: type guard, the editor is mounted while a message is sent */
+            if (editor.current)
+                editor.current.innerHTML = "";
             setText("");
             setAddress("");
             setLinkOpen(false);
@@ -133,7 +131,7 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
                 event.preventDefault();
                 void loadImage(() => fetchImage(url, locale));
             }
-        }, children: [_jsxs("div", { className: "message-composer__toolbar", role: "toolbar", "aria-label": labelFor("Textformatierung", "Message formatting"), children: [_jsx(ToolButton, { label: labelFor("Fett", "Bold"), icon: icons.bold, disabled: busy, onClick: () => format("**") }), _jsx(ToolButton, { label: labelFor("Kursiv", "Italic"), icon: icons.italic, disabled: busy, onClick: () => format("*") }), _jsx(ToolButton, { label: labelFor("Liste", "List"), icon: icons.list, disabled: busy, onClick: () => format("- ") }), _jsx("span", { className: "message-composer__divider", "aria-hidden": "true" }), _jsx("input", { ref: picker, type: "file", hidden: true, "aria-label": labelFor("Bilddatei", "Image file"), accept: ACCEPTED_IMAGES, disabled: busy || reading, onChange: (event) => {
+        }, children: [_jsxs("div", { className: "message-composer__toolbar", role: "toolbar", "aria-label": labelFor("Textformatierung", "Message formatting"), children: [_jsx(ToolButton, { label: labelFor("Fett", "Bold"), icon: icons.bold, disabled: busy, pressed: active.bold, onClick: () => toggle("bold") }), _jsx(ToolButton, { label: labelFor("Kursiv", "Italic"), icon: icons.italic, disabled: busy, pressed: active.italic, onClick: () => toggle("italic") }), _jsx(ToolButton, { label: labelFor("Liste", "List"), icon: icons.list, disabled: busy, pressed: active.list, onClick: () => toggle("list") }), _jsx("span", { className: "message-composer__divider", "aria-hidden": "true" }), _jsx("input", { ref: picker, type: "file", hidden: true, "aria-label": labelFor("Bilddatei", "Image file"), accept: ACCEPTED_IMAGES, disabled: busy || reading, onChange: (event) => {
                             attach(event.currentTarget.files);
                             event.currentTarget.value = "";
                         } }), _jsx(ToolButton, { label: media ? labelFor("Bild ersetzen", "Replace image") : labelFor("Bild auswählen", "Add image"), icon: icons.image, disabled: busy || reading, onClick: () => picker.current?.click() }), _jsx(ToolButton, { label: labelFor("Bildlink einfügen", "Import image from URL"), icon: icons.link, expanded: linkOpen, disabled: busy || reading, onClick: () => setLinkOpen(!linkOpen) }), validGiphyKey(giphyKey) && (_jsx(GiphyPicker, { apiKey: giphyKey, locale: locale, buttonClassName: buttonClassName, toggleClassName: "message-composer__tool message-composer__tool--text", disabled: busy || reading, onSelect: (gif) => {
@@ -146,12 +144,22 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
                 }, onKeyDown: (event) => {
                     if (event.key === "Escape")
                         setLinkOpen(false);
-                }, children: [_jsx("input", { "aria-label": labelFor("HTTPS-Bildlink", "Image URL"), type: "url", placeholder: "https://\u2026", value: address, disabled: busy || reading, onChange: (event) => setAddress(event.target.value) }), _jsx("button", { className: buttonClassName, type: "submit", disabled: busy || reading || !address.trim(), children: labelFor("Bild laden", "Import image") })] })), _jsx("textarea", { ref: editor, "aria-label": labelFor("Nachricht", "Message"), placeholder: labelFor(`Nachricht an ${label} (erscheint nach dem nächsten Ping)`, `Message to ${label} (appears after the next ping)`), rows: 4, maxLength: MAX_RICH_TEXT_CHARS * 2, disabled: busy, value: text, onChange: (event) => setText(event.target.value), onKeyDown: (event) => {
-                    if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && sendable) {
+                }, children: [_jsx("input", { "aria-label": labelFor("HTTPS-Bildlink", "Image URL"), type: "url", placeholder: "https://\u2026", value: address, disabled: busy || reading, onChange: (event) => setAddress(event.target.value) }), _jsx("button", { className: buttonClassName, type: "submit", disabled: busy || reading || !address.trim(), children: labelFor("Bild laden", "Import image") })] })), _jsx("div", { ref: editor, className: "message-composer__editor", role: "textbox", "aria-multiline": "true", "aria-label": labelFor("Nachricht", "Message"), "aria-disabled": busy, contentEditable: !busy, "data-placeholder": labelFor(`Nachricht an ${label} (erscheint nach dem nächsten Ping)`, `Message to ${label} (appears after the next ping)`), "data-empty": text.trim() === "", onInput: (event) => setText(editorText(event.currentTarget)), onKeyDown: (event) => {
+                    const modifier = event.ctrlKey || event.metaKey;
+                    if (modifier && event.key === "Enter" && sendable) {
                         event.preventDefault();
                         void send();
+                        return;
                     }
-                } }), error && _jsx("p", { className: "banner", role: "alert", children: error }), message?.rich_text && _jsx(MessagePreview, { text: message.rich_text, locale: locale }), media?.kind === "image" && (_jsxs("div", { className: "message-composer__preview", children: [_jsx("img", { alt: labelFor(`Vorschau von ${media.name}`, "Image preview"), src: `data:${media.attachment.mime};base64,${media.attachment.data}`, onError: () => {
+                    const kind = { b: "bold", i: "italic" }[event.key.toLowerCase()];
+                    if (!modifier || !kind)
+                        return;
+                    event.preventDefault();
+                    toggle(kind);
+                }, onPaste: (event) => {
+                    event.preventDefault();
+                    document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
+                } }), error && _jsx("p", { className: "banner", role: "alert", children: error }), media?.kind === "image" && (_jsxs("div", { className: "message-composer__preview", children: [_jsx("img", { alt: labelFor(`Vorschau von ${media.name}`, "Image preview"), src: `data:${media.attachment.mime};base64,${media.attachment.data}`, onError: () => {
                             setMedia(undefined);
                             setImageError(labelFor("Für diese Datei konnte keine Bildvorschau geladen werden.", "The chosen file could not be displayed as an image."));
                         } }), _jsx("span", { children: media.name }), _jsx("button", { className: buttonClassName, type: "button", disabled: busy || reading, onClick: removeMedia, children: labelFor("Bild entfernen", "Remove image") })] })), media?.kind === "giphy" && (_jsxs("div", { className: "message-composer__preview", children: [unavailable || !media.gif.previewUrl

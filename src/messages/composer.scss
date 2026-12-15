@@ -25,14 +25,15 @@
     outline-offset: 2px;
   }
 
-  > textarea {
+  &__editor {
     width: 100%;
     min-height: 5rem;
-    resize: vertical;
+    max-height: 40vh;
+    overflow: auto;
+    overflow-wrap: anywhere;
     box-sizing: border-box;
     background: transparent;
     color: var(--text, var(--label));
-    border: 0;
     border-radius: 4px;
     padding: 4px 6px;
     font: inherit;
@@ -40,6 +41,21 @@
 
     &:focus-visible {
       outline: none;
+    }
+
+    &[data-empty="true"]::before {
+      content: attr(data-placeholder);
+      color: var(--composer-muted);
+      pointer-events: none;
+    }
+
+    &[aria-disabled="true"] {
+      opacity: 0.6;
+    }
+
+    ul {
+      margin: 0.25rem 0;
+      padding-left: 1.5rem;
     }
   }
 
@@ -86,7 +102,8 @@
       transform: scale(0.96);
     }
 
-    &[aria-expanded="true"] {
+    &[aria-expanded="true"],
+    &[aria-pressed="true"] {
       background: color-mix(in srgb, var(--composer-accent) 18%, transparent);
       color: var(--composer-accent);
     }
@@ -147,21 +164,6 @@
       max-height: 6rem;
       object-fit: contain;
       border-radius: 6px;
-    }
-  }
-
-  &__formatted {
-    border-left: 2px solid var(--composer-line);
-    padding-left: 12px;
-    overflow-wrap: anywhere;
-
-    p,
-    ul {
-      margin: 0.25rem 0;
-    }
-
-    ul {
-      padding-left: 1.5rem;
     }
   }
 

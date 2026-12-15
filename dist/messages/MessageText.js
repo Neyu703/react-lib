@@ -19,6 +19,8 @@ function renderInline(text, renderLink) {
         const content = renderLinks(text, renderLink);
         if (emphasis === "bold")
             return _jsx("strong", { children: content }, index);
+        if (emphasis === "bold-italic")
+            return _jsx("strong", { children: _jsx("em", { children: content }) }, index);
         if (emphasis === "italic")
             return _jsx("em", { children: content }, index);
         return _jsx(Fragment, { children: content }, index);

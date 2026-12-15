@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { MessageLinkPreview, type LinkPreview } from "../../messages/MessageLinkPreview.js";
 import { MessageText } from "../../messages/MessageText.js";
-import { firstPreviewLink, messagePlainText } from "../../messages/text.js";
+import { editorText, firstPreviewLink, messagePlainText } from "../../messages/text.js";
 
 it("preserves URLs with literal stars and applies formatting to surrounding text", () => {
   const url = "https://example.org/hilfe?filter=*x*";
@@ -83,4 +83,41 @@ it("links to the host in a new tab when the preview has no title, image or descr
   expect(link).toHaveAttribute("rel", "noopener noreferrer");
   expect(link).toHaveAttribute("target", "_blank");
   expect(container.querySelector("img, small, figcaption span")).toBeNull();
+});
+
+const dom = (html: string) => {
+  const root = document.createElement("div");
+  root.innerHTML = html;
+  return root;
+};
+
+it.each([
+  ["plain text with spaces and zero-width marks", "a\u00a0b\u200bc", "a bc"],
+  ["bold and italic tags", "<b>a</b> <strong>b</strong> <i>c</i> <em>d</em>", "**a** **b** *c* *d*"],
+  ["other tags without markers", "<span>a</span><u>b</u>", "ab"],
+  ["bold inside italic and italic inside bold", "<b><i>a</i></b> <i><b>b</b></i>", "***a*** ***b***"],
+  ["a partly italic bold text", "<b>a <i>b</i> c</b>", "**a** ***b*** **c**"],
+  ["outer spaces stay outside the markers", "x<b> a </b>y", "x **a** y"],
+  ["markers on every line of a multi-line run", "<b>a<br> <br>b</b>", "**a**\n \n**b**"],
+  ["empty or blank emphasis", "x<b></b><i> </i>y", "x y"],
+  ["comments are ignored", "a<!-- c -->b", "ab"],
+  ["lines of a text run split by breaks", "a<br>b", "a\nb"],
+  ["first line bare, the rest in blocks", "eins<div>zwei</div><p>drei</p>", "eins\nzwei\ndrei"],
+  ["an empty block is an empty line", "a<div><br></div><div>b</div>", "a\n\nb"],
+  ["a block ending in a break loses it", "<div>a<br></div>", "a"],
+  ["a block with a break inside keeps both lines", "<div>a<br>b</div>", "a\nb"],
+  ["list items become dashes", "a<ul><li>b</li><li><b>c</b></li></ul>d", "a\n- b\n- **c**\nd"],
+  ["an ordered list also becomes dashes", "<ol><li>x</li></ol>", "- x"],
+  ["an empty list item stays a dash", "<ul><li><br></li></ul>", "- "],
+  ["nothing at all", "", ""],
+])("editorText turns %s", (_name, html, expected) => {
+  expect(editorText(dom(html))).toBe(expected);
+});
+
+it("recognises bold italic with three stars", () => {
+  expect(messagePlainText("***beides*** und **fett** und *kursiv*")).toBe("beides und fett und kursiv");
+  render(<MessageText text="***beides***" formatted />);
+  const emphasised = screen.getByText("beides");
+  expect(emphasised.tagName).toBe("EM");
+  expect(emphasised.parentElement?.tagName).toBe("STRONG");
 });

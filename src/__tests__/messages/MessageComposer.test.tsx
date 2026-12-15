@@ -30,9 +30,13 @@ const composer = (props: Partial<ComponentProps<typeof MessageComposer>> = {}) =
   <MessageComposer busy={false} label="PC-7" onSend={onSend} {...props} />
 );
 const button = (name: string) => screen.getByRole("button", { name });
-const editor = () =>
-  screen.getByRole<HTMLTextAreaElement>("textbox", { name: /^(Nachricht|Message)$/ });
-const write = (value: string) => fireEvent.change(editor(), { target: { value } });
+const editor = () => screen.getByRole("textbox", { name: /^(Nachricht|Message)$/ });
+const write = (value: string) => {
+  editor().textContent = value;
+  fireEvent.input(editor());
+};
+const execCommand = vi.fn<(command: string, showUi?: boolean, value?: string) => boolean>();
+const queryCommandState = vi.fn<(command: string) => boolean>();
 const root = () => document.querySelector(".message-composer") as HTMLElement;
 const linkForm = () => document.querySelector(".message-composer__link") as HTMLFormElement;
 const openLink = () => fireEvent.click(button("Bildlink einfügen"));
@@ -56,6 +60,9 @@ const pickGif = async () => {
 };
 
 beforeEach(() => {
+  Object.assign(document, { execCommand, queryCommandState });
+  execCommand.mockReset().mockReturnValue(true);
+  queryCommandState.mockReset().mockReturnValue(false);
   onSend.mockReset().mockResolvedValue(true);
   vi.mocked(readImage).mockReset().mockResolvedValue({ mime: "image/png", data: "AA==" });
   vi.mocked(fetchImage).mockReset().mockResolvedValue(file);
@@ -67,16 +74,18 @@ describe("text", () => {
     render(composer());
     expect(button("Nachricht senden")).toBeDisabled();
     expect(editor()).toHaveAttribute(
-      "placeholder",
+      "data-placeholder",
       "Nachricht an PC-7 (erscheint nach dem nächsten Ping)",
     );
     write("Hallo");
     onSend.mockResolvedValueOnce(false);
     await click("Nachricht senden");
-    expect(editor()).toHaveValue("Hallo");
+    expect(editor()).toHaveTextContent("Hallo");
+    expect(editor()).toHaveAttribute("data-empty", "false");
     await click("Nachricht senden");
     expect(onSend).toHaveBeenLastCalledWith({ text: "Hallo" });
-    expect(editor()).toHaveValue("");
+    expect(editor().innerHTML).toBe("");
+    expect(editor()).toHaveAttribute("data-empty", "true");
   });
 
   it("sends with Ctrl+Enter or Cmd+Enter only when a message can be sent", async () => {
@@ -101,64 +110,143 @@ describe("text", () => {
     expect(screen.getByText(/Drop an image or image link here/)).toBeInTheDocument();
   });
 
-  it("shows length errors and a preview of formatted text", () => {
-    const { rerender } = render(composer());
+  it("shows length errors", () => {
+    render(composer());
     write("a".repeat(501));
     expect(screen.getByRole("alert")).toHaveTextContent("500 Zeichen");
-    write("**fett**");
-    expect(screen.getByRole("region", { name: "Formatierte Vorschau" })).toHaveTextContent("fett");
-    rerender(composer({ locale: "en" }));
-    expect(screen.getByText("Formatted preview")).toBeInTheDocument();
+  });
+
+  it("sends bold, italic and list formatting as marked text", async () => {
+    render(composer());
+    editor().innerHTML = "<b>fett</b> und <i>schief</i><div>- <br></div><ul><li>Punkt</li></ul>";
+    fireEvent.input(editor());
+    await click("Nachricht senden");
+    expect(onSend).toHaveBeenLastCalledWith({
+      text: "fett und schief\n- \n• Punkt",
+      rich_text: "**fett** und *schief*\n- \n- Punkt",
+    });
+  });
+
+  it("pastes only the plain text", () => {
+    render(composer());
+    const paste = new Event("paste", { bubbles: true, cancelable: true });
+    Object.assign(paste, { clipboardData: { getData: () => "nur Text" } });
+    expect(editor().dispatchEvent(paste)).toBe(false);
+    expect(execCommand).toHaveBeenCalledWith("insertText", false, "nur Text");
   });
 });
 
 describe("formatting buttons", () => {
-  const format = (name: string, value: string, start: number, end: number) => {
-    render(composer());
-    write(value);
-    editor().setSelectionRange(start, end);
-    fireEvent.click(button(name));
-    return editor();
+  const press = (name: string) => {
+    editor().focus();
+    return act(async () => void fireEvent.click(button(name)));
   };
-  const selected = (field: HTMLTextAreaElement) =>
-    field.value.slice(field.selectionStart, field.selectionEnd);
 
   it.each([
-    ["Fett", "ein Wort", 4, 8, "ein **Wort**", "Wort"],
-    ["Fett", "", 0, 0, "****", ""],
-    ["Kursiv", "", 0, 0, "**", ""],
-    ["Liste", "a\nb", 0, 3, "- a\n- b", "a\n- b"],
-    ["Liste", "a\nb\nc", 2, 4, "a\n- b\nc", "b"],
-    ["Liste", "a\n", 2, 2, "a\n- ", ""],
-    ["Liste", "eins zwei", 4, 4, "- eins zwei", "eins zwei"],
-  ])("%s turns %j (%i-%i) into %j", (name, value, start, end, result, marked) => {
-    const field = format(name, value, start, end);
-    expect(field).toHaveValue(result);
-    expect(field).toHaveFocus();
-    expect(selected(field)).toBe(marked);
+    ["Fett", "bold"],
+    ["Kursiv", "italic"],
+  ])("%s toggles %s on the selection", async (name, command) => {
+    render(composer());
+    await press(name);
+    expect(execCommand).toHaveBeenCalledExactlyOnceWith(command);
+    expect(editor()).toHaveFocus();
   });
 
-  it("wraps every non-empty line, keeping list markers and outer spaces", () => {
-    expect(format("Kursiv", "- a\n\n b ", 0, 8)).toHaveValue("- *a*\n\n *b* ");
+  it("Liste toggles an unordered list", async () => {
+    render(composer());
+    await press("Liste");
+    expect(execCommand).toHaveBeenCalledExactlyOnceWith("insertUnorderedList");
+  });
+
+  it("reads the text back after toggling", async () => {
+    execCommand.mockImplementation(() => {
+      editor().innerHTML = "<b>Wort</b>";
+      return true;
+    });
+    render(composer());
+    await press("Fett");
+    await click("Nachricht senden");
+    expect(onSend).toHaveBeenLastCalledWith({ text: "Wort", rich_text: "**Wort**" });
   });
 
   it.each([
-    ["- Punkt", 0, 0],
-    ["- Punkt", 1, 1],
-    ["- a\n- b", 0, 5],
-  ])("does not add a second list marker to %j at %i-%i", (value, start, end) => {
-    expect(format("Liste", value, start, end)).toHaveValue(value);
+    ["Fett", "bold"],
+    ["Kursiv", "italic"],
+    ["Liste", "insertUnorderedList"],
+  ])("%s shows its state from the selection", async (name, command) => {
+    render(composer());
+    expect(button(name)).toHaveAttribute("aria-pressed", "false");
+    queryCommandState.mockImplementation((asked) => asked === command);
+    const text = document.createTextNode("x");
+    editor().append(text);
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    await act(async () => {
+      document.getSelection()?.removeAllRanges();
+      document.getSelection()?.addRange(range);
+      document.dispatchEvent(new Event("selectionchange"));
+    });
+    expect(button(name)).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("refuses to exceed the formatted length limit", () => {
-    const value = "a".repeat(999);
-    expect(format("Fett", value, 0, 999)).toHaveValue(value);
+  it("ignores selections outside the editor and no selection at all", async () => {
+    render(composer());
+    queryCommandState.mockReturnValue(true);
+    await act(async () => {
+      document.getSelection()?.removeAllRanges();
+      document.dispatchEvent(new Event("selectionchange"));
+    });
+    const outside = document.body.appendChild(document.createElement("p"));
+    outside.textContent = "draußen";
+    await act(async () => {
+      document.getSelection()?.selectAllChildren(outside);
+      document.dispatchEvent(new Event("selectionchange"));
+    });
+    expect(button("Fett")).toHaveAttribute("aria-pressed", "false");
+    outside.remove();
+  });
+
+  it("treats a host without the command API as no formatting", async () => {
+    queryCommandState.mockImplementation(() => {
+      throw new TypeError("not implemented");
+    });
+    render(composer());
+    editor().append("x");
+    await act(async () => {
+      document.getSelection()?.selectAllChildren(editor());
+      document.dispatchEvent(new Event("selectionchange"));
+    });
+    expect(button("Fett")).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("keeps the selection when a button is pressed with the mouse", () => {
+    render(composer());
+    expect(fireEvent.mouseDown(button("Fett"))).toBe(false);
+  });
+
+  it.each([
+    ["b", "bold", { ctrlKey: true }],
+    ["I", "italic", { metaKey: true }],
+  ])("%s with Ctrl or Cmd toggles %s", (key, command, modifier) => {
+    render(composer());
+    expect(fireEvent.keyDown(editor(), { key, ...modifier })).toBe(false);
+    expect(execCommand).toHaveBeenCalledExactlyOnceWith(command);
+  });
+
+  it.each([
+    { key: "b" },
+    { key: "x", ctrlKey: true },
+  ])("leaves %j to the browser", (event) => {
+    render(composer());
+    expect(fireEvent.keyDown(editor(), event)).toBe(true);
+    expect(execCommand).not.toHaveBeenCalled();
   });
 
   it("is blocked while busy", () => {
     render(composer({ busy: true }));
     expect(button("Fett")).toBeDisabled();
-    expect(editor()).toBeDisabled();
+    expect(editor()).toHaveAttribute("contenteditable", "false");
+    expect(editor()).toHaveAttribute("aria-disabled", "true");
   });
 });
 
@@ -353,7 +441,7 @@ describe("GIFs", () => {
   it("is labelled in English", async () => {
     vi.mocked(searchGiphy).mockResolvedValue([{ ...gif, previewUrl: "" }]);
     render(composer({ giphyKey: "key", locale: "en", buttonClassName: "btn" }));
-    expect(editor()).toHaveAttribute("placeholder", "Message to PC-7 (appears after the next ping)");
+    expect(editor()).toHaveAttribute("data-placeholder", "Message to PC-7 (appears after the next ping)");
     await pickGif();
     expect(screen.getByText("Preview unavailable")).toBeInTheDocument();
     expect(button("Remove image")).toHaveClass("btn");
