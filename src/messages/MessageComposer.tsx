@@ -63,6 +63,8 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
   const [reading, setReading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [imageError, setImageError] = useState("");
+  const [sendError, setSendError] = useState("");
+  const sending = useRef(false);
   const [address, setAddress] = useState("");
   const [linkOpen, setLinkOpen] = useState(false);
   const editor = useRef<HTMLDivElement>(null);
@@ -72,6 +74,7 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
   const { message, error } = prepareMessage(text, media, locale);
   const labelFor = (german: string, english: string) => locale === "en" ? english : german;
   const sendable = Boolean(message) && !busy && !reading;
+  const sendFailed = labelFor("Die Nachricht wurde nicht gesendet. Dein Entwurf bleibt erhalten, versuche es noch einmal.", "The message was not sent. Your draft is kept, please try again.");
 
   const refreshActive = () => {
     const anchor = document.getSelection()?.anchorNode;
@@ -128,14 +131,26 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
     setUnavailable(false);
   }
 
+  /** Leert den Entwurf nur nach Erfolg; bei `false` oder Ausnahme bleibt er mit Meldung stehen, und ein zweiter Klick vor der Antwort sendet nichts doppelt. */
   async function send() {
-    if (message && await onSend(message)) {
-      /* v8 ignore next -- @preserve: type guard, the editor is mounted while a message is sent */
-      if (editor.current) editor.current.innerHTML = "";
-      setText("");
-      setAddress("");
-      setLinkOpen(false);
-      removeMedia();
+    if (!message || sending.current) return;
+    sending.current = true;
+    setSendError("");
+    try {
+      if (await onSend(message)) {
+        /* v8 ignore next -- @preserve: type guard, the editor is mounted while a message is sent */
+        if (editor.current) editor.current.innerHTML = "";
+        setText("");
+        setAddress("");
+        setLinkOpen(false);
+        removeMedia();
+      } else {
+        setSendError(sendFailed);
+      }
+    } catch {
+      setSendError(sendFailed);
+    } finally {
+      sending.current = false;
     }
   }
 
@@ -246,7 +261,10 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
         contentEditable={!busy}
         data-placeholder={labelFor(`Nachricht an ${label} (erscheint nach dem nächsten Ping)`, `Message to ${label} (appears after the next ping)`)}
         data-empty={text.trim() === ""}
-        onInput={(event) => setText(editorText(event.currentTarget))}
+        onInput={(event) => {
+          setText(editorText(event.currentTarget));
+          setSendError("");
+        }}
         onKeyDown={(event) => {
           const modifier = event.ctrlKey || event.metaKey;
           if (modifier && event.key === "Enter" && sendable) {
@@ -293,6 +311,7 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
         </div>
       )}
       {imageError && <p className="banner" role="alert">{imageError}</p>}
+      {sendError && <p className="banner" role="alert">{sendError}</p>}
       <div className="message-composer__footer">
         {reading
           ? <span className="hint" role="status">{labelFor("Bild wird geladen …", "Loading image …")}</span>
