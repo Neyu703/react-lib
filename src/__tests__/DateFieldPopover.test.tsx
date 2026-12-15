@@ -94,4 +94,19 @@ describe("DateField popover", () => {
     setup("", { disabled: true });
     expect(toggle()).toBeDisabled();
   });
+
+  it("moves the focus into the calendar and gives it back to the button on Escape and after a pick", async () => {
+    setup("2026-02-07");
+    toggle().focus();
+    fireEvent.click(toggle());
+    expect(document.activeElement).toBe(day("7"));
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    expect(popover()).toBeNull();
+    expect(document.activeElement).toBe(toggle());
+    fireEvent.click(toggle());
+    fireEvent.keyDown(document.activeElement as Element, { key: "ArrowRight" });
+    await userEvent.keyboard("{Enter}");
+    expect(popover()).toBeNull();
+    expect(document.activeElement).toBe(toggle());
+  });
 });

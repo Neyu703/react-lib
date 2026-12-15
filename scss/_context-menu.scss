@@ -10,6 +10,10 @@
   color: var(--label);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
 
+  &:focus {
+    outline: none; // the menu itself takes the focus when it opens; the items show the focus ring
+  }
+
   button {
     display: block;
     width: 100%;

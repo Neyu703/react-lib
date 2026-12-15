@@ -10,7 +10,9 @@ type Props = {
     className?: string;
     children: ReactNode;
 };
-/** The right-click menu: buttons with `role="menuitem"` as children. Closes on a click outside, Escape and when the window loses focus. */
+/** The right-click menu: buttons with `role="menuitem"` as children. Closes on a click outside, Escape, Tab and when the window loses focus.
+ *  By keyboard: the menu takes the focus when it opens; arrow keys, Home and End move between the enabled items, Enter and Space press one,
+ *  and the focus returns to where it was when the menu closes. */
 export declare function ContextMenu({ x, y, onClose, title, id, titleId, className, children }: Props): import("react").JSX.Element;
 /** A thin line between groups of menu items. */
 export declare function ContextMenuSeparator(): import("react").JSX.Element;

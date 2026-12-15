@@ -2082,6 +2082,9 @@ label.float > .select {
   color: var(--label);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
 }
+.context-menu:focus {
+  outline: none;
+}
 .context-menu button {
   display: block;
   width: 100%;

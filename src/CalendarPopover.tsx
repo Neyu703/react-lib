@@ -1,5 +1,6 @@
-import { useState, type CSSProperties, type RefObject } from "react";
-import { isoWeekOf, pad } from "./dates.js";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
+import { addDays, isoWeekOf, mondayOf, pad, parseIso, toIso } from "./dates.js";
+import { useFocusScope } from "./useFocusScope.js";
 
 const MONTHS = [
   "Januar",
@@ -24,11 +25,31 @@ const todayIso = (): string => {
   return isoOf(now.getFullYear(), now.getMonth(), now.getDate());
 };
 
-function viewOf(iso: string): { year: number; month: number } {
-  const match = /^(\d{4})-(\d{2})/.exec(iso);
-  if (match) return { year: Number(match[1]), month: Number(match[2]) - 1 };
-  const now = new Date();
-  return { year: now.getFullYear(), month: now.getMonth() };
+/** The same day-of-month `months` later, or the last day of that month when it is shorter. */
+function addMonths(iso: string, months: number): string {
+  const date = parseIso(iso);
+  const target = new Date(date.getFullYear(), date.getMonth() + months, 1);
+  const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(date.getDate(), last));
+  return toIso(target);
+}
+
+const longDate = (iso: string): string =>
+  parseIso(iso).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+/** Where the focus goes for a key in the day grid; null for keys that do nothing there. */
+function stepOf(key: string, shift: boolean, cursor: string): string | null {
+  switch (key) {
+    case "ArrowLeft": return addDays(cursor, -1);
+    case "ArrowRight": return addDays(cursor, 1);
+    case "ArrowUp": return addDays(cursor, -7);
+    case "ArrowDown": return addDays(cursor, 7);
+    case "Home": return mondayOf(cursor);
+    case "End": return addDays(mondayOf(cursor), 6);
+    case "PageUp": return addMonths(cursor, shift ? -12 : -1);
+    case "PageDown": return addMonths(cursor, shift ? 12 : 1);
+    default: return null;
+  }
 }
 
 interface Props {
@@ -55,17 +76,31 @@ export function CalendarPopover({
   label,
   onPick,
 }: Props) {
-  const [shown, setShown] = useState(() => viewOf(value));
-  const shiftMonth = (offset: number): void =>
-    setShown(({ year, month }) => {
-      const moved = new Date(year, month + offset, 1);
-      return { year: moved.getFullYear(), month: moved.getMonth() };
-    });
+  const today = todayIso();
+  const before = (iso: string): boolean => min !== undefined && min !== "" && iso < min;
+  /** Keeps the tab stop on a day that can be picked: days before `min` are disabled. */
+  const reachable = (iso: string): string => (before(iso) && min ? min : iso);
+  // The day with the tab stop; the month shown follows it. Starts on the value (else today) and moves with the arrow keys.
+  const [cursor, setCursor] = useState(() => reachable(value || today));
+  const focusCursor = useRef(false);
+  const shown = { year: Number(cursor.slice(0, 4)), month: Number(cursor.slice(5, 7)) - 1 };
+  const shiftMonth = (offset: number): void => setCursor(reachable(addMonths(cursor, offset)));
+  useFocusScope(popoverRef, () => popoverRef.current?.querySelector<HTMLElement>('.calendar-day[tabindex="0"]'));
+  useEffect(() => {
+    if (!focusCursor.current) return;
+    focusCursor.current = false;
+    popoverRef.current?.querySelector<HTMLElement>('.calendar-day[tabindex="0"]')?.focus();
+  }, [cursor, popoverRef]);
+  const onGridKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    const next = stepOf(event.key, event.shiftKey, cursor);
+    if (next === null) return;
+    event.preventDefault();
+    focusCursor.current = true;
+    setCursor(reachable(next));
+  };
   const firstWeekday = (new Date(shown.year, shown.month, 1).getDay() + 6) % 7;
   const dayCount = new Date(shown.year, shown.month + 1, 0).getDate();
-  const today = todayIso();
   const selectedWeek = weekly && value ? isoWeekOf(value) : "";
-  const before = (iso: string): boolean => min !== undefined && min !== "" && iso < min;
   return (
     <div
       ref={popoverRef}
@@ -82,7 +117,7 @@ export function CalendarPopover({
         >
           ‹
         </button>
-        <strong>
+        <strong aria-live="polite">
           {MONTHS[shown.month]} {shown.year}
         </strong>
         <button
@@ -93,7 +128,10 @@ export function CalendarPopover({
           ›
         </button>
       </div>
-      <div className="calendar-grid">
+      <div
+        className="calendar-grid"
+        onKeyDown={onGridKeyDown}
+      >
         {WEEKDAYS.map((name) => (
           <span
             key={name}
@@ -115,6 +153,10 @@ export function CalendarPopover({
               key={iso}
               type="button"
               disabled={before(iso)}
+              tabIndex={iso === cursor ? 0 : -1}
+              aria-description={longDate(iso)}
+              aria-pressed={selected}
+              aria-current={iso === today ? "date" : undefined}
               className={`calendar-day${selected ? " selected" : ""}${iso === today ? " today" : ""}`}
               onClick={() => onPick(iso)}
             >

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ContextMenu, ContextMenuSeparator } from "../index.js";
@@ -73,5 +74,117 @@ describe("ContextMenu", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
     fireEvent.blur(window);
     expect(onClose).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("ContextMenu keyboard", () => {
+  const withItems = (onClose = vi.fn()) =>
+    render(
+      <ContextMenu x={0} y={0} onClose={onClose}>
+        <button role="menuitem">Eins</button>
+        <button role="menuitem" disabled>Gesperrt</button>
+        <button role="menuitem" hidden>Versteckt</button>
+        <ContextMenuSeparator />
+        <button role="menuitem">Zwei</button>
+        <button role="menuitem">Drei</button>
+      </ContextMenu>,
+    );
+
+  it("takes the focus when it opens", () => {
+    withItems();
+    expect(screen.getByRole("menu")).toHaveFocus();
+  });
+
+  it("moves between the enabled items with the arrow keys and wraps around", () => {
+    withItems();
+    const menu = screen.getByRole("menu");
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(screen.getByRole("menuitem", { name: "Eins" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement as Element, { key: "ArrowDown" });
+    expect(screen.getByRole("menuitem", { name: "Zwei" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement as Element, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement as Element, { key: "ArrowDown" });
+    expect(screen.getByRole("menuitem", { name: "Eins" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement as Element, { key: "ArrowUp" });
+    expect(screen.getByRole("menuitem", { name: "Drei" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement as Element, { key: "ArrowUp" });
+    expect(screen.getByRole("menuitem", { name: "Zwei" })).toHaveFocus();
+  });
+
+  it("jumps to the first and last item with Home and End and starts at the last one with ArrowUp", () => {
+    withItems();
+    const menu = screen.getByRole("menu");
+    fireEvent.keyDown(menu, { key: "ArrowUp" });
+    expect(screen.getByRole("menuitem", { name: "Drei" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement as Element, { key: "Home" });
+    expect(screen.getByRole("menuitem", { name: "Eins" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement as Element, { key: "End" });
+    expect(screen.getByRole("menuitem", { name: "Drei" })).toHaveFocus();
+  });
+
+  it("ignores other keys, handles a menu without enabled items and closes on Tab", () => {
+    const onClose = vi.fn();
+    render(
+      <ContextMenu x={0} y={0} onClose={onClose}>
+        <button role="menuitem" disabled>Nur gesperrt</button>
+      </ContextMenu>,
+    );
+    const menu = screen.getByRole("menu");
+    expect(fireEvent.keyDown(menu, { key: "ArrowDown" })).toBe(true);
+    expect(menu).toHaveFocus();
+    fireEvent.keyDown(menu, { key: "a" });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(menu, { key: "Tab" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("presses the focused item with Enter and returns the focus to the opener when it closes", async () => {
+    const chosen = vi.fn();
+    function Host() {
+      const [shown, setShown] = useState(false);
+      return (
+        <>
+          <button onClick={() => setShown(true)}>Auslöser</button>
+          {shown ? (
+            <ContextMenu x={0} y={0} onClose={() => setShown(false)}>
+              <button role="menuitem" onClick={chosen}>Wählen</button>
+            </ContextMenu>
+          ) : null}
+        </>
+      );
+    }
+    render(<Host />);
+    const opener = screen.getByRole("button", { name: "Auslöser" });
+    opener.focus();
+    fireEvent.click(opener);
+    expect(screen.getByRole("menu")).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(chosen).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(opener).toHaveFocus();
+  });
+
+  it("does not steal the focus back when the user moved it elsewhere", () => {
+    function Host() {
+      const [shown, setShown] = useState(true);
+      return (
+        <>
+          <button>Auslöser</button>
+          <input aria-label="Woanders" />
+          {shown ? (
+            <ContextMenu x={0} y={0} onClose={() => setShown(false)}>
+              <button role="menuitem">Eins</button>
+            </ContextMenu>
+          ) : null}
+        </>
+      );
+    }
+    render(<Host />);
+    const elsewhere = screen.getByLabelText("Woanders");
+    elsewhere.focus();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(elsewhere).toHaveFocus();
   });
 });
