@@ -1,1 +1,31 @@
 $control-height: 34px;
+
+// The round icon button inside a date or time input.
+@mixin field-toggle {
+  position: absolute;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--label-secondary);
+}
+
+// The floating card of the date, week and time pickers.
+@mixin popover-surface($width) {
+  position: fixed;
+  z-index: 3000;
+  width: $width;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}

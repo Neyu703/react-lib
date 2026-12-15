@@ -17,17 +17,7 @@
   }
 
   .time-toggle {
-    position: absolute;
-    right: 3px;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--label-secondary);
+    @include field-toggle;
 
     &:hover {
       background: var(--fill-hover);
@@ -37,17 +27,7 @@
 }
 
 .time-popover {
-  position: fixed;
-  z-index: 3000;
-  width: 200px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: var(--bg-card);
-  border: 1px solid var(--separator);
-  border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  @include popover-surface(200px);
   font-weight: 400;
 }
 

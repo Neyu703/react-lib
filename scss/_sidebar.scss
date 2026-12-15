@@ -97,7 +97,7 @@
 }
 
 // Collapsed, or a narrow window: icons only
-.sidebar-collapsed {
+@mixin icons-only {
   width: var(--sidebar-width-collapsed, 56px);
 
   .tab {
@@ -108,6 +108,10 @@
       display: none;
     }
   }
+}
+
+.sidebar-collapsed {
+  @include icons-only;
 
   .sidebar-toggle {
     justify-content: center;
@@ -121,16 +125,7 @@
 
 @media (max-width: 640px) {
   .sidebar {
-    width: var(--sidebar-width-collapsed, 56px);
-
-    .tab {
-      justify-content: center;
-      padding: 0;
-
-      > span {
-        display: none;
-      }
-    }
+    @include icons-only;
   }
 
   .sidebar-toggle {
