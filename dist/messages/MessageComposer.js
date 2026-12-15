@@ -33,6 +33,8 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
     const [reading, setReading] = useState(false);
     const [dragging, setDragging] = useState(false);
     const [imageError, setImageError] = useState("");
+    const [sendError, setSendError] = useState("");
+    const sending = useRef(false);
     const [address, setAddress] = useState("");
     const [linkOpen, setLinkOpen] = useState(false);
     const editor = useRef(null);
@@ -42,6 +44,7 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
     const { message, error } = prepareMessage(text, media, locale);
     const labelFor = (german, english) => locale === "en" ? english : german;
     const sendable = Boolean(message) && !busy && !reading;
+    const sendFailed = labelFor("Die Nachricht wurde nicht gesendet. Dein Entwurf bleibt erhalten, versuche es noch einmal.", "The message was not sent. Your draft is kept, please try again.");
     const refreshActive = () => {
         const anchor = document.getSelection()?.anchorNode;
         if (!anchor || !editor.current?.contains(anchor))
@@ -98,15 +101,31 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
         setImageError("");
         setUnavailable(false);
     }
+    /** Leert den Entwurf nur nach Erfolg; bei `false` oder Ausnahme bleibt er mit Meldung stehen, und ein zweiter Klick vor der Antwort sendet nichts doppelt. */
     async function send() {
-        if (message && await onSend(message)) {
-            /* v8 ignore next -- @preserve: type guard, the editor is mounted while a message is sent */
-            if (editor.current)
-                editor.current.innerHTML = "";
-            setText("");
-            setAddress("");
-            setLinkOpen(false);
-            removeMedia();
+        if (!message || sending.current)
+            return;
+        sending.current = true;
+        setSendError("");
+        try {
+            if (await onSend(message)) {
+                /* v8 ignore next -- @preserve: type guard, the editor is mounted while a message is sent */
+                if (editor.current)
+                    editor.current.innerHTML = "";
+                setText("");
+                setAddress("");
+                setLinkOpen(false);
+                removeMedia();
+            }
+            else {
+                setSendError(sendFailed);
+            }
+        }
+        catch {
+            setSendError(sendFailed);
+        }
+        finally {
+            sending.current = false;
         }
     }
     return (_jsxs("div", { className: "message-composer", "data-dragging": dragging, onDragOver: (event) => {
@@ -144,7 +163,10 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
                 }, onKeyDown: (event) => {
                     if (event.key === "Escape")
                         setLinkOpen(false);
-                }, children: [_jsx("input", { "aria-label": labelFor("HTTPS-Bildlink", "Image URL"), type: "url", placeholder: "https://\u2026", value: address, disabled: busy || reading, onChange: (event) => setAddress(event.target.value) }), _jsx("button", { className: buttonClassName, type: "submit", disabled: busy || reading || !address.trim(), children: labelFor("Bild laden", "Import image") })] })), _jsx("div", { ref: editor, className: "message-composer__editor", role: "textbox", "aria-multiline": "true", "aria-label": labelFor("Nachricht", "Message"), "aria-disabled": busy, contentEditable: !busy, "data-placeholder": labelFor(`Nachricht an ${label} (erscheint nach dem nächsten Ping)`, `Message to ${label} (appears after the next ping)`), "data-empty": text.trim() === "", onInput: (event) => setText(editorText(event.currentTarget)), onKeyDown: (event) => {
+                }, children: [_jsx("input", { "aria-label": labelFor("HTTPS-Bildlink", "Image URL"), type: "url", placeholder: "https://\u2026", value: address, disabled: busy || reading, onChange: (event) => setAddress(event.target.value) }), _jsx("button", { className: buttonClassName, type: "submit", disabled: busy || reading || !address.trim(), children: labelFor("Bild laden", "Import image") })] })), _jsx("div", { ref: editor, className: "message-composer__editor", role: "textbox", "aria-multiline": "true", "aria-label": labelFor("Nachricht", "Message"), "aria-disabled": busy, contentEditable: !busy, "data-placeholder": labelFor(`Nachricht an ${label} (erscheint nach dem nächsten Ping)`, `Message to ${label} (appears after the next ping)`), "data-empty": text.trim() === "", onInput: (event) => {
+                    setText(editorText(event.currentTarget));
+                    setSendError("");
+                }, onKeyDown: (event) => {
                     const modifier = event.ctrlKey || event.metaKey;
                     if (modifier && event.key === "Enter" && sendable) {
                         event.preventDefault();
@@ -164,7 +186,7 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
                             setImageError(labelFor("Für diese Datei konnte keine Bildvorschau geladen werden.", "The chosen file could not be displayed as an image."));
                         } }), _jsx("span", { children: media.name }), _jsx("button", { className: buttonClassName, type: "button", disabled: busy || reading, onClick: removeMedia, children: labelFor("Bild entfernen", "Remove image") })] })), media?.kind === "giphy" && (_jsxs("div", { className: "message-composer__preview", children: [unavailable || !media.gif.previewUrl
                         ? _jsx("span", { children: labelFor("Vorschau nicht verfügbar.", "Preview unavailable") })
-                        : _jsx("img", { alt: labelFor(`Vorschau von ${media.gif.title}`, "Image preview"), src: media.gif.previewUrl, referrerPolicy: "no-referrer", onError: () => setUnavailable(true) }), _jsxs("div", { children: [_jsx("span", { children: media.gif.title }), _jsx(GiphySource, { gif: media.gif })] }), _jsx(GiphyAttribution, {}), _jsx("button", { className: buttonClassName, type: "button", disabled: busy || reading, onClick: removeMedia, children: labelFor("GIF entfernen", "Remove image") })] })), imageError && _jsx("p", { className: "banner", role: "alert", children: imageError }), _jsxs("div", { className: "message-composer__footer", children: [reading
+                        : _jsx("img", { alt: labelFor(`Vorschau von ${media.gif.title}`, "Image preview"), src: media.gif.previewUrl, referrerPolicy: "no-referrer", onError: () => setUnavailable(true) }), _jsxs("div", { children: [_jsx("span", { children: media.gif.title }), _jsx(GiphySource, { gif: media.gif })] }), _jsx(GiphyAttribution, {}), _jsx("button", { className: buttonClassName, type: "button", disabled: busy || reading, onClick: removeMedia, children: labelFor("GIF entfernen", "Remove image") })] })), imageError && _jsx("p", { className: "banner", role: "alert", children: imageError }), sendError && _jsx("p", { className: "banner", role: "alert", children: sendError }), _jsxs("div", { className: "message-composer__footer", children: [reading
                         ? _jsx("span", { className: "hint", role: "status", children: labelFor("Bild wird geladen …", "Loading image …") })
                         : _jsx("span", { className: "hint", children: labelFor("Bild hierher ziehen · PNG, JPEG, GIF, WebP · bis 2 MiB", "Drop an image or image link here · max. 2 MiB") }), _jsxs("button", { className: `${buttonClassName ?? ""} message-composer__send`.trim(), type: "button", "aria-busy": busy, title: labelFor("Strg+Enter", "Ctrl+Enter"), disabled: !sendable, onClick: () => void send(), children: [icons.send, labelFor("Nachricht senden", "Send message")] })] })] }));
 }

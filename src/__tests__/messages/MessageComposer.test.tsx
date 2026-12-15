@@ -88,6 +88,46 @@ describe("text", () => {
     expect(editor()).toHaveAttribute("data-empty", "true");
   });
 
+  it("keeps the draft with a message when sending is declined or fails, and lets the same text be sent again", async () => {
+    render(composer());
+    write("Hallo");
+    onSend.mockResolvedValueOnce(false);
+    await click("Nachricht senden");
+    expect(screen.getByRole("alert")).toHaveTextContent("Die Nachricht wurde nicht gesendet");
+    expect(editor()).toHaveTextContent("Hallo");
+    onSend.mockRejectedValueOnce(new Error("offline"));
+    await click("Nachricht senden");
+    expect(screen.getByRole("alert")).toHaveTextContent("Dein Entwurf bleibt erhalten");
+    expect(editor()).toHaveTextContent("Hallo");
+    await click("Nachricht senden");
+    expect(onSend).toHaveBeenCalledTimes(3);
+    expect(onSend).toHaveBeenLastCalledWith({ text: "Hallo" });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(editor().innerHTML).toBe("");
+  });
+
+  it("shows the send failure in English and drops it as soon as the text is edited", async () => {
+    render(composer({ locale: "en" }));
+    write("Hello");
+    onSend.mockResolvedValueOnce(false);
+    await click("Send message");
+    expect(screen.getByRole("alert")).toHaveTextContent("The message was not sent. Your draft is kept");
+    fireEvent.input(editor());
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("sends once when the button is pressed twice before the host answers", async () => {
+    render(composer());
+    write("Hallo");
+    let answer: (accepted: boolean) => void = () => undefined;
+    onSend.mockReturnValueOnce(new Promise<boolean>((resolve) => (answer = resolve)));
+    fireEvent.click(button("Nachricht senden"));
+    fireEvent.click(button("Nachricht senden"));
+    await act(async () => answer(true));
+    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(editor().innerHTML).toBe("");
+  });
+
   it("sends with Ctrl+Enter or Cmd+Enter only when a message can be sent", async () => {
     render(composer());
     fireEvent.keyDown(editor(), { key: "Enter", ctrlKey: true });
