@@ -33,6 +33,25 @@
   --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", system-ui, sans-serif;
 }
 
+:root {
+  --motion: 0.22s;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-motion=soft] {
+  --motion: 0.45s;
+  --motion-ease: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+:root[data-motion=off] {
+  --motion: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root {
+    --motion: 0s;
+  }
+}
 @media (prefers-color-scheme: dark) {
   :root {
     --bg-grouped: #000000;

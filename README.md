@@ -207,6 +207,8 @@ export function StoreList({ busy, stores }: { busy: boolean; stores: string[] })
 | `useFlip(container, token)` | Lässt Elemente mit `data-tile` gleiten, wenn sich `token` ändert: bleibende wandern an ihren neuen Platz, neue wachsen ein, entfernte blenden aus. Der Container braucht `position: relative`. `motionMs()` liest die Dauer aus `--motion`. Ohne Web Animations oder bei `0s` bewegt sich nichts. |
 | `.visually-hidden` | Klasse für Text, der nur Screenreader erreicht (Live-Regionen, Beschriftung reiner Icons). |
 
+`_tokens.scss` liefert die Bewegungs-Tokens `--motion` und `--motion-ease` (0.22s); eine App stellt sie mit `data-motion="soft"` langsamer oder mit `data-motion="off"` ab, die Systemeinstellung „Bewegung reduzieren“ gewinnt immer.
+
 ## Redux und App-Handler
 
 Redux Toolkit 2 und React Redux 9 sind Peer-Abhängigkeiten. Falls sie im Ziel-Frontend fehlen, `pnpm add @reduxjs/toolkit react-redux` ausführen. Einen vorhandenen App-Store um `[REACT_LIB_STATE_KEY]: reactLibReducer` ergänzen. Der vorhandene `Provider` versorgt dann App und Lib gemeinsam.
