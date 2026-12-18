@@ -86,9 +86,11 @@ Alle folgenden Exporte kommen direkt aus `@neyu703/react-lib`. Werte aus einem E
 | `Switch` | Schalter mit Text: eine Checkbox mit `role="switch"` in einem `label.switch`. `checked` und `onChange(an)` sind Pflicht, `id`, `title` und `className` optional. Farben aus `--tint`, `--separator` und `--bg-card`. |
 | `DeleteButton` | Löscht erst beim zweiten Klick: der erste zeigt `armedText` (Standard „Löschen?"), Verlassen nimmt ihn zurück. `label` ist der Name des Papierkorb-Buttons, `onDelete` Pflicht, `className` gilt für beide Zustände. |
 | `Collapsible` | Einklappbare Karte: Inhalt faltet sich über die Zeilenhöhe zu, Titel und Pfeil bleiben. Gesteuert über `collapsed` und `onToggle`, den Zustand speichert die App. `title`, `id`, `className`, `toggleLabel`, `onMouseOver` und `onMouseOut` optional. Dauer und Verlauf aus `--motion` und `--motion-ease`. |
+| `useDismiss` | Hook für eigene Popover: Ist `open` gesetzt, ruft er `close()` bei einem Zeigerdruck außerhalb von `popoverRef` und `anchorRef` sowie bei Escape. Escape stoppt die Weitergabe, damit ein umgebender Dialog offen bleibt. |
 | `ContextMenu` | Rechtsklick-Menü an `x` und `y` mit `onClose`. Kinder sind Buttons mit `role="menuitem"` und `ContextMenuSeparator`. Schließt bei Klick daneben, Escape und Fensterfokus-Verlust und bleibt im Fenster. `title`, `id`, `titleId` und `className` optional. |
 | `InfoTip` | Kleiner visueller Infohinweis neben einer Überschrift. Pflichtangaben und Formularfehler zusätzlich direkt im Formular anzeigen. |
 | `WizardSteps` | Zeigt `steps: string[]` an. `current` ist nullbasiert. Die App steuert Weiter, Zurück und Validierung. |
+| `RichText` | Zeigt `text` als sichere Markdown-Teilmenge: Absätze, `**fett**`, `*kursiv*` bzw. `_kursiv_`, `` `Code` ``, Aufzählungen mit `- ` oder `1. `. Kein HTML, der Text wird nie als Markup eingefügt. `className` optional. Typ `RichTextProps`. |
 
 ```tsx
 import { Button, IconButton, InfoTip, WizardSteps } from "@neyu703/react-lib";
