@@ -424,6 +424,14 @@ export function ReleaseNotices({
 
 Die App lädt beide Antworten, registriert `startUpdate` und `openTab` in ihrer gemeinsamen Host-Konfiguration und setzt die jeweilige Antwort beim Schließen auf `null`.
 
+### Rückmeldungen (Banner, Toast)
+
+`feedbackModule` legt den Slice `feedback` an (Banner und Toasts mit fortlaufender `id`). `showBanner({ kind, text, autoHideMs? })` und `showToast(...)` fügen eine Meldung hinzu, `dismissBanner(id)` und `dismissToast(id)` entfernen sie. `kind` ist `info`, `ok`, `warning` oder `error`; `error` und `warning` werden per `role="alert"` angesagt, die übrigen per `role="status"`.
+
+- `<BannerStack />` zeigt die Banner im Seitenfluss, `<ToastStack />` schwebt unten rechts.
+- `<Notice tone action? onDismiss? />` zeigt eine einzelne Meldung ohne Store, etwa für eigene Fehlerzeilen. `action` ergänzt einen Knopf, `onDismiss` einen Schließen-Knopf.
+- Ohne `autoHideMs` bleibt eine Meldung, bis sie geschlossen wird. Mit `autoHideMs` entfernt sie die Stack-Komponente nach dem Ablauf und bricht den Timer ab, wenn die Meldung vorher verschwindet.
+
 ## Stile
 
 Eine Sass-App lädt Tokens und Reset zuerst, dann Komponentenstile und zuletzt die eigenen Regeln.

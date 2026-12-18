@@ -42,5 +42,6 @@ export * from './modules/auth/index.js';
 export * from './modules/updater/index.js';
 export * from './modules/confirm/index.js';
 export * from './modules/tabs/index.js';
+export * from './modules/feedback/index.js';
 export * from './core/index.js';
 export * from './core/createAppStore.js';
