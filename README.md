@@ -432,6 +432,14 @@ Die App lädt beide Antworten, registriert `startUpdate` und `openTab` in ihrer 
 - `<Notice tone action? onDismiss? />` zeigt eine einzelne Meldung ohne Store, etwa für eigene Fehlerzeilen. `action` ergänzt einen Knopf, `onDismiss` einen Schließen-Knopf.
 - Ohne `autoHideMs` bleibt eine Meldung, bis sie geschlossen wird. Mit `autoHideMs` entfernt sie die Stack-Komponente nach dem Ablauf und bricht den Timer ab, wenn die Meldung vorher verschwindet.
 
+### Laufende Aufgaben und Verbindungsprüfung
+
+`activityModule` legt den Slice `activity` an (Aufgaben mit `label`, `since`, `slow`). `createActivitySink(dispatch, { slowAfterMs?, hideBelowMs? })` liefert `track(label, promise | fn)`: die Aufgabe steht in der Anzeige, solange die Anfrage läuft, und verschwindet im `finally`, auch bei Fehlern. Nach `slowAfterMs` (Standard 4000) ist sie „langsam“; mit `hideBelowMs` erscheinen nur Aufgaben, die länger laufen. `<ActivityIndicator />` nennt die neueste Aufgabe mit Sekunden und „(+N weitere)“.
+
+`useServerLifeline({ url?, ping, failures, closeDelayMs?, intervalMs?, onLost?, onBack? })` prüft, ob das Programm noch da ist. Mit `url` läuft die Prüfung bei jedem Fehler des Event-Streams, ohne `url` alle `intervalMs` (Standard 2000). Nach `failures` Fehlschlägen in Folge ruft es `onLost`. Nur mit `closeDelayMs` schließt es danach das Fenster; ohne Angabe entscheidet die App selbst. Eine erfolgreiche Prüfung ruft `onBack` und bricht das Schließen ab. Die Handler werden zur Aufrufzeit gelesen, ein Inline-Handler startet die Prüfung nicht neu.
+
+`reportWindowClosed(url)` schickt per `navigator.sendBeacon` ein Signal an das Programm, das auch beim Entladen der Seite ankommt.
+
 ## Stile
 
 Eine Sass-App lädt Tokens und Reset zuerst, dann Komponentenstile und zuletzt die eigenen Regeln.
