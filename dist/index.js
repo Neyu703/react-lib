@@ -43,5 +43,7 @@ export * from './modules/updater/index.js';
 export * from './modules/confirm/index.js';
 export * from './modules/tabs/index.js';
 export * from './modules/feedback/index.js';
+export * from './modules/activity/index.js';
+export { useServerLifeline, reportWindowClosed } from './useServerLifeline.js';
 export * from './core/index.js';
 export * from './core/createAppStore.js';

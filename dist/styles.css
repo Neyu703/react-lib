@@ -2281,6 +2281,16 @@ label.float > .select {
   background: color-mix(in srgb, var(--red) 14%, var(--bg-card));
 }
 
+.activity-indicator {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--label-secondary);
+  font-size: 13px;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
