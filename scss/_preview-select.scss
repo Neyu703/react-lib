@@ -1,3 +1,4 @@
+@use "mixins" as *;
 .preview-select {
   position: relative;
   width: 160px;
@@ -21,9 +22,7 @@
 }
 .preview-select-value {
   display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  @include ellipsis;
   font-size: 13px;
 }
 .preview-select-arrow {

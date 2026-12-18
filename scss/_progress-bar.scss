@@ -1,0 +1,32 @@
+// Progress bar (see ProgressBar.tsx). The indeterminate bar slides; its speed follows --motion.
+.progress-bar {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--separator, rgba(0, 0, 0, 0.12));
+
+  > span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 2px;
+    background: var(--tint, currentColor);
+    transition: width var(--motion) var(--motion-ease);
+  }
+}
+
+.progress-bar-indeterminate > span {
+  width: 35%;
+  animation: progress-bar-slide calc(var(--motion) * 6) ease-in-out infinite;
+}
+
+@keyframes progress-bar-slide {
+  from {
+    left: -35%;
+  }
+  to {
+    left: 100%;
+  }
+}

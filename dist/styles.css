@@ -352,8 +352,8 @@ label.float.missing input {
   top: 50%;
   max-width: calc(100% - 40px);
   overflow: hidden;
-  white-space: nowrap;
   text-overflow: ellipsis;
+  white-space: nowrap;
   transform: translateY(-50%);
   font-size: 13px;
   color: var(--label-secondary);
@@ -819,9 +819,9 @@ label.float.missing input {
 
 .preview-select-value {
   display: block;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 13px;
 }
 
@@ -2164,6 +2164,59 @@ label.float > .select {
     opacity: 1;
     transform: none;
     box-shadow: none;
+  }
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  vertical-align: middle;
+  border: 3px solid var(--separator, rgba(0, 0, 0, 0.12));
+  border-top-color: var(--tint, currentColor);
+  border-radius: 50%;
+  animation: spinner-rotate calc(var(--motion) * 4) linear infinite;
+}
+
+.spinner-small {
+  width: 12px;
+  height: 12px;
+  border-width: 2px;
+  flex: none;
+}
+
+@keyframes spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.progress-bar {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--separator, rgba(0, 0, 0, 0.12));
+}
+.progress-bar > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 2px;
+  background: var(--tint, currentColor);
+  transition: width var(--motion) var(--motion-ease);
+}
+
+.progress-bar-indeterminate > span {
+  width: 35%;
+  animation: progress-bar-slide calc(var(--motion) * 6) ease-in-out infinite;
+}
+
+@keyframes progress-bar-slide {
+  from {
+    left: -35%;
+  }
+  to {
+    left: 100%;
   }
 }
 .visually-hidden {

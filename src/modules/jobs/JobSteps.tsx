@@ -1,7 +1,5 @@
+import { formatDuration } from "../../format.js";
 import type { JobStep } from "./types.js";
-
-export const formatDuration = (ms: number): string =>
-  ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`;
 
 const STEP_ICONS: Record<JobStep["status"], string> = {
   pending: "○",

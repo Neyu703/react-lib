@@ -1,3 +1,4 @@
+@use "mixins" as *;
 // Floating label: sits in the field while it is empty and moves up once it has a value or focus.
 label.float {
   position: relative;
@@ -73,9 +74,7 @@ label.float {
   left: 13px;
   top: 50%;
   max-width: calc(100% - 40px);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  @include ellipsis;
   transform: translateY(-50%);
   font-size: 13px;
   color: var(--label-secondary);
