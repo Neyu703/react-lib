@@ -45,7 +45,33 @@ export {
   type Track,
 } from './useOptimistic.js'
 export { motionMs, useFlip } from './useFlip.js'
-export { addDays, isoWeekOf, mondayOf, mondayOfIsoWeek, pad, parseIso, toIso } from './dates.js'
+export {
+  addDays,
+  firstOfMonth,
+  firstOfQuarter,
+  formatDate,
+  formatShort,
+  isoWeekOf,
+  MONTH_NAMES,
+  mondayOf,
+  mondayOfIsoWeek,
+  nextMonday,
+  pad,
+  parseIso,
+  toIso,
+  WEEKDAY_NAMES,
+  WEEKDAY_SHORT,
+  weeksBetween,
+} from './dates.js'
+export { durationText, formatDuration, GERMAN_DURATION_UNITS, type DurationUnits } from './format.js'
+export { copyText } from './clipboard.js'
+export { CopyButton } from './CopyButton.js'
+export { Spinner } from './Spinner.js'
+export { ProgressBar } from './ProgressBar.js'
+export { useInterval } from './useInterval.js'
+export { useNow } from './useNow.js'
+export { useStickToEnd } from './useStickToEnd.js'
+export { useShortcut, matchesShortcut, type ShortcutOptions } from './useShortcut.js'
 export * from './modules/dialogs/index.js'
 export * from './modules/portalTheme/index.js'
 export * from './modules/jobs/index.js'
@@ -55,3 +81,4 @@ export * from './modules/updater/index.js'
 export * from './modules/confirm/index.js'
 export * from './modules/tabs/index.js'
 export * from './core/index.js'
+export * from './core/createAppStore.js'
