@@ -35,6 +35,8 @@ export { Switch } from './Switch.js'
 export { DeleteButton } from './DeleteButton.js'
 export { Collapsible } from './Collapsible.js'
 export { ContextMenu, ContextMenuSeparator } from './ContextMenu.js'
+export { RichText, type RichTextProps } from './RichText.js'
+export { useDismiss } from './useDismiss.js'
 export {
   useOptimistic,
   type Optimistic,
