@@ -14,6 +14,10 @@
       "types": "./dist/testing/index.d.ts",
       "import": "./dist/testing/index.js"
     },
+    "./testing/setup": {
+      "types": "./dist/testing/setup.d.ts",
+      "import": "./dist/testing/setup.js"
+    },
     "./messages": {
       "types": "./dist/messages/index.d.ts",
       "import": "./dist/messages/index.js"
