@@ -31,3 +31,42 @@ export const mondayOfIsoWeek = (value: string): string => {
   const [year, week = 1] = value.split("-W").map(Number);
   return addDays(mondayOf(`${year}-01-04`), (week - 1) * 7);
 };
+
+/** German month names, January first. */
+export const MONTH_NAMES: readonly string[] = [
+  "Januar", "Februar", "März", "April", "Mai", "Juni",
+  "Juli", "August", "September", "Oktober", "November", "Dezember",
+];
+
+/** German weekday names, indexed like `Date.getDay()` (0 = Sonntag). */
+export const WEEKDAY_NAMES: readonly string[] = [
+  "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag",
+];
+
+/** Two-letter weekday labels, Monday first (the calendar's column order). */
+export const WEEKDAY_SHORT: readonly string[] = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+
+/** `2026-11-05` as `05.11.2026`. */
+export const formatDate = (iso: string): string => iso.split("-").reverse().join(".");
+
+/** `2026-11-05` as `05.11.` (day and month, no year). */
+export const formatShort = (iso: string): string => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
+
+/** The Monday of the week after the one that contains `iso`. */
+export const nextMonday = (iso: string): string => addDays(mondayOf(iso), 7);
+
+/** Whole weeks from `firstMonday` to `lastMonday` (both Mondays; negative if the order is reversed). */
+export const weeksBetween = (firstMonday: string, lastMonday: string): number =>
+  Math.round((parseIso(lastMonday).getTime() - parseIso(firstMonday).getTime()) / (7 * 86400000));
+
+/** The first day of the month `deltaMonths` away from the month of `iso`. */
+export const firstOfMonth = (iso: string, deltaMonths: number): string => {
+  const date = parseIso(iso);
+  return toIso(new Date(date.getFullYear(), date.getMonth() + deltaMonths, 1));
+};
+
+/** The first day of the quarter `deltaQuarters` away from the quarter of `iso`. */
+export const firstOfQuarter = (iso: string, deltaQuarters: number): string => {
+  const date = parseIso(iso);
+  return toIso(new Date(date.getFullYear(), (Math.floor(date.getMonth() / 3) + deltaQuarters) * 3, 1));
+};

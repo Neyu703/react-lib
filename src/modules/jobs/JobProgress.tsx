@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { DialogFrame, Modal } from "../dialogs/index.js";
 import { reactLibHandlers } from "../../core/host.js";
-import { JobSteps, formatDuration } from "./JobSteps.js";
+import { formatDuration } from "../../format.js";
+import { JobSteps } from "./JobSteps.js";
 import { jobAutoCloseSet, jobViewCleared } from "./slice.js";
 import { useReactLibDispatch, useReactLibSelector } from "../../core/hooks.js";
 
