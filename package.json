@@ -30,11 +30,13 @@
     "./scss/mixins": "./scss/_mixins.scss",
     "./package.json": "./package.json",
     "./search-field.css": "./dist/search-field.css",
-    "./scss/auth-gate": "./scss/auth-gate.scss"
+    "./scss/auth-gate": "./scss/auth-gate.scss",
+    "./tsconfig.base.json": "./tsconfig.base.json"
   },
   "files": [
     "dist",
     "scss",
+    "tsconfig.base.json",
     "README.md"
   ],
   "sideEffects": [

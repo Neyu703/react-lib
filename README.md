@@ -480,6 +480,20 @@ Bei eigener Palette die Lib-Variablen auf die App-Farben abbilden. Ein Baustein,
 
 Für `Segmented` gibt es eigene Overrides wie `--segmented-track`, `--segmented-thumb`, `--segmented-muted`, `--segmented-selected` und `--segmented-focus`. `--segmented-border`, `--segmented-thumb-border`, `--segmented-shadow`, `--segmented-padding` und `--segmented-font-size` ändern seine Form und Abstände.
 
+## Hilfsfunktionen, Hooks und Store
+
+Alle Funktionen sind ohne App-Texte: Bezeichnungen kommen als Props oder Parameter, deutsche Standardwerte nur dort, wo die Lib sie schon hat.
+
+- `MONTH_NAMES`, `WEEKDAY_NAMES` (Sonntag zuerst, wie `getDay()`), `WEEKDAY_SHORT` (Mo…So) sowie `formatDate("2026-11-05")` → `05.11.2026`, `formatShort` → `05.11.`, `nextMonday`, `weeksBetween`, `firstOfMonth(iso, deltaMonths)` und `firstOfQuarter(iso, deltaQuarters)` für Datumsrechnung.
+- `formatDuration(ms)` → `850 ms` oder `1.5 s` (Punkt, wie die Jobansicht). `durationText(seconds, units?)` → `2 d 3 h 4 min 5 s`; `units` ist `{ day, hour, minute, second }`, Standard `GERMAN_DURATION_UNITS`.
+- `copyText(text)` nutzt die Clipboard-API und fällt auf eine markierte Textarea zurück (HTTP). `<CopyButton text label? copiedLabel? feedbackMs? />` zeigt kurz „Kopiert“ (Standard „Kopieren“/„Kopiert“).
+- `useInterval(callback, ms | null)`, `useNow(ms | null)` (aktuelle Zeit, aktualisiert sich), `useStickToEnd(ref, deps, threshold = 80)` (folgt dem Ende eines Scrollbereichs, solange der Nutzer unten ist).
+- `useShortcut("Mod+S", handler, { preventDefault? })`: Tasten wie `Ctrl`, `Alt`, `Shift`, `Meta`, `Mod` (Strg oder Cmd). `matchesShortcut(combo, event)` für eigene Listener.
+- `<Spinner label? small? />` und `<ProgressBar value? label />` (ohne `value`: unbestimmt). Bewegung folgt `--motion`.
+- Stile: `@use "@neyu703/react-lib/scss/mixins" as *;` liefert `ellipsis` und `flex-row($gap)`.
+- `createAppStore(reducers, { preloadedState? })` legt den Store mit der Lib unter `REACT_LIB_STATE_KEY` an. `createAppHooks<AppStore<typeof reducers>>()` liefert `useAppDispatch` und `useAppSelector` mit den Typen der App. Typen: `AppStore<R>`, `AppDispatch<R>`, `AppRootState<R>`.
+- `tsconfig.base.json` (Export `@neyu703/react-lib/tsconfig.base.json`): die neun Compiler-Optionen, die alle fünf App-tsconfigs gleich haben. Die App ergänzt `noUncheckedIndexedAccess` selbst, wo sie es will, und `extends` darauf.
+
 ## Tests
 
 App-Tests prüfen die App-Aktion und den sichtbaren Effekt. Testumgebung und Runner kommen aus der App. Die Hilfen unter `@neyu703/react-lib/testing` benötigen `@testing-library/react` und eine DOM-Umgebung wie jsdom.
