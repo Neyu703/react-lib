@@ -507,7 +507,10 @@ it("wechselt mit der Tastatur zum Protokoll", () => {
 
 - `createTestStore(preloaded?, extraReducers?)` erstellt einen Store mit der Lib und bei Bedarf App-Reducern. Wenn bereits ein App-Teststore aufgebaut wird, diesen gemeinsam mit der Lib unter dem App-Provider verwenden. `TestStore` und `TestRootState` sind die Typen des Testhelfers.
 - `renderWithLibStore(ui, store?)` rendert unter einem Provider und gibt `store` zurück. `libState(store)` liest den Lib-Zustand für Assertions.
-- `installDomStubs()` ergänzt Dialogmethoden und Pointer-Capture, die in jsdom fehlen können.
+- `installDomStubs()` ergänzt Dialogmethoden, Pointer-Capture, `scrollIntoView` und `matchMedia`, nur wenn sie fehlen (mehrfacher Aufruf ist unschädlich).
+- `FakeEventSource` ersetzt `EventSource` (`vi.stubGlobal("EventSource", FakeEventSource)`). `instances` listet alle Verbindungen, `emit(type, data)` schickt JSON-Daten, `open()`, `fail()`, `close()` steuern den Zustand, `FakeEventSource.reset()` leert die Liste.
+- `renderWithStore(ui, store)` und `renderHookWithStore(hook, store, { initialProps? })` rendern unter einem Provider für einen beliebigen App-Store.
+- `@neyu703/react-lib/testing/setup` als `setupFiles`-Eintrag: installiert die DOM-Stubs und räumt nach jedem Test auf (`cleanup`, `resetReactLib`). App-spezifische Resets gehören in die App.
 - `fakeAuthApi(overrides?)` simuliert standardmäßig eine deaktivierte Anmeldung. Für einen Anmeldetest etwa `loadSession` mit `{ authRequired: true, user: null }` und `signIn` mit einem Testnutzer überschreiben und mit `configureReactLib({ authApi })` registrieren.
 - `resetReactLib()` setzt nach dem Test die globalen Host-Handler zurück.
 
