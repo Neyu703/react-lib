@@ -8,6 +8,9 @@ dialog {
   color: var(--label);
   padding: 20px 24px;
   width: min(520px, 92vw);
+  // Nie größer als das Fenster: je 16px Rand oben/unten und links/rechts (float: placement.ts, Fenster: Modal.tsx)
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
 }
 dialog::backdrop {
