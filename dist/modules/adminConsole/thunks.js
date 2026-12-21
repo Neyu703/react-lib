@@ -6,6 +6,18 @@ export function createAdminThunks({ api, texts, maxLogEntries, needsLogin }) {
         panel,
         patch: { busy: false, error: shown, needsLogin: needsLogin(message) },
     });
+    /** A load that is still running is shared instead of started again: a slow server must not pile up the polls. */
+    const running = new Map();
+    const shared = (key, load) => (dispatch, getState, extra) => {
+        const pending = running.get(key);
+        if (pending)
+            return pending;
+        const started = Promise.resolve(load(dispatch, getState, extra)).finally(() => {
+            running.delete(key);
+        });
+        running.set(key, started);
+        return started;
+    };
     const guarded = (panel, work) => async (dispatch, getState, extra) => {
         try {
             await work(dispatch, getState, extra);
@@ -39,14 +51,14 @@ export function createAdminThunks({ api, texts, maxLogEntries, needsLogin }) {
     };
     return {
         /** Reads the status. A failure becomes the panel's error. */
-        loadStatus: (panel) => guarded(panel, readStatus(panel)),
+        loadStatus: (panel) => shared(`status:${panel}`, guarded(panel, readStatus(panel))),
         /** Reads the log lines after the last known one. */
-        loadLog: (panel) => guarded(panel, readLog(panel)),
+        loadLog: (panel) => shared(`log:${panel}`, guarded(panel, readLog(panel))),
         /** Status, then the new log lines; a failure shows once. */
-        loadPanel: (panel) => guarded(panel, async (dispatch, getState, extra) => {
+        loadPanel: (panel) => shared(`panel:${panel}`, guarded(panel, async (dispatch, getState, extra) => {
             await readStatus(panel)(dispatch, getState, extra);
             await readLog(panel)(dispatch, getState, extra);
-        }),
+        })),
         /** Tells every panel that the user signed in. */
         signedIn: () => adminSignedIn(),
         /** Resolves to true when at least one client received the message. */

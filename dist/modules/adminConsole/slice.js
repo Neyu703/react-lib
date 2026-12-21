@@ -21,18 +21,19 @@ const adminConsoleSlice = createSlice({
                 ...payload.patch,
             };
         },
-        /** Adds new lines; a newer line of an idle group replaces the one already shown. Keeps the newest `max`. */
+        /** Adds new lines (lines at or below the last known id are dropped: overlapping reads must not show a line twice); a newer line of an idle group replaces the one already shown. Keeps the newest `max`. */
         adminLogAppended: (state, { payload }) => {
-            const last = payload.entries.at(-1);
+            const current = state.panels[payload.panel] ?? EMPTY_PANEL;
+            const entries = payload.entries.filter((entry) => entry.id > current.lastLogId);
+            const last = entries.at(-1);
             if (last === undefined)
                 return;
-            const current = state.panels[payload.panel] ?? EMPTY_PANEL;
-            const groups = new Set(payload.entries.flatMap((entry) => entry.group ?? []));
+            const groups = new Set(entries.flatMap((entry) => entry.group ?? []));
             const kept = current.log.filter((entry) => entry.group === undefined || !groups.has(entry.group));
             state.panels[payload.panel] = {
                 ...current,
                 lastLogId: last.id,
-                log: [...kept, ...payload.entries].slice(-payload.max),
+                log: [...kept, ...entries].slice(-payload.max),
             };
         },
         /** After a sign-in every panel may try again. */
