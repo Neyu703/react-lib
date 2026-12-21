@@ -7,7 +7,7 @@ Gemeinsame React-Komponenten und Basis-Styles (`@neyu703/react-lib`), `dist` wir
 Jeder Commit endet mit einem `Tags:`-Trailer (`Tags: <typ>, <bereich>, …`, siehe smart-commit). Erlaubte Bereiche, nach Gruppen:
 
 - **Komponenten:** `eingabe` (Select, DateField, TimeField, WeekField, SearchField, Wheel, Segmented, Switch), `knoepfe` (Button, IconButton, DeleteButton), `overlays` (Float, ContextMenu, CalendarPopover, InfoTip), `layout` (Sidebar, Collapsible, Skeleton, WizardSteps, StatusPill), `richtext` (RichText), `nachrichten` (messages/, Giphy, Composer)
-- **Module & Zustand:** `module` (modules/: auth, confirm, dialogs, jobs, tabs, updater, portalTheme, theme), `core` (createReducers, hooks, host), `bewegung` (useFlip, useOptimistic)
+- **Module & Zustand:** `module` (modules/: auth, confirm, dialogs, jobs, tabs, updater, portalTheme, theme), `core` (createReducers, hooks, host, http), `bewegung` (useFlip, useOptimistic)
 - **Styles:** `tokens` (_tokens, _reset, base, Mixins), `styles` (Komponenten-SCSS)
 - **Sonstiges:** `release` (Version, dist, Tag), `tests`, `docs`
 
