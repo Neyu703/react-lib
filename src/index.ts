@@ -43,6 +43,13 @@ export {
   type Track,
 } from './useOptimistic.js'
 export { motionMs, useFlip } from './useFlip.js'
+export { useDismiss } from './useDismiss.js'
+export { useFocusScope } from './useFocusScope.js'
+export { readStored, useStoredState, writeStored } from './useStoredState.js'
+export { useInterval, useNow } from './useInterval.js'
+export { subscribeToSystemDark, useSystemDark } from './useSystemDark.js'
+export { copyText, useCopyToClipboard } from './useCopyToClipboard.js'
+export { useHotkey } from './useHotkey.js'
 export { addDays, isoWeekOf, mondayOf, mondayOfIsoWeek, pad, parseIso, toIso } from './dates.js'
 export * from './modules/dialogs/index.js'
 export * from './modules/portalTheme/index.js'

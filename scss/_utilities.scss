@@ -9,3 +9,12 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+// Off-screen field that useCopyToClipboard fills and selects when the clipboard API is not available
+.clipboard-field {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
