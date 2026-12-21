@@ -250,6 +250,7 @@ Der vollständige Reducer ist der Standard. Wer gezielt Slices einbindet, kombin
 | `Modal`, `ConfirmView`, `UpdateDialog`, `ChangelogDialog` | `dialogsModule` und `portalThemeModule` |
 | `JobProgress` | `jobsModule`, `dialogsModule` und `portalThemeModule` |
 | `ColorField` | `colorFieldModule` |
+| `createAdminConsole` | `adminConsoleModule` |
 | `DialogFrame` allein oder `JobSteps` | Reine Darstellung ohne Lib-Slice |
 
 `ALL_REACT_LIB_MODULES` enthält die Module als `ReactLibModule`-Deskriptoren. `confirmModule` und `updaterModule` exportieren Komponenten und haben keinen eigenen Reducer. Ihr `Modal` benötigt die beiden Dialog-Slices.
@@ -449,6 +450,21 @@ export function ReleaseNotices({
 ```
 
 Die App lädt beide Antworten, registriert `startUpdate` und `openTab` in ihrer gemeinsamen Host-Konfiguration und setzt die jeweilige Antwort beim Schließen auf `null`.
+
+### Admin-Konsole eines Servers
+
+`adminConsoleModule` legt den Slice `adminConsole` an (ein Panel je Server oder Instanz, Schlüssel frei wählbar). `createAdminConsole(options)` liefert die Thunks (`loadPanel`, `loadStatus`, `loadLog`, `sendMessage`, `requestUpdate`, `updateServer`, `signedIn`) und die Komponenten `AdminConsole` und `AdminLog`. Die App fragt selbst ab (z. B. `useInterval` mit `loadPanel(panel)`).
+
+| Option | Wirkung |
+|---|---|
+| `api` | `AdminApi` der App: `status(panel)`, `log(panel, after)`, `message(panel, account, content)` (liefert die erreichten Konten), `requestUpdate(panel, account)`, `updateServer(panel)`. Die Basis-URL je Instanz und die Form der REST-Pfade bleiben in der App, meist über `createApiClient`. Ziel „alle“ ist `ADMIN_ALL` (`""`). |
+| `locale`, `texts` | `"en"` (Standard) oder `"de"` aus `ADMIN_TEXTS`; `texts` ersetzt einzelne Einträge (z. B. Produktnamen). |
+| `maxLogEntries` | Gehaltene Zeilen je Panel, Standard 2000. |
+| `senderStorageKey` | `localStorage`-Schlüssel des Absendernamens. |
+| `needsLogin` | Erkennt am Fehlertext „nicht angemeldet“; das Panel setzt dann `needsLogin` (die App zeigt „Anmelden“, danach `signedIn()`). |
+
+- `<AdminConsole panel composer actionsHeading? >` zeigt Statusleiste, Sitzungstabelle (Idle-Spalte nur, wenn der Server `idleSince` meldet) und Aktionen (Nachricht, Update anfordern, Server aktualisieren, je mit Rückfrage). `children` folgen unter den Aktionen, sobald der Status bekannt ist. `composer` zeichnet den Editor, z. B. `(props) => <MessageComposer {...props} locale="en" />` aus `./messages`.
+- `<AdminLog panel canClear? />` zeigt das Log mit Filter, Stufe und Pause; neuere Zeilen einer Idle-Gruppe (`group`, `count`) ersetzen die angezeigte. Filter und Pause stehen im Panel (`useAdminPanel(panel)`), eine App kann die Abfrage bei Pause anhalten.
 
 ### Rückmeldungen (Banner, Toast)
 
