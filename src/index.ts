@@ -47,7 +47,6 @@ export {
 export { motionMs, useFlip } from './useFlip.js'
 export { useFocusScope } from './useFocusScope.js'
 export { readStored, useStoredState, writeStored } from './useStoredState.js'
-export { subscribeToSystemDark, useSystemDark } from './useSystemDark.js'
 export {
   addDays,
   firstOfMonth,

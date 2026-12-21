@@ -26,7 +26,6 @@ export { useOptimistic, } from './useOptimistic.js';
 export { motionMs, useFlip } from './useFlip.js';
 export { useFocusScope } from './useFocusScope.js';
 export { readStored, useStoredState, writeStored } from './useStoredState.js';
-export { subscribeToSystemDark, useSystemDark } from './useSystemDark.js';
 export { addDays, firstOfMonth, firstOfQuarter, formatDate, formatShort, isoWeekOf, MONTH_NAMES, mondayOf, mondayOfIsoWeek, nextMonday, pad, parseIso, toIso, WEEKDAY_NAMES, WEEKDAY_SHORT, weeksBetween, } from './dates.js';
 export { durationText, formatDuration, GERMAN_DURATION_UNITS } from './format.js';
 export { copyText } from './clipboard.js';
