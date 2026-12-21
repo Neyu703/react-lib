@@ -1,0 +1,227 @@
+// Admin console of a server (see modules/adminConsole): dense on purpose, a status strip instead of cards,
+// one wrapping row per action group, and the log takes the height that is left.
+$muted: var(--label-secondary);
+
+.admin-console {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+
+  > * {
+    flex: none;
+  }
+
+  > .admin-log {
+    flex: 1 1 240px;
+    min-height: 240px;
+  }
+}
+
+.admin-hint {
+  color: $muted;
+}
+
+.admin-result {
+  color: var(--green);
+}
+
+.admin-heading {
+  margin: 0 0 6px;
+  color: $muted;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  padding: 8px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card);
+}
+
+.admin-status-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.admin-label,
+.admin-field {
+  color: $muted;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-value {
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.admin-detail {
+  color: $muted;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card);
+
+  th,
+  td {
+    text-align: left;
+    padding: 4px 12px;
+    border-bottom: 1px solid var(--separator);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  th {
+    color: $muted;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    background: var(--fill);
+  }
+
+  tbody tr {
+    cursor: pointer;
+  }
+
+  tr.selected td {
+    background: var(--tint-soft);
+  }
+
+  @media (hover: hover) {
+    tbody tr:not(.selected):hover td {
+      background: var(--fill);
+    }
+  }
+}
+
+.admin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .message-composer {
+    margin-bottom: 0;
+  }
+}
+
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  .admin-heading {
+    margin: 0;
+  }
+
+  .search-field {
+    flex: 1 1 200px;
+  }
+}
+
+.admin-sender {
+  flex: 1 1 240px;
+  min-width: 120px;
+  min-height: var(--tap-target);
+  padding: 4px 10px;
+  color: var(--label);
+  font: inherit;
+  background: var(--bg-card);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-control);
+
+  &:hover {
+    border-color: $muted;
+  }
+}
+
+.admin-count {
+  color: $muted;
+}
+
+.admin-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-lines {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.admin-line {
+  display: flex;
+  gap: 10px;
+  padding: 1px 0;
+  white-space: pre;
+
+  .admin-time,
+  .admin-level,
+  .admin-idle {
+    color: $muted;
+  }
+
+  .admin-level {
+    width: 7ch;
+  }
+
+  &.alert {
+    color: var(--orange);
+
+    .admin-level {
+      color: inherit;
+    }
+  }
+}
+
+.admin-build-newest {
+  color: var(--green);
+}
+
+.admin-build-old {
+  color: var(--orange);
+}
+
+.admin-build-stale {
+  color: var(--red);
+}
+
+.admin-build-source {
+  color: var(--cyan, var(--tint));
+}
+
+.admin-build-unknown {
+  color: $muted;
+}

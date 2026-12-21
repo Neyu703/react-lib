@@ -9,6 +9,7 @@ import { updaterModule } from "../modules/updater/index.js";
 import { confirmModule } from "../modules/confirm/index.js";
 import { feedbackModule } from "../modules/feedback/index.js";
 import { activityModule } from "../modules/activity/index.js";
+import { adminConsoleModule } from "../modules/adminConsole/index.js";
 /** Every module of the lib, in the order of their slices. */
 export const ALL_REACT_LIB_MODULES = [
     portalThemeModule,
@@ -21,6 +22,7 @@ export const ALL_REACT_LIB_MODULES = [
     confirmModule,
     feedbackModule,
     activityModule,
+    adminConsoleModule,
 ];
 export function createReactLibReducers(modules = ALL_REACT_LIB_MODULES) {
     const slices = {};
