@@ -1,6 +1,29 @@
-# Lib_ReactComponents
+# React-Lib (`@neyu703/react-lib`)
 
-Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anleitung verwendet den veröffentlichten Tag `v0.8.1`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen und den Umbaustand der Apps fest.
+Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anleitung verwendet den veröffentlichten Tag `v0.10.1`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen und den Umbaustand der Apps fest.
+
+## Katalog: erst hier nachsehen, dann selbst bauen
+
+Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Frontend hier prüfen, ob die Lib es schon kann. Alles kommt aus `@neyu703/react-lib`, Ausnahmen stehen im Text. Details und Verträge stehen in den verlinkten Abschnitten, die genauen Typen in `src/index.ts` bzw. `dist/index.d.ts`. **Neuen Export immer hier eintragen.**
+
+| Bereich | Exporte |
+|---|---|
+| Aktionen und Anzeige | `Button`, `IconButton` (+ `CheckIcon` … `WrenchIcon`), `DeleteButton` (zweiter Klick löscht), `StatusPill`, `Switch`, `InfoTip`, `WizardSteps`, `RichText`, `CopyButton`, `Spinner`, `ProgressBar`, `Skeleton`/`SkeletonGrid`/`SkeletonLines`/`Ghost`/`Loading` → [Aktionen](#aktionen-und-anzeige), [Ladezustände](#ladezustände) |
+| Layout und Navigation | `Sidebar`, `Collapsible`, `Tabs` (Modul) → [Aktionen](#aktionen-und-anzeige), [Tabs](#tabs-und-auswahl-speichern) |
+| Eingabe und Auswahl | `SearchField`, `Select`, `Segmented`, `PreviewSelect`, `Float` (schwebendes Label), `ColorField` (Modul) → [Auswahl](#auswahl-suche-und-feldbeschriftung), [Farbauswahl](#farbauswahl) |
+| Datum und Zeit | `DateField`, `WeekField`, `TimeField`, `CalendarPopover`, `Wheel`; Helfer `formatDate`, `formatShort`, `nextMonday`, `weeksBetween`, `firstOfMonth`, `firstOfQuarter`, `isoWeekOf`, `mondayOf`, `addDays`, `toIso`/`parseIso`, `MONTH_NAMES`, `WEEKDAY_NAMES` → [Datum](#datum-kalenderwoche-und-uhrzeit) |
+| Overlays | `Float`, `ContextMenu`, `CalendarPopover`, `Modal`/`DialogFrame` (Modul `dialogs`), `ConfirmView` (Modul `confirm`) |
+| Hooks | `useDismiss` (Außenklick/Escape), `useFocusScope`, `useInterval`, `useNow`, `useShortcut` (`"Mod+S"`), `useStickToEnd`, `useStoredState` (+ `readStored`/`writeStored`, JSON in `localStorage`), `useFlip`, `useOptimistic`, `useSystemDark` (Modul `theme`), `useAuth`, `useServerLifeline` → [Hilfsfunktionen](#hilfsfunktionen-hooks-und-store) |
+| Helfer | `copyText`, `formatDuration`, `durationText`, `createApiClient`/`ApiError`/`readLaunchToken` (JSON-Client lokaler Programme), `errorMessage`, `blockNativeContextMenu`, `motionMs` |
+| Redux-Module (je mit Slice und Handler) | `auth` (Microsoft-Anmeldung, `LoginGate`), `dialogs`, `confirm`, `tabs`, `colorField`, `theme` (`PaletteSelect`, `ThemeToggle`, `PALETTES`), `portalTheme`, `jobs` (`JobProgress`, `JobSteps`), `updater` (`UpdateDialog`, `ChangelogDialog`), `feedback` (`BannerStack`, `ToastStack`, `Notice`), `activity` (`ActivityIndicator`), `adminConsole` → [Redux](#redux-und-app-handler), [Module](#module-einbinden) |
+| Store | `createAppStore`, `createAppHooks`, `configureReactLib`, `createReactLibReducers`, `REACT_LIB_STATE_KEY` |
+| Mehrsprachigkeit | `createI18n`, `LanguageSwitcher` → [i18n](#mehrsprachigkeit-i18n) |
+| Stile | `base.css`/`styles.css` oder SCSS `scss/base`, `scss/styles`, `scss/mixins` (`title`, `body`, `card`, `tile`, `ellipsis`, `flex-row` …), Tokens als CSS-Variablen → [Stile](#stile) |
+| Nachrichten | `MessageComposer`, `MessageText`, `GiphyMessage`, `GiphyPicker` aus `@neyu703/react-lib/messages` (+ `messages.css`) |
+| Tests | `renderWithStore`, `renderHookWithStore`, `createTestStore`, `resetReactLib`, `fakeAuthApi`, `FakeEventSource`, `installDomStubs` aus `@neyu703/react-lib/testing` → [Tests](#tests) |
+| Konfiguration | `tsconfig.base.json` zum Erweitern |
+
+**Einbindung je App:** Der Dienstplan bindet den Quellordner per `file:../../../Misc/React-Lib` ein (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar). Alle anderen Apps ziehen einen Tag: `github:Neyu703/react-lib#v0.10.1`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Die gemeinsamen Python-Gegenstücke (`auto_updater`, `job_progress`, `entra_auth`, …) stehen in [`Misc/Packages`](../Packages/README.md).
 
 ## Schnellstart
 
@@ -8,13 +31,13 @@ Repo: [Neyu703/react-lib](https://github.com/Neyu703/react-lib), Standard-Branch
 
 ```powershell
 git clone https://github.com/Neyu703/react-lib.git
-cd Lib_ReactComponents
+cd react-lib
 .\setup.ps1   # pnpm install --frozen-lockfile (Node.js und pnpm aus Tools\Setup-Python)
 pnpm build
 pnpm test
 ```
 
-Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.8.1"`.
+Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.10.1"`.
 
 Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Die Apps beziehen das lokale Paket unter dem Alias `@neyu703/react-messages` aus `Projects_Python/Misc/React-Lib`. Nach Änderungen an den Nachrichtenbausteinen `pnpm build:messages` ausführen und die Frontend-Abhängigkeiten neu installieren.
 
@@ -41,7 +64,7 @@ Voraussetzung ist ein React-19-Frontend mit pnpm und einem Browser-Build für ES
 Im Frontend-Verzeichnis installieren. Das GitHub-Repository ist öffentlich.
 
 ```powershell
-pnpm add "github:Neyu703/react-lib#v0.8.1"
+pnpm add "github:Neyu703/react-lib#v0.10.1"
 ```
 
 Dieses Beispiel kann als `App.tsx` in einer vorhandenen React-App gerendert werden. Die Eingabe führt ihren Wert in der App.
@@ -568,6 +591,9 @@ Alle Funktionen sind ohne App-Texte: Bezeichnungen kommen als Props oder Paramet
 - `formatDuration(ms)` → `850 ms` oder `1.5 s` (Punkt, wie die Jobansicht). `durationText(seconds, units?)` → `2 d 3 h 4 min 5 s`; `units` ist `{ day, hour, minute, second }`, Standard `GERMAN_DURATION_UNITS`.
 - `copyText(text)` nutzt die Clipboard-API und fällt auf eine markierte Textarea zurück (HTTP). `<CopyButton text label? copiedLabel? feedbackMs? />` zeigt kurz „Kopiert“ (Standard „Kopieren“/„Kopiert“).
 - `useInterval(callback, ms | null)`, `useNow(ms | null)` (aktuelle Zeit, aktualisiert sich), `useStickToEnd(ref, deps, threshold = 80)` (folgt dem Ende eines Scrollbereichs, solange der Nutzer unten ist).
+- `useStoredState(key, fallback)` → `[wert, setWert]`: wie `useState`, aber JSON in `localStorage` (liest einmal, schreibt bei jeder Änderung; blockierter Speicher bricht nichts ab, der Wert hält dann bis zum Neuladen). `readStored(key, fallback)` und `writeStored(key, value)` für Stellen außerhalb von Komponenten. Nur JSON-fähige Werte. Rohe Zeichenketten (`"1"`) aus älteren App-Speichern lesen sie als Fallback.
+- `useFocusScope(ref, initial?)`: setzt den Fokus beim Einblenden in ein Popup (auf `initial()`, sonst das Popup) und gibt ihn beim Ausblenden an das vorherige Element zurück, außer der Nutzer hat ihn inzwischen woanders hingesetzt.
+- `useSystemDark()` (Modul `theme`, siehe [Paletten und Hell/Dunkel](#paletten-und-helldunkel)): `true`, solange das System dunkel bevorzugt; rendert neu bei Wechsel.
 - `useShortcut("Mod+S", handler, { preventDefault? })`: Tasten wie `Ctrl`, `Alt`, `Shift`, `Meta`, `Mod` (Strg oder Cmd). `matchesShortcut(combo, event)` für eigene Listener.
 - `<Spinner label? small? />` und `<ProgressBar value? label />` (ohne `value`: unbestimmt). Bewegung folgt `--motion`.
 - Stile: `@use "@neyu703/react-lib/scss/mixins" as *;` liefert `ellipsis` und `flex-row($gap)`.
