@@ -130,6 +130,15 @@ describe("slice", () => {
     expect(selectAdminPanel(store.getState(), "p").log.map((entry) => entry.id)).toEqual([3, 4, 5]);
   });
 
+  it("drops lines it already has, so overlapping reads show no line twice", () => {
+    const store = createTestStore();
+    const entries = [line({ id: 1 }), line({ id: 2 })];
+    store.dispatch(adminLogAppended({ panel: "p", entries, max: 10 }));
+    store.dispatch(adminLogAppended({ panel: "p", entries, max: 10 }));
+    store.dispatch(adminLogAppended({ panel: "p", entries: [...entries, line({ id: 3 })], max: 10 }));
+    expect(selectAdminPanel(store.getState(), "p").log.map((entry) => entry.id)).toEqual([1, 2, 3]);
+  });
+
   it("clears the sign-in need of every panel", () => {
     const store = createTestStore();
     store.dispatch(adminPanelPatched({ panel: "a", patch: { needsLogin: true, error: "x" } }));
@@ -205,6 +214,28 @@ describe("thunks", () => {
     api.log.mockClear();
     await store.dispatch(admin.loadPanel("p") as never);
     expect(api.log).not.toHaveBeenCalled();
+  });
+
+  it("shares a load that is still running instead of asking the server again", async () => {
+    const { admin, store } = setup();
+    let release: (value: AdminLogEntry[]) => void = () => undefined;
+    api.log.mockReturnValue(new Promise<AdminLogEntry[]>((resolve) => (release = resolve)));
+    const first = store.dispatch(admin.loadPanel("p") as never) as Promise<void>;
+    const second = store.dispatch(admin.loadPanel("p") as never) as Promise<void>;
+    const logs = Promise.all([
+      store.dispatch(admin.loadLog("p") as never),
+      store.dispatch(admin.loadLog("p") as never),
+      store.dispatch(admin.loadStatus("p") as never),
+      store.dispatch(admin.loadStatus("p") as never),
+    ]);
+    await vi.waitFor(() => expect(api.log).toHaveBeenCalledTimes(2));
+    release([line({ id: 1 })]);
+    await Promise.all([first, second, logs]);
+    expect(api.status).toHaveBeenCalledTimes(2);
+    expect(api.log).toHaveBeenCalledTimes(2);
+    expect(selectAdminPanel(store.getState(), "p").log).toHaveLength(1);
+    await store.dispatch(admin.loadStatus("p") as never);
+    expect(api.status).toHaveBeenCalledTimes(3);
   });
 
   it("marks a missing sign-in and lets signedIn clear it", async () => {
