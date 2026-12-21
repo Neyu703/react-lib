@@ -133,8 +133,9 @@ export function Modal({
       setPopup(null);
       return undefined;
     }
-    const width = 640;
-    const height = 560;
+    // never larger than the app's own window
+    const width = Math.min(640, window.outerWidth);
+    const height = Math.min(560, window.outerHeight);
     let slot = 0;
     while (popupSlots.has(slot)) slot++;
     const offset = slot * WINDOW_STEP;

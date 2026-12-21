@@ -23,22 +23,30 @@ describe("moveTo", () => {
     moveTo(dialog, 300, 200);
     expect(dialog.style.left).toBe("300px");
     expect(dialog.style.top).toBe("200px");
-    expect(dialog.style.maxWidth).toBe("700px");
-    expect(dialog.style.maxHeight).toBe("600px");
+    expect(dialog.style.maxWidth).toBe("684px");
+    expect(dialog.style.maxHeight).toBe("584px");
   });
 
-  it("clamps negative and too large positions", () => {
+  it("clamps negative and too large positions to the margin", () => {
     const dialog = dialogWith({ width: 200, height: 100 });
     moveTo(dialog, -50, 5000);
-    expect([dialog.style.left, dialog.style.top]).toEqual(["0px", "700px"]);
+    expect([dialog.style.left, dialog.style.top]).toEqual(["16px", "684px"]);
     moveTo(dialog, 5000, -5);
-    expect([dialog.style.left, dialog.style.top]).toEqual(["800px", "0px"]);
+    expect([dialog.style.left, dialog.style.top]).toEqual(["784px", "16px"]);
   });
 
-  it("stays at 0 when the dialog is larger than the window", () => {
+  it("stays at the margin when the dialog is larger than the window", () => {
     const dialog = dialogWith({ width: 2000, height: 2000 });
     moveTo(dialog, 40, 40);
-    expect([dialog.style.left, dialog.style.top]).toEqual(["0px", "0px"]);
+    expect([dialog.style.left, dialog.style.top]).toEqual(["16px", "16px"]);
+  });
+
+  it("never lets the maximum size drop below zero in a tiny window", () => {
+    window.innerWidth = 10;
+    window.innerHeight = 10;
+    const dialog = dialogWith({ width: 200, height: 100 });
+    moveTo(dialog, 0, 0);
+    expect([dialog.style.maxWidth, dialog.style.maxHeight]).toEqual(["0px", "0px"]);
   });
 });
 
@@ -68,7 +76,7 @@ describe("place", () => {
     dialog.dataset.wantedX = "0.5";
     dialog.dataset.wantedY = "1";
     place(dialog);
-    expect([dialog.style.left, dialog.style.top]).toEqual(["400px", "700px"]);
+    expect([dialog.style.left, dialog.style.top]).toEqual(["400px", "684px"]);
   });
 
   it("copes with a dialog larger than the window", () => {
@@ -76,7 +84,17 @@ describe("place", () => {
     dialog.dataset.wantedX = "0.5";
     dialog.dataset.wantedY = "0.5";
     place(dialog);
-    expect([dialog.style.left, dialog.style.top]).toEqual(["0px", "0px"]);
+    expect([dialog.style.left, dialog.style.top]).toEqual(["16px", "16px"]);
+  });
+
+  it("cuts a size remembered from a larger window to the window minus the margins", () => {
+    const dialog = dialogWith({ width: 1387, height: 824 });
+    dialog.dataset.wantedX = "0.5";
+    dialog.dataset.wantedY = "0.5";
+    place(dialog);
+    expect(dialog.style.maxWidth).toBe("968px");
+    expect(dialog.style.maxHeight).toBe("768px");
+    expect([dialog.style.left, dialog.style.top]).toEqual(["16px", "16px"]);
   });
 });
 
@@ -118,6 +136,6 @@ describe("placeAlongsideDialogs", () => {
     openAt(300, 690);
     const dialog = openAt(300, 690);
     placeAlongsideDialogs(dialog);
-    expect([dialog.style.left, dialog.style.top]).toEqual(["336px", "690px"]);
+    expect([dialog.style.left, dialog.style.top]).toEqual(["336px", "684px"]);
   });
 });

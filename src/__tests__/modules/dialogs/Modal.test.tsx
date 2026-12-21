@@ -324,10 +324,10 @@ describe("Modal floating", () => {
   it("refits on window resize", () => {
     renderWithLibStore(modal(), store);
     const dialog = dialogOf();
-    expect(dialog.style.maxWidth).toBe("512px");
+    expect(dialog.style.maxWidth).toBe("496px");
     window.innerWidth = 700;
     fireEvent(window, new Event("resize"));
-    expect(dialog.style.maxWidth).toBe("350px");
+    expect(dialog.style.maxWidth).toBe("334px");
     window.innerWidth = 1024;
   });
 
@@ -337,7 +337,7 @@ describe("Modal floating", () => {
     stubRect();
     renderWithLibStore(modal(), store);
     fireEvent.pointerUp(window);
-    const wantedX = 100 / (window.innerWidth - RECT.width);
+    const wantedX = (100 - 16) / (window.innerWidth - 32 - RECT.width);
     expect(libState(store).dialogs.boxes.m?.x).toBeCloseTo(wantedX, 3);
     expect(save).toHaveBeenCalledTimes(1);
   });
@@ -408,7 +408,7 @@ describe("Modal floating", () => {
     expect(dialog.style.height).toBe("");
     expect(dialog.dataset.wantedX).toBe("0.5");
     expect(dialog.dataset.wantedY).toBe("0.5");
-    expect(dialog.style.maxWidth).toBe("512px");
+    expect(dialog.style.maxWidth).toBe("496px");
   });
 });
 
@@ -433,6 +433,34 @@ describe("Modal in a popup window", () => {
     store = createTestStore();
     popup = fakePopup();
     open = vi.spyOn(window, "open").mockReturnValue(popup as unknown as Window);
+  });
+
+  it("opens a popup no larger than the app's own window", () => {
+    const outer = [window.outerWidth, window.outerHeight];
+    window.outerWidth = 500;
+    window.outerHeight = 400;
+    setMode(store, "window");
+    renderWithLibStore(modal(), store);
+    expect(open).toHaveBeenCalledWith(
+      "",
+      "dialog-m",
+      expect.stringMatching(/width=500,height=400,/),
+    );
+    [window.outerWidth, window.outerHeight] = outer;
+  });
+
+  it("keeps the usual popup size in a large window", () => {
+    const outer = [window.outerWidth, window.outerHeight];
+    window.outerWidth = 1920;
+    window.outerHeight = 1080;
+    setMode(store, "window");
+    renderWithLibStore(modal(), store);
+    expect(open).toHaveBeenCalledWith(
+      "",
+      "dialog-m",
+      expect.stringMatching(/width=640,height=560,/),
+    );
+    [window.outerWidth, window.outerHeight] = outer;
   });
 
   it("renders into the popup with title, language, copied styles and the app's look", () => {
