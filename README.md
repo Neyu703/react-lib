@@ -1,6 +1,6 @@
 # Lib_ReactComponents
 
-Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anleitung verwendet den veröffentlichten Tag `v0.7.0`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen und den Umbaustand der Apps fest.
+Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anleitung verwendet den veröffentlichten Tag `v0.8.0`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen und den Umbaustand der Apps fest.
 
 ## Schnellstart
 
@@ -14,7 +14,7 @@ pnpm build
 pnpm test
 ```
 
-Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.7.0"`.
+Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.8.0"`.
 
 Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Die Apps beziehen das lokale Paket unter dem Alias `@neyu703/react-messages` aus `Projects_Python/Misc/React-Lib`. Nach Änderungen an den Nachrichtenbausteinen `pnpm build:messages` ausführen und die Frontend-Abhängigkeiten neu installieren.
 
@@ -41,7 +41,7 @@ Voraussetzung ist ein React-19-Frontend mit pnpm und einem Browser-Build für ES
 Im Frontend-Verzeichnis installieren. Das GitHub-Repository ist öffentlich.
 
 ```powershell
-pnpm add "github:Neyu703/react-lib#v0.7.0"
+pnpm add "github:Neyu703/react-lib#v0.8.0"
 ```
 
 Dieses Beispiel kann als `App.tsx` in einer vorhandenen React-App gerendert werden. Die Eingabe führt ihren Wert in der App.
