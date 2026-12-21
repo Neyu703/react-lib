@@ -1,5 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { resolve } from "node:path";
+import { compile } from "sass";
 import { describe, expect, it, vi } from "vitest";
 import { Segmented } from "../index.js";
 
@@ -42,5 +44,14 @@ describe("Segmented", () => {
     expect(beta).toHaveAttribute("type", "button");
     await userEvent.click(beta);
     expect(onPick).toHaveBeenCalledExactlyOnceWith("b");
+  });
+});
+
+describe("Segmented styles", () => {
+  const css = compile(resolve(process.cwd(), "scss/_segmented.scss")).css;
+
+  it("keeps the group at least as wide as its labels so flex parents cannot squeeze them together", () => {
+    expect(css).toMatch(/\.segmented \{[^}]*min-width: max-content;/);
+    expect(css).toMatch(/\.segmented button \{[^}]*white-space: nowrap;/);
   });
 });
