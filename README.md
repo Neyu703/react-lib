@@ -378,6 +378,22 @@ Das Demo speichert lokal unter einem stabilen Browser-Origin. Für Desktop-Apps 
 - Beide Komponenten rufen nach der Änderung `onChange` und den Handler `saveTheme({ mode, palette })` (siehe App-Handler); die App speichert dort und setzt ihren Zustand in `onChange`.
 - `effectiveMode(mode)`, `nextMode(mode)`, `findPalette(id)`, `paletteColors(palette, resolved)` und `useSystemDark()` stehen für eigene Oberflächen bereit.
 
+### JSON-Client für lokale Programme
+
+`createApiClient(options)` liefert `get`, `post`, `put` und `request(method, path, body?, watch?)`. Fehlgeschlagene Aufrufe werfen `ApiError` mit `status` (null ohne Antwort) und `superseded` (von der App abgebrochen). Der Fehlertext kommt aus `error` oder `detail` der Antwort, sonst aus `texts.status(status)`.
+
+| Option | Wirkung |
+|---|---|
+| `tokenHeader`, `token` | Headername und Token (Text oder Funktion, die bei jedem Aufruf liest); ein leeres Token sendet keinen Header. |
+| `baseUrl` | Präfix aller Pfade, auch als Funktion (z. B. `/api/instances/<name>`). |
+| `onUnauthorized` | Wird bei jeder 401-Antwort vor dem Werfen aufgerufen. |
+| `timeoutMs`, `slowAfterMs` | Zeitlimit und Verzögerung bis `watch.onSlow` (Standard 4000 ms). Beide gelten nur für Aufrufe mit `watch`. `watch.signal` bricht den Aufruf als `superseded` ab. |
+| `activity` | `{ sink, label }`: meldet laufende Aufrufe mit Beschriftung an eine Statusleiste (`begin`/`end`). |
+| `nonJson` | `"throw"` (Standard): unlesbare Antwort wird `ApiError`; `"tolerate"`: gilt als `{}`. |
+| `texts` | `superseded`, `timeout(ms)`, `offline` (ohne Angabe wird der Netzwerkfehler unverändert geworfen), `status(n)`, `notJson`, z. B. auf Deutsch. |
+
+`readLaunchToken({ source: "query" | "hash", param, storageKey })` liest das Token aus der Adresse (`?t=` oder `#token`), entfernt es aus der Adressleiste und merkt es mit `storageKey` in `sessionStorage`. `errorMessage(response, fallback)` ist der Fehlertext-Helfer, den auch `createAuthApi` nutzt.
+
 ### Jobfortschritt
 
 `JobProgress` einmal unter dem Provider rendern. Er wird sichtbar, sobald die App eine `JobView` per `jobViewSet` übergibt. Die App pollt oder empfängt Fortschrittsereignisse und schreibt jeden Stand in den Store. Bei einem Abschluss `running: false` setzen. `jobViewCleared()` entfernt die Ansicht.

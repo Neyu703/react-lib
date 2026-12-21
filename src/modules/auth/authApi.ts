@@ -1,15 +1,5 @@
+import { errorMessage } from "../../core/http/index.js";
 import type { AuthApi, AuthApiOptions, AuthSession } from "./types.js";
-
-async function errorMessage(response: Response, fallback: string): Promise<string> {
-  try {
-    const body = (await response.json()) as { detail?: unknown; error?: unknown };
-    if (typeof body.detail === "string") return body.detail;
-    if (typeof body.error === "string") return body.error;
-  } catch {
-    // No JSON answer: use the default text.
-  }
-  return `${fallback} (${response.status}).`;
-}
 
 /** The REST client of `sso_auth.install_auth`; hand it to the lib with `configureReactLib({ authApi })`. */
 export function createAuthApi(options: AuthApiOptions = {}): AuthApi {
