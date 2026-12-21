@@ -1,22 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
-import { addDays, isoWeekOf, mondayOf, pad, parseIso, toIso } from "./dates.js";
+import { addDays, isoWeekOf, MONTH_NAMES, mondayOf, pad, parseIso, toIso, WEEKDAY_SHORT } from "./dates.js";
 import { useFocusScope } from "./useFocusScope.js";
 
-const MONTHS = [
-  "Januar",
-  "Februar",
-  "März",
-  "April",
-  "Mai",
-  "Juni",
-  "Juli",
-  "August",
-  "September",
-  "Oktober",
-  "November",
-  "Dezember",
-];
-const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
 const isoOf = (year: number, month: number, day: number): string =>
   `${year}-${pad(month + 1)}-${pad(day)}`;
@@ -118,7 +103,7 @@ export function CalendarPopover({
           ‹
         </button>
         <strong aria-live="polite">
-          {MONTHS[shown.month]} {shown.year}
+          {MONTH_NAMES[shown.month]} {shown.year}
         </strong>
         <button
           type="button"
@@ -132,7 +117,7 @@ export function CalendarPopover({
         className="calendar-grid"
         onKeyDown={onGridKeyDown}
       >
-        {WEEKDAYS.map((name) => (
+        {WEEKDAY_SHORT.map((name) => (
           <span
             key={name}
             className="calendar-weekday"

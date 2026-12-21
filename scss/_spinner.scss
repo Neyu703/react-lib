@@ -1,0 +1,24 @@
+// Spinner (see Spinner.tsx). Speed follows --motion, so "reduce motion" and data-motion="off" slow it down or stop it.
+.spinner {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  vertical-align: middle;
+  border: 3px solid var(--separator, rgba(0, 0, 0, 0.12));
+  border-top-color: var(--tint, currentColor);
+  border-radius: 50%;
+  animation: spinner-rotate calc(var(--motion) * 4) linear infinite;
+}
+
+.spinner-small {
+  width: 12px;
+  height: 12px;
+  border-width: 2px;
+  flex: none;
+}
+
+@keyframes spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}

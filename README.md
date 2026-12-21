@@ -1,6 +1,6 @@
 # Lib_ReactComponents
 
-Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anleitung verwendet den veröffentlichten Tag `v0.5.2`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen und den Umbaustand der Apps fest.
+Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anleitung verwendet den veröffentlichten Tag `v0.8.1`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen und den Umbaustand der Apps fest.
 
 ## Schnellstart
 
@@ -14,7 +14,7 @@ pnpm build
 pnpm test
 ```
 
-Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.5.2"`.
+Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.8.1"`.
 
 Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Die Apps beziehen das lokale Paket unter dem Alias `@neyu703/react-messages` aus `Projects_Python/Misc/React-Lib`. Nach Änderungen an den Nachrichtenbausteinen `pnpm build:messages` ausführen und die Frontend-Abhängigkeiten neu installieren.
 
@@ -41,7 +41,7 @@ Voraussetzung ist ein React-19-Frontend mit pnpm und einem Browser-Build für ES
 Im Frontend-Verzeichnis installieren. Das GitHub-Repository ist öffentlich.
 
 ```powershell
-pnpm add "github:Neyu703/react-lib#v0.5.2"
+pnpm add "github:Neyu703/react-lib#v0.8.1"
 ```
 
 Dieses Beispiel kann als `App.tsx` in einer vorhandenen React-App gerendert werden. Die Eingabe führt ihren Wert in der App.
@@ -86,9 +86,11 @@ Alle folgenden Exporte kommen direkt aus `@neyu703/react-lib`. Werte aus einem E
 | `Switch` | Schalter mit Text: eine Checkbox mit `role="switch"` in einem `label.switch`. `checked` und `onChange(an)` sind Pflicht, `id`, `title` und `className` optional. Farben aus `--tint`, `--separator` und `--bg-card`. |
 | `DeleteButton` | Löscht erst beim zweiten Klick: der erste zeigt `armedText` (Standard „Löschen?"), Verlassen nimmt ihn zurück. `label` ist der Name des Papierkorb-Buttons, `onDelete` Pflicht, `className` gilt für beide Zustände. |
 | `Collapsible` | Einklappbare Karte: Inhalt faltet sich über die Zeilenhöhe zu, Titel und Pfeil bleiben. Gesteuert über `collapsed` und `onToggle`, den Zustand speichert die App. `title`, `id`, `className`, `toggleLabel`, `onMouseOver` und `onMouseOut` optional. Dauer und Verlauf aus `--motion` und `--motion-ease`. |
+| `useDismiss` | Hook für eigene Popover: Ist `open` gesetzt, ruft er `close()` bei einem Zeigerdruck außerhalb von `popoverRef` und `anchorRef` sowie bei Escape. Escape stoppt die Weitergabe, damit ein umgebender Dialog offen bleibt. |
 | `ContextMenu` | Rechtsklick-Menü an `x` und `y` mit `onClose`. Kinder sind Buttons mit `role="menuitem"` und `ContextMenuSeparator`. Schließt bei Klick daneben, Escape und Fensterfokus-Verlust und bleibt im Fenster. `title`, `id`, `titleId` und `className` optional. |
 | `InfoTip` | Kleiner visueller Infohinweis neben einer Überschrift. Pflichtangaben und Formularfehler zusätzlich direkt im Formular anzeigen. |
 | `WizardSteps` | Zeigt `steps: string[]` an. `current` ist nullbasiert. Die App steuert Weiter, Zurück und Validierung. |
+| `RichText` | Zeigt `text` als sichere Markdown-Teilmenge: Absätze, `**fett**`, `*kursiv*` bzw. `_kursiv_`, `` `Code` ``, Aufzählungen mit `- ` oder `1. `. Kein HTML, der Text wird nie als Markup eingefügt. `className` optional. Typ `RichTextProps`. |
 
 ```tsx
 import { Button, IconButton, InfoTip, WizardSteps } from "@neyu703/react-lib";
@@ -205,6 +207,8 @@ export function StoreList({ busy, stores }: { busy: boolean; stores: string[] })
 | `useFlip(container, token)` | Lässt Elemente mit `data-tile` gleiten, wenn sich `token` ändert: bleibende wandern an ihren neuen Platz, neue wachsen ein, entfernte blenden aus. Der Container braucht `position: relative`. `motionMs()` liest die Dauer aus `--motion`. Ohne Web Animations oder bei `0s` bewegt sich nichts. |
 | `.visually-hidden` | Klasse für Text, der nur Screenreader erreicht (Live-Regionen, Beschriftung reiner Icons). |
 
+`_tokens.scss` liefert die Bewegungs-Tokens `--motion` und `--motion-ease` (0.22s); eine App stellt sie mit `data-motion="soft"` langsamer oder mit `data-motion="off"` ab, die Systemeinstellung „Bewegung reduzieren“ gewinnt immer.
+
 ## Redux und App-Handler
 
 Redux Toolkit 2 und React Redux 9 sind Peer-Abhängigkeiten. Falls sie im Ziel-Frontend fehlen, `pnpm add @reduxjs/toolkit react-redux` ausführen. Einen vorhandenen App-Store um `[REACT_LIB_STATE_KEY]: reactLibReducer` ergänzen. Der vorhandene `Provider` versorgt dann App und Lib gemeinsam.
@@ -246,6 +250,7 @@ Der vollständige Reducer ist der Standard. Wer gezielt Slices einbindet, kombin
 | `Modal`, `ConfirmView`, `UpdateDialog`, `ChangelogDialog` | `dialogsModule` und `portalThemeModule` |
 | `JobProgress` | `jobsModule`, `dialogsModule` und `portalThemeModule` |
 | `ColorField` | `colorFieldModule` |
+| `createAdminConsole` | `adminConsoleModule` |
 | `DialogFrame` allein oder `JobSteps` | Reine Darstellung ohne Lib-Slice |
 
 `ALL_REACT_LIB_MODULES` enthält die Module als `ReactLibModule`-Deskriptoren. `confirmModule` und `updaterModule` exportieren Komponenten und haben keinen eigenen Reducer. Ihr `Modal` benötigt die beiden Dialog-Slices.
@@ -263,6 +268,7 @@ Der vollständige Reducer ist der Standard. Wer gezielt Slices einbindet, kombin
 | `loadCustomColors()`, `saveCustomColors(colors)` | Laden und Speichern einer Liste von Hexfarben. Der Speicher-Handler gibt die tatsächlich gespeicherte Liste zurück. |
 | `startUpdate()` | Startet die app-spezifische Installation und liefert `UpdateStatus` mit `state` und `message`. |
 | `openTab(tab)` | Öffnet einen Bereich, den ein Link im Änderungsprotokoll anspricht. Die App ordnet die Kennung ihrer eigenen Navigation zu. |
+| `saveTheme({ mode, palette })` | Speichert die Wahl aus `ThemeToggle` oder `PaletteSelect`. Die App lädt sie beim Start und ruft `paintPalette` vor dem ersten Render. |
 | `autoCloseChanged(value)` | Merkt die Option für automatisches Schließen nach einem erfolgreichen Job. Die App lädt den Wert mit `jobAutoCloseSet` und schließt nach Erfolg gegebenenfalls mit `jobViewCleared`. |
 
 ## Module einbinden
@@ -364,6 +370,31 @@ export function HighlightColor() {
 
 Das Demo speichert lokal unter einem stabilen Browser-Origin. Für Desktop-Apps mit wechselndem Port die App-Einstellungen oder eine Serverdatei nutzen. Den Farbwert der eigentlichen Einstellung speichert die App über ihren eigenen Ablauf. `CustomColorsResponse` ist der exportierte Typ für die Farbliste.
 
+### Paletten und Hell/Dunkel
+
+`PALETTES` enthält 17 Farbpaletten (Standard `windows`), je 14 Farben für hell und dunkel in der Reihenfolge von `PALETTE_TOKENS` (`--bg-grouped`, `--bg-card`, `--label`, `--label-secondary`, `--separator`, `--tint`, `--on-tint`, `--tint-soft`, `--green`, `--green-soft`, `--orange`, `--orange-soft`, `--red`, `--red-soft`). Ein Eintrag mit `null` für einen Modus (z. B. `dracula`) gilt nur im anderen; im fehlenden Modus springt die erste Palette ein. Das Modul hat keinen eigenen Reducer, die App hält `palette` (ID) und `mode` (`"auto" | "light" | "dark"`) selbst.
+
+- `paintPalette(id, mode, palettes?)` malt die Tokens und `color-scheme` auf `<html>` und speichert nichts. Beim Start vor `createRoot` aufrufen, damit nichts in falschen Farben aufblitzt. `useThemePaint(palette, mode)` malt neu, sobald sich Auswahl oder Systemmodus ändern.
+- `ThemeToggle` (Sonne/Mond, „A“ bei auto, Klick wechselt auto, hell, dunkel) und `PaletteSelect` (Schaltfläche mit Liste, Vorschau beim Überfahren oder Fokussieren, Übernahme per Klick oder Enter, Schließen verwirft die Vorschau). `PaletteSelect` öffnet nach unten (`direction="down"`) oder oben (`"up"`); `names`, `buttonLabel`, `title`, `listLabel` und `onlyNote` übersetzen die Texte, `palettes` ersetzt die Liste.
+- Beide Komponenten rufen nach der Änderung `onChange` und den Handler `saveTheme({ mode, palette })` (siehe App-Handler); die App speichert dort und setzt ihren Zustand in `onChange`.
+- `effectiveMode(mode)`, `nextMode(mode)`, `findPalette(id)`, `paletteColors(palette, resolved)` und `useSystemDark()` stehen für eigene Oberflächen bereit.
+
+### JSON-Client für lokale Programme
+
+`createApiClient(options)` liefert `get`, `post`, `put` und `request(method, path, body?, watch?)`. Fehlgeschlagene Aufrufe werfen `ApiError` mit `status` (null ohne Antwort) und `superseded` (von der App abgebrochen). Der Fehlertext kommt aus `error` oder `detail` der Antwort, sonst aus `texts.status(status)`.
+
+| Option | Wirkung |
+|---|---|
+| `tokenHeader`, `token` | Headername und Token (Text oder Funktion, die bei jedem Aufruf liest); ein leeres Token sendet keinen Header. |
+| `baseUrl` | Präfix aller Pfade, auch als Funktion (z. B. `/api/instances/<name>`). |
+| `onUnauthorized` | Wird bei jeder 401-Antwort vor dem Werfen aufgerufen. |
+| `timeoutMs`, `slowAfterMs` | Zeitlimit und Verzögerung bis `watch.onSlow` (Standard 4000 ms). Beide gelten nur für Aufrufe mit `watch`. `watch.signal` bricht den Aufruf als `superseded` ab. |
+| `activity` | `{ sink, label }`: meldet laufende Aufrufe mit Beschriftung an eine Statusleiste (`begin`/`end`). |
+| `nonJson` | `"throw"` (Standard): unlesbare Antwort wird `ApiError`; `"tolerate"`: gilt als `{}`. |
+| `texts` | `superseded`, `timeout(ms)`, `offline` (ohne Angabe wird der Netzwerkfehler unverändert geworfen), `status(n)`, `notJson`, z. B. auf Deutsch. |
+
+`readLaunchToken({ source: "query" | "hash", param, storageKey })` liest das Token aus der Adresse (`?t=` oder `#token`), entfernt es aus der Adressleiste und merkt es mit `storageKey` in `sessionStorage`. `errorMessage(response, fallback)` ist der Fehlertext-Helfer, den auch `createAuthApi` nutzt.
+
 ### Jobfortschritt
 
 `JobProgress` einmal unter dem Provider rendern. Er wird sichtbar, sobald die App eine `JobView` per `jobViewSet` übergibt. Die App pollt oder empfängt Fortschrittsereignisse und schreibt jeden Stand in den Store. Bei einem Abschluss `running: false` setzen. `jobViewCleared()` entfernt die Ansicht.
@@ -419,6 +450,37 @@ export function ReleaseNotices({
 ```
 
 Die App lädt beide Antworten, registriert `startUpdate` und `openTab` in ihrer gemeinsamen Host-Konfiguration und setzt die jeweilige Antwort beim Schließen auf `null`.
+
+### Admin-Konsole eines Servers
+
+`adminConsoleModule` legt den Slice `adminConsole` an (ein Panel je Server oder Instanz, Schlüssel frei wählbar). `createAdminConsole(options)` liefert die Thunks (`loadPanel`, `loadStatus`, `loadLog`, `sendMessage`, `requestUpdate`, `updateServer`, `signedIn`) und die Komponenten `AdminConsole` und `AdminLog`. Die App fragt selbst ab (z. B. `useInterval` mit `loadPanel(panel)`).
+
+| Option | Wirkung |
+|---|---|
+| `api` | `AdminApi` der App: `status(panel)`, `log(panel, after)`, `message(panel, account, content)` (liefert die erreichten Konten), `requestUpdate(panel, account)`, `updateServer(panel)`. Die Basis-URL je Instanz und die Form der REST-Pfade bleiben in der App, meist über `createApiClient`. Ziel „alle“ ist `ADMIN_ALL` (`""`). |
+| `locale`, `texts` | `"en"` (Standard) oder `"de"` aus `ADMIN_TEXTS`; `texts` ersetzt einzelne Einträge (z. B. Produktnamen). |
+| `maxLogEntries` | Gehaltene Zeilen je Panel, Standard 2000. |
+| `senderStorageKey` | `localStorage`-Schlüssel des Absendernamens. |
+| `needsLogin` | Erkennt am Fehlertext „nicht angemeldet“; das Panel setzt dann `needsLogin` (die App zeigt „Anmelden“, danach `signedIn()`). |
+
+- `<AdminConsole panel composer actionsHeading? >` zeigt Statusleiste, Sitzungstabelle (Idle-Spalte nur, wenn der Server `idleSince` meldet) und Aktionen (Nachricht, Update anfordern, Server aktualisieren, je mit Rückfrage). `children` folgen unter den Aktionen, sobald der Status bekannt ist. `composer` zeichnet den Editor, z. B. `(props) => <MessageComposer {...props} locale="en" />` aus `./messages`.
+- `<AdminLog panel canClear? />` zeigt das Log mit Filter, Stufe und Pause; neuere Zeilen einer Idle-Gruppe (`group`, `count`) ersetzen die angezeigte. Filter und Pause stehen im Panel (`useAdminPanel(panel)`), eine App kann die Abfrage bei Pause anhalten.
+
+### Rückmeldungen (Banner, Toast)
+
+`feedbackModule` legt den Slice `feedback` an (Banner und Toasts mit fortlaufender `id`). `showBanner({ kind, text, autoHideMs? })` und `showToast(...)` fügen eine Meldung hinzu, `dismissBanner(id)` und `dismissToast(id)` entfernen sie. `kind` ist `info`, `ok`, `warning` oder `error`; `error` und `warning` werden per `role="alert"` angesagt, die übrigen per `role="status"`.
+
+- `<BannerStack />` zeigt die Banner im Seitenfluss, `<ToastStack />` schwebt unten rechts.
+- `<Notice tone action? onDismiss? />` zeigt eine einzelne Meldung ohne Store, etwa für eigene Fehlerzeilen. `action` ergänzt einen Knopf, `onDismiss` einen Schließen-Knopf.
+- Ohne `autoHideMs` bleibt eine Meldung, bis sie geschlossen wird. Mit `autoHideMs` entfernt sie die Stack-Komponente nach dem Ablauf und bricht den Timer ab, wenn die Meldung vorher verschwindet.
+
+### Laufende Aufgaben und Verbindungsprüfung
+
+`activityModule` legt den Slice `activity` an (Aufgaben mit `label`, `since`, `slow`). `createActivitySink(dispatch, { slowAfterMs?, hideBelowMs? })` liefert `track(label, promise | fn)`: die Aufgabe steht in der Anzeige, solange die Anfrage läuft, und verschwindet im `finally`, auch bei Fehlern. Nach `slowAfterMs` (Standard 4000) ist sie „langsam“; mit `hideBelowMs` erscheinen nur Aufgaben, die länger laufen. `<ActivityIndicator />` nennt die neueste Aufgabe mit Sekunden und „(+N weitere)“.
+
+`useServerLifeline({ url?, ping, failures, closeDelayMs?, intervalMs?, onLost?, onBack? })` prüft, ob das Programm noch da ist. Mit `url` läuft die Prüfung bei jedem Fehler des Event-Streams, ohne `url` alle `intervalMs` (Standard 2000). Nach `failures` Fehlschlägen in Folge ruft es `onLost`. Nur mit `closeDelayMs` schließt es danach das Fenster; ohne Angabe entscheidet die App selbst. Eine erfolgreiche Prüfung ruft `onBack` und bricht das Schließen ab. Die Handler werden zur Aufrufzeit gelesen, ein Inline-Handler startet die Prüfung nicht neu.
+
+`reportWindowClosed(url)` schickt per `navigator.sendBeacon` ein Signal an das Programm, das auch beim Entladen der Seite ankommt.
 
 ## Stile
 
@@ -476,6 +538,42 @@ Bei eigener Palette die Lib-Variablen auf die App-Farben abbilden. Ein Baustein,
 
 Für `Segmented` gibt es eigene Overrides wie `--segmented-track`, `--segmented-thumb`, `--segmented-muted`, `--segmented-selected` und `--segmented-focus`. `--segmented-border`, `--segmented-thumb-border`, `--segmented-shadow`, `--segmented-padding` und `--segmented-font-size` ändern seine Form und Abstände.
 
+## Mehrsprachigkeit (i18n)
+
+Der Subpath `./i18n` liefert das app-unabhängige Gerüst für react-i18next; Texte und Sprachen bringt die App mit. `i18next` (ab 27.2.16) und `react-i18next` (ab 18.0.4) sind optionale Peer-Abhängigkeiten, nur Apps mit i18n installieren sie.
+
+```tsx
+import { createI18n, LanguageSwitcher } from "@neyu703/react-lib/i18n";
+
+export const i18nController = createI18n<"en" | "de">({
+  resources: { en: { translation: en }, de: { translation: de } },
+  defaultLanguage: "en",
+  supportedLanguages: ["en", "de"],
+  storageKey: "my-app.language",
+  onLanguageChange: () => { document.title = i18nController.i18n.t("meta.title"); },
+});
+await i18nController.init(); // vor dem ersten Render
+
+<LanguageSwitcher controller={i18nController} label={t("language.label")} names={{ en: "English", de: "Deutsch" }} />
+```
+
+- `createI18n(options)` legt eine eigene i18next-Instanz an (flache Schlüssel mit Punkten, Kataloge inline, `escapeValue: false`). Die Sprache kommt aus localStorage, sonst aus der ersten unterstützten Browsersprache (`de-AT` → `de`), sonst `defaultLanguage`. Sie wird in `<html lang>` gespiegelt; `onLanguageChange` läuft nach `init` und bei jedem Wechsel. Blockiert der Browser localStorage, wird die Wahl nur nicht gemerkt. Rückgabe: `i18n`, `languages`, `isLanguage`, `detectLanguage`, `init`, `setLanguage`.
+- `<LanguageSwitcher controller label names id? />` zeigt die Sprachkürzel als `Segmented`; `label` ist der barrierefreie Gruppenname, `names` der Tooltip je Sprache (jeweils in der eigenen Sprache). Die Stile stecken in `styles.css` (`.language-switcher`).
+
+## Hilfsfunktionen, Hooks und Store
+
+Alle Funktionen sind ohne App-Texte: Bezeichnungen kommen als Props oder Parameter, deutsche Standardwerte nur dort, wo die Lib sie schon hat.
+
+- `MONTH_NAMES`, `WEEKDAY_NAMES` (Sonntag zuerst, wie `getDay()`), `WEEKDAY_SHORT` (Mo…So) sowie `formatDate("2026-11-05")` → `05.11.2026`, `formatShort` → `05.11.`, `nextMonday`, `weeksBetween`, `firstOfMonth(iso, deltaMonths)` und `firstOfQuarter(iso, deltaQuarters)` für Datumsrechnung.
+- `formatDuration(ms)` → `850 ms` oder `1.5 s` (Punkt, wie die Jobansicht). `durationText(seconds, units?)` → `2 d 3 h 4 min 5 s`; `units` ist `{ day, hour, minute, second }`, Standard `GERMAN_DURATION_UNITS`.
+- `copyText(text)` nutzt die Clipboard-API und fällt auf eine markierte Textarea zurück (HTTP). `<CopyButton text label? copiedLabel? feedbackMs? />` zeigt kurz „Kopiert“ (Standard „Kopieren“/„Kopiert“).
+- `useInterval(callback, ms | null)`, `useNow(ms | null)` (aktuelle Zeit, aktualisiert sich), `useStickToEnd(ref, deps, threshold = 80)` (folgt dem Ende eines Scrollbereichs, solange der Nutzer unten ist).
+- `useShortcut("Mod+S", handler, { preventDefault? })`: Tasten wie `Ctrl`, `Alt`, `Shift`, `Meta`, `Mod` (Strg oder Cmd). `matchesShortcut(combo, event)` für eigene Listener.
+- `<Spinner label? small? />` und `<ProgressBar value? label />` (ohne `value`: unbestimmt). Bewegung folgt `--motion`.
+- Stile: `@use "@neyu703/react-lib/scss/mixins" as *;` liefert `ellipsis` und `flex-row($gap)`.
+- `createAppStore(reducers, { preloadedState? })` legt den Store mit der Lib unter `REACT_LIB_STATE_KEY` an. `createAppHooks<AppStore<typeof reducers>>()` liefert `useAppDispatch` und `useAppSelector` mit den Typen der App. Typen: `AppStore<R>`, `AppDispatch<R>`, `AppRootState<R>`.
+- `tsconfig.base.json` (Export `@neyu703/react-lib/tsconfig.base.json`): die neun Compiler-Optionen, die alle fünf App-tsconfigs gleich haben. Die App ergänzt `noUncheckedIndexedAccess` selbst, wo sie es will, und `extends` darauf.
+
 ## Tests
 
 App-Tests prüfen die App-Aktion und den sichtbaren Effekt. Testumgebung und Runner kommen aus der App. Die Hilfen unter `@neyu703/react-lib/testing` benötigen `@testing-library/react` und eine DOM-Umgebung wie jsdom.
@@ -503,7 +601,10 @@ it("wechselt mit der Tastatur zum Protokoll", () => {
 
 - `createTestStore(preloaded?, extraReducers?)` erstellt einen Store mit der Lib und bei Bedarf App-Reducern. Wenn bereits ein App-Teststore aufgebaut wird, diesen gemeinsam mit der Lib unter dem App-Provider verwenden. `TestStore` und `TestRootState` sind die Typen des Testhelfers.
 - `renderWithLibStore(ui, store?)` rendert unter einem Provider und gibt `store` zurück. `libState(store)` liest den Lib-Zustand für Assertions.
-- `installDomStubs()` ergänzt Dialogmethoden und Pointer-Capture, die in jsdom fehlen können.
+- `installDomStubs()` ergänzt Dialogmethoden, Pointer-Capture, `scrollIntoView` und `matchMedia`, nur wenn sie fehlen (mehrfacher Aufruf ist unschädlich).
+- `FakeEventSource` ersetzt `EventSource` (`vi.stubGlobal("EventSource", FakeEventSource)`). `instances` listet alle Verbindungen, `emit(type, data)` schickt JSON-Daten, `open()`, `fail()`, `close()` steuern den Zustand, `FakeEventSource.reset()` leert die Liste.
+- `renderWithStore(ui, store)` und `renderHookWithStore(hook, store, { initialProps? })` rendern unter einem Provider für einen beliebigen App-Store.
+- `@neyu703/react-lib/testing/setup` als `setupFiles`-Eintrag: installiert die DOM-Stubs und räumt nach jedem Test auf (`cleanup`, `resetReactLib`). App-spezifische Resets gehören in die App.
 - `fakeAuthApi(overrides?)` simuliert standardmäßig eine deaktivierte Anmeldung. Für einen Anmeldetest etwa `loadSession` mit `{ authRequired: true, user: null }` und `signIn` mit einem Testnutzer überschreiben und mit `configureReactLib({ authApi })` registrieren.
 - `resetReactLib()` setzt nach dem Test die globalen Host-Handler zurück.
 

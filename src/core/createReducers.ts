@@ -7,6 +7,9 @@ import { portalThemeModule, type PortalThemeState } from "../modules/portalTheme
 import { tabsModule, type TabsState } from "../modules/tabs/index.js";
 import { updaterModule } from "../modules/updater/index.js";
 import { confirmModule } from "../modules/confirm/index.js";
+import { feedbackModule, type FeedbackState } from "../modules/feedback/index.js";
+import { activityModule, type ActivityState } from "../modules/activity/index.js";
+import { adminConsoleModule, type AdminConsoleState } from "../modules/adminConsole/index.js";
 
 /** The shape every lib module exports: an optional slice (`reducerKey` + `reducer`) and its components. Modules without state leave the first two out. */
 export type ReactLibModule =
@@ -25,6 +28,9 @@ export interface ReactLibState {
   colorField: ColorFieldState;
   auth: AuthState;
   tabs: TabsState;
+  feedback: FeedbackState;
+  activity: ActivityState;
+  adminConsole: AdminConsoleState;
 }
 
 /** Every module of the lib, in the order of their slices. */
@@ -37,6 +43,9 @@ export const ALL_REACT_LIB_MODULES: readonly ReactLibModule[] = [
   tabsModule,
   updaterModule,
   confirmModule,
+  feedbackModule,
+  activityModule,
+  adminConsoleModule,
 ];
 
 /**

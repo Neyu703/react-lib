@@ -20,4 +20,6 @@ export declare function renderWithLibStore(ui: ReactElement, store?: TestStore):
 };
 export { fakeAuthApi } from "./fakeAuthApi.js";
 export { installDomStubs } from "./domStubs.js";
+export { FakeEventSource } from "./eventSource.js";
+export { renderWithStore, renderHookWithStore } from "./renderWithStore.js";
 export { resetReactLib } from "./reset.js";

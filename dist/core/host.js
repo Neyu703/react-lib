@@ -5,6 +5,7 @@ const NOTHING = {
     startUpdate: () => Promise.resolve({ state: "failed", message: "" }),
     openTab: () => undefined,
     autoCloseChanged: () => undefined,
+    saveTheme: () => undefined,
 };
 let handlers = NOTHING;
 /** Replaces the whole configuration: the given handlers are used, all others (also those of an earlier call) fall back to their harmless defaults.

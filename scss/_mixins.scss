@@ -124,3 +124,17 @@
 @mixin chevron-closed {
     transform: rotate(-90deg);
 }
+
+// One line of text that ends in "..." when it does not fit
+@mixin ellipsis {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// Children in one row, centred across the cross axis
+@mixin flex-row($gap: 8px) {
+    display: flex;
+    align-items: center;
+    gap: $gap;
+}

@@ -1,22 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useRef, useState } from "react";
-import { addDays, isoWeekOf, mondayOf, pad, parseIso, toIso } from "./dates.js";
+import { addDays, isoWeekOf, MONTH_NAMES, mondayOf, pad, parseIso, toIso, WEEKDAY_SHORT } from "./dates.js";
 import { useFocusScope } from "./useFocusScope.js";
-const MONTHS = [
-    "Januar",
-    "Februar",
-    "März",
-    "April",
-    "Mai",
-    "Juni",
-    "Juli",
-    "August",
-    "September",
-    "Oktober",
-    "November",
-    "Dezember",
-];
-const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const isoOf = (year, month, day) => `${year}-${pad(month + 1)}-${pad(day)}`;
 const todayIso = () => {
     const now = new Date();
@@ -74,7 +59,7 @@ export function CalendarPopover({ popoverRef, position, value, min, required, we
     const firstWeekday = (new Date(shown.year, shown.month, 1).getDay() + 6) % 7;
     const dayCount = new Date(shown.year, shown.month + 1, 0).getDate();
     const selectedWeek = weekly && value ? isoWeekOf(value) : "";
-    return (_jsxs("div", { ref: popoverRef, className: "calendar-popover", role: "dialog", "aria-label": label, style: position, children: [_jsxs("div", { className: "calendar-head", children: [_jsx("button", { type: "button", "aria-label": "Vorheriger Monat", onClick: () => shiftMonth(-1), children: "\u2039" }), _jsxs("strong", { "aria-live": "polite", children: [MONTHS[shown.month], " ", shown.year] }), _jsx("button", { type: "button", "aria-label": "N\u00E4chster Monat", onClick: () => shiftMonth(1), children: "\u203A" })] }), _jsxs("div", { className: "calendar-grid", onKeyDown: onGridKeyDown, children: [WEEKDAYS.map((name) => (_jsx("span", { className: "calendar-weekday", children: name }, name))), Array.from({ length: firstWeekday }, (_, index) => (_jsx("span", {}, `gap-${index}`))), Array.from({ length: dayCount }, (_, index) => {
+    return (_jsxs("div", { ref: popoverRef, className: "calendar-popover", role: "dialog", "aria-label": label, style: position, children: [_jsxs("div", { className: "calendar-head", children: [_jsx("button", { type: "button", "aria-label": "Vorheriger Monat", onClick: () => shiftMonth(-1), children: "\u2039" }), _jsxs("strong", { "aria-live": "polite", children: [MONTH_NAMES[shown.month], " ", shown.year] }), _jsx("button", { type: "button", "aria-label": "N\u00E4chster Monat", onClick: () => shiftMonth(1), children: "\u203A" })] }), _jsxs("div", { className: "calendar-grid", onKeyDown: onGridKeyDown, children: [WEEKDAY_SHORT.map((name) => (_jsx("span", { className: "calendar-weekday", children: name }, name))), Array.from({ length: firstWeekday }, (_, index) => (_jsx("span", {}, `gap-${index}`))), Array.from({ length: dayCount }, (_, index) => {
                         const iso = isoOf(shown.year, shown.month, index + 1);
                         const selected = weekly
                             ? selectedWeek !== "" && isoWeekOf(iso) === selectedWeek

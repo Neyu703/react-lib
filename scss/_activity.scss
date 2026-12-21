@@ -1,0 +1,10 @@
+// Activity line in the top bar (see modules/activity): one line of muted text, no layout jump when it appears.
+.activity-indicator {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--label-secondary);
+  font-size: 13px;
+}
