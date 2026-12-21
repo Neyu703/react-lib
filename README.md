@@ -267,6 +267,7 @@ Der vollständige Reducer ist der Standard. Wer gezielt Slices einbindet, kombin
 | `loadCustomColors()`, `saveCustomColors(colors)` | Laden und Speichern einer Liste von Hexfarben. Der Speicher-Handler gibt die tatsächlich gespeicherte Liste zurück. |
 | `startUpdate()` | Startet die app-spezifische Installation und liefert `UpdateStatus` mit `state` und `message`. |
 | `openTab(tab)` | Öffnet einen Bereich, den ein Link im Änderungsprotokoll anspricht. Die App ordnet die Kennung ihrer eigenen Navigation zu. |
+| `saveTheme({ mode, palette })` | Speichert die Wahl aus `ThemeToggle` oder `PaletteSelect`. Die App lädt sie beim Start und ruft `paintPalette` vor dem ersten Render. |
 | `autoCloseChanged(value)` | Merkt die Option für automatisches Schließen nach einem erfolgreichen Job. Die App lädt den Wert mit `jobAutoCloseSet` und schließt nach Erfolg gegebenenfalls mit `jobViewCleared`. |
 
 ## Module einbinden
@@ -367,6 +368,15 @@ export function HighlightColor() {
 ```
 
 Das Demo speichert lokal unter einem stabilen Browser-Origin. Für Desktop-Apps mit wechselndem Port die App-Einstellungen oder eine Serverdatei nutzen. Den Farbwert der eigentlichen Einstellung speichert die App über ihren eigenen Ablauf. `CustomColorsResponse` ist der exportierte Typ für die Farbliste.
+
+### Paletten und Hell/Dunkel
+
+`PALETTES` enthält 17 Farbpaletten (Standard `windows`), je 14 Farben für hell und dunkel in der Reihenfolge von `PALETTE_TOKENS` (`--bg-grouped`, `--bg-card`, `--label`, `--label-secondary`, `--separator`, `--tint`, `--on-tint`, `--tint-soft`, `--green`, `--green-soft`, `--orange`, `--orange-soft`, `--red`, `--red-soft`). Ein Eintrag mit `null` für einen Modus (z. B. `dracula`) gilt nur im anderen; im fehlenden Modus springt die erste Palette ein. Das Modul hat keinen eigenen Reducer, die App hält `palette` (ID) und `mode` (`"auto" | "light" | "dark"`) selbst.
+
+- `paintPalette(id, mode, palettes?)` malt die Tokens und `color-scheme` auf `<html>` und speichert nichts. Beim Start vor `createRoot` aufrufen, damit nichts in falschen Farben aufblitzt. `useThemePaint(palette, mode)` malt neu, sobald sich Auswahl oder Systemmodus ändern.
+- `ThemeToggle` (Sonne/Mond, „A“ bei auto, Klick wechselt auto, hell, dunkel) und `PaletteSelect` (Schaltfläche mit Liste, Vorschau beim Überfahren oder Fokussieren, Übernahme per Klick oder Enter, Schließen verwirft die Vorschau). `PaletteSelect` öffnet nach unten (`direction="down"`) oder oben (`"up"`); `names`, `buttonLabel`, `title`, `listLabel` und `onlyNote` übersetzen die Texte, `palettes` ersetzt die Liste.
+- Beide Komponenten rufen nach der Änderung `onChange` und den Handler `saveTheme({ mode, palette })` (siehe App-Handler); die App speichert dort und setzt ihren Zustand in `onChange`.
+- `effectiveMode(mode)`, `nextMode(mode)`, `findPalette(id)`, `paletteColors(palette, resolved)` und `useSystemDark()` stehen für eigene Oberflächen bereit.
 
 ### Jobfortschritt
 

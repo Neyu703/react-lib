@@ -36,6 +36,7 @@ export { useStickToEnd } from './useStickToEnd.js';
 export { useShortcut, matchesShortcut } from './useShortcut.js';
 export * from './modules/dialogs/index.js';
 export * from './modules/portalTheme/index.js';
+export * from './modules/theme/index.js';
 export * from './modules/jobs/index.js';
 export * from './modules/colorField/index.js';
 export * from './modules/auth/index.js';

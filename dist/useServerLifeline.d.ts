@@ -5,8 +5,8 @@ export interface ServerLifelineOptions {
     ping: () => Promise<unknown>;
     /** Failed checks in a row before the program counts as gone. */
     failures: number;
-    /** Time after `onLost` until the window closes itself; cancelled when the program comes back. */
-    closeDelayMs: number;
+    /** Time after `onLost` until the window closes itself; cancelled when the program comes back. Without it the hook never closes the window, the app decides. */
+    closeDelayMs?: number;
     /** Polling interval in ms, used only without `url`. Default 2000. */
     intervalMs?: number;
     onLost?: () => void;
@@ -14,7 +14,7 @@ export interface ServerLifelineOptions {
 }
 /**
  * Watches whether the program behind the window is still there. After `failures` failed checks in a row it calls `onLost`
- * and closes the window after `closeDelayMs`; a later successful check calls `onBack` and cancels the close.
+ * and, when `closeDelayMs` is given, closes the window after it; a later successful check calls `onBack` and cancels the close.
  * The handlers are read at call time, so an inline function does not restart the watch.
  */
 export declare function useServerLifeline({ url, failures, closeDelayMs, intervalMs, ...options }: ServerLifelineOptions): void;
