@@ -1,5 +1,6 @@
 // Component styles of all lib components. Expects the tokens of scss/base (an app can alias its own).
 @use "segmented";
+@use "language-switcher";
 @use "icon-button";
 @use "info-tip";
 @use "wizard-steps";
