@@ -108,6 +108,23 @@
     outline-offset: -2px;
   }
 }
+.language-switcher {
+  --segmented-padding: 4px 12px;
+  --segmented-font-size: 13px;
+}
+.language-switcher .segmented {
+  min-width: 112px;
+}
+.language-switcher button {
+  min-height: 28px;
+  letter-spacing: 0.02em;
+}
+@media (pointer: coarse) {
+  .language-switcher button {
+    min-height: 44px;
+  }
+}
+
 .icon-button {
   display: inline-grid;
   place-items: center;

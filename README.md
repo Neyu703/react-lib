@@ -538,6 +538,28 @@ Bei eigener Palette die Lib-Variablen auf die App-Farben abbilden. Ein Baustein,
 
 Für `Segmented` gibt es eigene Overrides wie `--segmented-track`, `--segmented-thumb`, `--segmented-muted`, `--segmented-selected` und `--segmented-focus`. `--segmented-border`, `--segmented-thumb-border`, `--segmented-shadow`, `--segmented-padding` und `--segmented-font-size` ändern seine Form und Abstände.
 
+## Mehrsprachigkeit (i18n)
+
+Der Subpath `./i18n` liefert das app-unabhängige Gerüst für react-i18next; Texte und Sprachen bringt die App mit. `i18next` (ab 27.2.16) und `react-i18next` (ab 18.0.4) sind optionale Peer-Abhängigkeiten, nur Apps mit i18n installieren sie.
+
+```tsx
+import { createI18n, LanguageSwitcher } from "@neyu703/react-lib/i18n";
+
+export const i18nController = createI18n<"en" | "de">({
+  resources: { en: { translation: en }, de: { translation: de } },
+  defaultLanguage: "en",
+  supportedLanguages: ["en", "de"],
+  storageKey: "my-app.language",
+  onLanguageChange: () => { document.title = i18nController.i18n.t("meta.title"); },
+});
+await i18nController.init(); // vor dem ersten Render
+
+<LanguageSwitcher controller={i18nController} label={t("language.label")} names={{ en: "English", de: "Deutsch" }} />
+```
+
+- `createI18n(options)` legt eine eigene i18next-Instanz an (flache Schlüssel mit Punkten, Kataloge inline, `escapeValue: false`). Die Sprache kommt aus localStorage, sonst aus der ersten unterstützten Browsersprache (`de-AT` → `de`), sonst `defaultLanguage`. Sie wird in `<html lang>` gespiegelt; `onLanguageChange` läuft nach `init` und bei jedem Wechsel. Blockiert der Browser localStorage, wird die Wahl nur nicht gemerkt. Rückgabe: `i18n`, `languages`, `isLanguage`, `detectLanguage`, `init`, `setLanguage`.
+- `<LanguageSwitcher controller label names id? />` zeigt die Sprachkürzel als `Segmented`; `label` ist der barrierefreie Gruppenname, `names` der Tooltip je Sprache (jeweils in der eigenen Sprache). Die Stile stecken in `styles.css` (`.language-switcher`).
+
 ## Hilfsfunktionen, Hooks und Store
 
 Alle Funktionen sind ohne App-Texte: Bezeichnungen kommen als Props oder Parameter, deutsche Standardwerte nur dort, wo die Lib sie schon hat.
