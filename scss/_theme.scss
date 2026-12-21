@@ -1,0 +1,107 @@
+// Mode button and palette list of the theme module (ThemeToggle, PaletteSelect); colours come from the tokens the palette paints.
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 6px;
+  color: var(--label);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  background: var(--fill-hover);
+}
+.theme-toggle:focus-visible,
+.palette-button:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+.theme-auto-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--label-secondary);
+}
+
+.palette-select {
+  position: relative;
+  display: inline-block;
+}
+.palette-button {
+  min-height: 32px;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--label);
+  background: var(--fill);
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.palette-button:hover {
+  background: var(--fill-hover);
+}
+.palette-list {
+  position: absolute;
+  right: 0;
+  z-index: 20;
+  min-width: 220px;
+  max-height: 60vh;
+  padding: 4px;
+  overflow: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  box-shadow: var(--shadow-card);
+}
+.palette-list[data-direction="down"] {
+  top: 100%;
+  margin-top: 6px;
+}
+.palette-list[data-direction="up"] {
+  bottom: 100%;
+  margin-bottom: 6px;
+}
+.palette-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.palette-option:hover,
+.palette-option:focus,
+.palette-option.current {
+  background: var(--tint-soft);
+  outline: none;
+}
+.palette-option:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: -2px;
+}
+.palette-swatch {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--separator);
+  border-radius: 4px;
+}
+.palette-swatch i {
+  width: 14px;
+  height: 18px;
+}
+.palette-note {
+  color: var(--label-secondary);
+}

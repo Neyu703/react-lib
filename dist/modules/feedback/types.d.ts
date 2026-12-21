@@ -1,0 +1,34 @@
+import type { ActionCreatorWithPayload } from "@reduxjs/toolkit";
+import type { ReactNode } from "react";
+/** Tone of a message: `error` and `warning` are announced at once, `info` and `ok` politely. */
+export type FeedbackKind = "info" | "ok" | "warning" | "error";
+export interface FeedbackAction {
+    label: string;
+    onClick: () => void;
+}
+export interface NoticeProps {
+    tone: FeedbackKind;
+    children: ReactNode;
+    /** Optional button next to the text, e.g. "Erneut versuchen". */
+    action?: FeedbackAction;
+    /** Shows a close button when given; the app decides what dismissing does. */
+    onDismiss?: () => void;
+    className?: string;
+}
+/** Payload of `showBanner` and `showToast`. */
+export interface FeedbackMessage {
+    kind: FeedbackKind;
+    text: string;
+    /** Removes the message after this many milliseconds; without it, the message stays until dismissed. */
+    autoHideMs?: number;
+}
+/** A stored message; `id` is what `dismissBanner` and `dismissToast` take. */
+export interface FeedbackItem extends FeedbackMessage {
+    id: number;
+}
+export interface NoticeStackProps {
+    items: readonly FeedbackItem[];
+    /** Action creator that removes one item by id; called on close and on auto-hide. */
+    dismissAction: ActionCreatorWithPayload<number>;
+    className?: string;
+}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type Props = {
+export type RichTextProps = {
   /** Text in a small Markdown subset: **bold**, *italic* or _italic_, `code`, lists ("- " or "1. "), line breaks. */
   text: string;
   className?: string;
@@ -46,7 +46,7 @@ function blocks(text: string): Block[] {
  * Renders a small, safe Markdown subset as React elements (never as HTML, so nothing in the text can inject markup):
  * paragraphs (a single line break stays a line break), **bold**, *italic*, `code`, bullet and numbered lists.
  */
-export function RichText({ text, className }: Props) {
+export function RichText({ text, className }: RichTextProps) {
   return (
     <div className={["rich-text", className ?? ""].filter(Boolean).join(" ")}>
       {blocks(text).map((block, index) => {
