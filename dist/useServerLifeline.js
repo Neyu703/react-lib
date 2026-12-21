@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 /**
  * Watches whether the program behind the window is still there. After `failures` failed checks in a row it calls `onLost`
- * and closes the window after `closeDelayMs`; a later successful check calls `onBack` and cancels the close.
+ * and, when `closeDelayMs` is given, closes the window after it; a later successful check calls `onBack` and cancels the close.
  * The handlers are read at call time, so an inline function does not restart the watch.
  */
 export function useServerLifeline({ url, failures, closeDelayMs, intervalMs = 2000, ...options }) {
@@ -30,7 +30,8 @@ export function useServerLifeline({ url, failures, closeDelayMs, intervalMs = 20
                     return;
                 lost = true;
                 latest.current.onLost?.();
-                closeTimer = window.setTimeout(() => window.close(), closeDelayMs);
+                if (closeDelayMs !== undefined)
+                    closeTimer = window.setTimeout(() => window.close(), closeDelayMs);
             }
         };
         if (url === undefined) {
