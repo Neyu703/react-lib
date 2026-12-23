@@ -86,7 +86,8 @@ export function useFlip(container: RefObject<HTMLElement | null>, token: unknown
             { opacity: 1, transform: "none" },
             { opacity: 0, transform: "scale(0.92)" },
           ],
-          timing,
+          // A leaving element speeds up.
+          { duration, easing: "cubic-bezier(0.32, 0, 0.67, 0)" },
         );
         fade.onfinish = () => clone.remove();
       });

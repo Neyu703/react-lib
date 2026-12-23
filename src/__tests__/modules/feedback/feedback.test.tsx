@@ -10,7 +10,7 @@ import {
   showToast,
   ToastStack,
 } from "../../../modules/feedback/index.js";
-import { NoticeStack } from "../../../modules/feedback/NoticeStack.js";
+import { autoHideDuration, NoticeStack } from "../../../modules/feedback/NoticeStack.js";
 import { createTestStore, libState, renderWithLibStore } from "../../../testing/index.js";
 
 afterEach(() => {
@@ -154,5 +154,116 @@ describe("auto-hide", () => {
       vi.advanceTimersByTime(400);
     });
     expect(libState(store).feedback.toasts).toEqual([]);
+  });
+});
+
+describe("toast rules", () => {
+  const advance = (ms: number): void => {
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  };
+  const show = (...messages: Parameters<typeof showToast>[0][]) => {
+    vi.useFakeTimers();
+    const store = createTestStore();
+    messages.forEach((message) => store.dispatch(showToast(message)));
+    renderWithLibStore(<ToastStack />, store);
+    return store;
+  };
+  const stack = (): HTMLElement => document.querySelector(".notice-toasts") as HTMLElement;
+
+  it("derives the reading time from the text, within 4 and 10 seconds", () => {
+    expect(autoHideDuration("kurz")).toBe(4_000);
+    expect(autoHideDuration("x".repeat(100))).toBe(6_000);
+    expect(autoHideDuration("x".repeat(500))).toBe(10_000);
+    const store = show({ kind: "ok", text: "x".repeat(100), autoHideMs: "auto" });
+    advance(5_999);
+    expect(libState(store).feedback.toasts).toHaveLength(1);
+    advance(1);
+    expect(libState(store).feedback.toasts).toEqual([]);
+  });
+
+  it("keeps errors and warnings even with autoHideMs", () => {
+    const store = show(
+      { kind: "error", text: "Fehler", autoHideMs: 1000 },
+      { kind: "warning", text: "Achtung", autoHideMs: "auto" },
+    );
+    advance(60_000);
+    expect(libState(store).feedback.toasts).toHaveLength(2);
+  });
+
+  it("pauses while hovered and continues with the remaining time", () => {
+    const store = show({ kind: "ok", text: "Gespeichert", autoHideMs: 1000 });
+    advance(600);
+    fireEvent.mouseEnter(stack());
+    advance(5_000);
+    expect(libState(store).feedback.toasts).toHaveLength(1);
+    fireEvent.mouseLeave(stack());
+    advance(399);
+    expect(libState(store).feedback.toasts).toHaveLength(1);
+    advance(1);
+    expect(libState(store).feedback.toasts).toEqual([]);
+  });
+
+  it("pauses while the focus is inside the stack", () => {
+    const store = show({ kind: "ok", text: "Gespeichert", autoHideMs: 1000 });
+    const close = screen.getByRole("button", { name: "Schließen" });
+    fireEvent.focus(close);
+    advance(5_000);
+    expect(libState(store).feedback.toasts).toHaveLength(1);
+    fireEvent.blur(close);
+    advance(1000);
+    expect(libState(store).feedback.toasts).toEqual([]);
+  });
+
+  it("resumes the others after a focused toast is closed", () => {
+    const store = show({ kind: "error", text: "Fehler" }, { kind: "ok", text: "Gespeichert", autoHideMs: 1000 });
+    const close = screen.getAllByRole("button", { name: "Schließen" })[0]!;
+    fireEvent.focus(close);
+    fireEvent.click(close);
+    advance(1000);
+    expect(libState(store).feedback.toasts).toEqual([]);
+  });
+
+  it("does not stay paused after the stack was emptied under the pointer", () => {
+    const store = show({ kind: "ok", text: "erste", autoHideMs: 1000 });
+    fireEvent.mouseEnter(stack());
+    fireEvent.click(screen.getByRole("button", { name: "Schließen" }));
+    act(() => {
+      store.dispatch(showToast({ kind: "ok", text: "zweite", autoHideMs: 1000 }));
+    });
+    advance(1000);
+    expect(libState(store).feedback.toasts).toEqual([]);
+  });
+
+  it("counts a repeat instead of stacking it and restarts the timer", () => {
+    const saved = { kind: "ok", text: "Gespeichert", autoHideMs: 1000 } as const;
+    const store = show(saved);
+    advance(800);
+    act(() => {
+      store.dispatch(showToast(saved));
+      store.dispatch(showToast(saved));
+    });
+    expect(screen.getByText("×3")).toBeInTheDocument();
+    expect(libState(store).feedback.toasts).toEqual([{ ...saved, id: 1, count: 3 }]);
+    advance(999);
+    expect(libState(store).feedback.toasts).toHaveLength(1);
+    advance(1);
+    expect(libState(store).feedback.toasts).toEqual([]);
+  });
+
+  it("shows three toasts and brings a waiting one back instead of dropping it", () => {
+    const store = show(
+      { kind: "error", text: "Fehler" },
+      { kind: "ok", text: "b" },
+      { kind: "ok", text: "c" },
+      { kind: "ok", text: "d" },
+    );
+    expect(screen.queryByText("Fehler")).toBeNull();
+    expect(screen.getAllByRole("status")).toHaveLength(3);
+    act(() => {
+      store.dispatch(dismissToast(4));
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent("Fehler");
   });
 });
