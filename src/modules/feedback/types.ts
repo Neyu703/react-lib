@@ -23,13 +23,18 @@ export interface NoticeProps {
 export interface FeedbackMessage {
   kind: FeedbackKind;
   text: string;
-  /** Removes the message after this many milliseconds; without it, the message stays until dismissed. */
-  autoHideMs?: number;
+  /**
+   * Removes the message after this many milliseconds; `"auto"` derives the time from the text length. Without it, the
+   * message stays until dismissed. Toasts of kind `error` or `warning` always stay.
+   */
+  autoHideMs?: number | "auto";
 }
 
 /** A stored message; `id` is what `dismissBanner` and `dismissToast` take. */
 export interface FeedbackItem extends FeedbackMessage {
   id: number;
+  /** How often this toast was shown while still open; missing means once. */
+  count?: number;
 }
 
 export interface NoticeStackProps {
@@ -37,4 +42,6 @@ export interface NoticeStackProps {
   /** Action creator that removes one item by id; called on close and on auto-hide. */
   dismissAction: ActionCreatorWithPayload<number>;
   className?: string;
+  /** Shows only the newest messages up to this number; older ones wait and show up as room frees. */
+  maxVisible?: number;
 }

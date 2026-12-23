@@ -2192,7 +2192,7 @@ label.float > .select {
 .collapsible-body {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows var(--motion, 0.2s) var(--motion-ease, ease);
+  transition: grid-template-rows var(--motion, 0.2s) var(--motion-ease-in-out, ease-in-out);
 }
 
 .collapsible-inner {
@@ -2203,7 +2203,7 @@ label.float > .select {
 .collapsed .collapsible-body {
   grid-template-rows: 0fr;
   visibility: hidden;
-  transition: grid-template-rows var(--motion, 0.2s) var(--motion-ease, ease), visibility 0s var(--motion, 0.2s);
+  transition: grid-template-rows var(--motion, 0.2s) var(--motion-ease-in-out, ease-in-out), visibility 0s var(--motion, 0.2s);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2268,7 +2268,7 @@ label.float > .select {
 .is-leaving {
   overflow: hidden;
   pointer-events: none;
-  animation: optimistic-leave calc(var(--motion, 0.2s) * 1.5) var(--motion-ease, ease) forwards;
+  animation: optimistic-leave calc(var(--motion, 0.2s) * 1.5) var(--motion-ease-in, ease-in) forwards;
 }
 
 .is-rollback {
@@ -2373,7 +2373,7 @@ label.float > .select {
   right: 16px;
   bottom: 16px;
   z-index: 1000;
-  max-width: 360px;
+  max-width: min(360px, 100vw - 32px);
 }
 
 .notice {
@@ -2391,6 +2391,12 @@ label.float > .select {
 .notice-text {
   flex: 1;
   min-width: 0;
+}
+
+.notice-count {
+  margin-left: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .notice-dismiss {

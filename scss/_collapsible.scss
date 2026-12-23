@@ -59,7 +59,7 @@
 .collapsible-body {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows var(--motion, 0.2s) var(--motion-ease, ease);
+  transition: grid-template-rows var(--motion, 0.2s) var(--motion-ease-in-out, ease-in-out);
 }
 
 .collapsible-inner {
@@ -71,7 +71,7 @@
   grid-template-rows: 0fr;
   visibility: hidden;
   transition:
-    grid-template-rows var(--motion, 0.2s) var(--motion-ease, ease),
+    grid-template-rows var(--motion, 0.2s) var(--motion-ease-in-out, ease-in-out),
     visibility 0s var(--motion, 0.2s);
 }
 
