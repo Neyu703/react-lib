@@ -2413,8 +2413,55 @@ label.float > .select {
   opacity: 1;
 }
 
+.notice-timed {
+  position: relative;
+  overflow: hidden;
+}
+
+.notice-timer {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  transform-origin: left;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice-timer {
+    display: none;
+  }
+}
+.notice-host[popover] {
+  position: fixed;
+  inset: auto;
+  width: 0;
+  height: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
+}
+
 :where(.notice) {
   background: var(--bg-card);
+}
+
+:where(.notice-info .notice-timer) {
+  background: var(--tint);
+}
+
+:where(.notice-ok .notice-timer) {
+  background: var(--green);
+}
+
+:where(.notice-warning .notice-timer) {
+  background: var(--orange);
+}
+
+:where(.notice-error .notice-timer) {
+  background: var(--red);
 }
 
 :where(.notice-info) {

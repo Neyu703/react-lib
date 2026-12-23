@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BannerStack,
   dismissBanner,
@@ -11,6 +11,7 @@ import {
   ToastStack,
 } from "../../../modules/feedback/index.js";
 import { autoHideDuration, NoticeStack } from "../../../modules/feedback/NoticeStack.js";
+import { Modal } from "../../../modules/dialogs/index.js";
 import { createTestStore, libState, renderWithLibStore } from "../../../testing/index.js";
 
 afterEach(() => {
@@ -206,14 +207,14 @@ describe("toast rules", () => {
   });
 
   it("pauses while the focus is inside the stack", () => {
-    const store = show({ kind: "ok", text: "Gespeichert", autoHideMs: 1000 });
+    const store = show({ kind: "error", text: "Fehler" }, { kind: "ok", text: "Gespeichert", autoHideMs: 1000 });
     const close = screen.getByRole("button", { name: "Schließen" });
     fireEvent.focus(close);
     advance(5_000);
-    expect(libState(store).feedback.toasts).toHaveLength(1);
+    expect(libState(store).feedback.toasts).toHaveLength(2);
     fireEvent.blur(close);
     advance(1000);
-    expect(libState(store).feedback.toasts).toEqual([]);
+    expect(libState(store).feedback.toasts).toHaveLength(1);
   });
 
   it("resumes the others after a focused toast is closed", () => {
@@ -226,7 +227,7 @@ describe("toast rules", () => {
   });
 
   it("does not stay paused after the stack was emptied under the pointer", () => {
-    const store = show({ kind: "ok", text: "erste", autoHideMs: 1000 });
+    const store = show({ kind: "error", text: "erste" });
     fireEvent.mouseEnter(stack());
     fireEvent.click(screen.getByRole("button", { name: "Schließen" }));
     act(() => {
@@ -265,5 +266,188 @@ describe("toast rules", () => {
       store.dispatch(dismissToast(4));
     });
     expect(screen.getByRole("alert")).toHaveTextContent("Fehler");
+  });
+});
+
+describe("countdown line", () => {
+  const animate = vi.fn((_frames: Keyframe[], _options: KeyframeAnimationOptions) => ({ cancel }));
+  const cancel = vi.fn();
+  const line = (): HTMLElement | null => document.querySelector(".notice-timer");
+  const advance = (ms: number): void => {
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    animate.mockClear();
+    cancel.mockClear();
+    Element.prototype.animate = animate as unknown as Element["animate"];
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, "animate");
+  });
+
+  it("replaces the close button of a toast that closes itself", () => {
+    const store = createTestStore();
+    store.dispatch(showToast({ kind: "ok", text: "Gespeichert", autoHideMs: 1000 }));
+    renderWithLibStore(<ToastStack />, store);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(line()).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("status")).toHaveClass("notice-timed");
+  });
+
+  it.each(["error", "warning", "info"] as const)("gives a staying %s toast the close button and no line", (kind) => {
+    const store = createTestStore();
+    store.dispatch(showToast({ kind, text: "bleibt" }));
+    renderWithLibStore(<ToastStack />, store);
+    expect(screen.getByRole("button", { name: "Schließen" })).toBeInTheDocument();
+    expect(line()).toBeNull();
+  });
+
+  it("leaves banners with a time as they were", () => {
+    const store = createTestStore();
+    store.dispatch(showBanner({ kind: "info", text: "Banner", autoHideMs: 1000 }));
+    renderWithLibStore(<BannerStack />, store);
+    expect(screen.getByRole("button", { name: "Schließen" })).toBeInTheDocument();
+    expect(line()).toBeNull();
+  });
+
+  it("stops where the timer pauses, continues from there and starts again on a repeat", () => {
+    const saved = { kind: "ok", text: "Gespeichert", autoHideMs: 1000 } as const;
+    const store = createTestStore();
+    store.dispatch(showToast(saved));
+    renderWithLibStore(<ToastStack />, store);
+    expect(animate).toHaveBeenLastCalledWith([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], {
+      duration: 1000,
+      fill: "forwards",
+    });
+    advance(600);
+    fireEvent.mouseMove(document.querySelector(".notice-toasts") as HTMLElement);
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(line()!.style.transform).toBe("scaleX(0.4)");
+    expect(animate).toHaveBeenCalledTimes(1);
+    fireEvent.mouseLeave(document.querySelector(".notice-toasts") as HTMLElement);
+    expect(animate).toHaveBeenLastCalledWith([{ transform: "scaleX(0.4)" }, { transform: "scaleX(0)" }], {
+      duration: 400,
+      fill: "forwards",
+    });
+    act(() => {
+      store.dispatch(showToast(saved));
+    });
+    expect(animate.mock.lastCall![1]).toEqual({ duration: 1000, fill: "forwards" });
+  });
+});
+
+describe("toasts and dialogs", () => {
+  const showPopover = vi.fn();
+  const matches = Element.prototype.matches;
+  const host = (): HTMLElement | null => document.querySelector(".notice-host");
+  // The observer of the host reports in a microtask.
+  const change = (action: () => void): Promise<void> =>
+    act(async () => {
+      action();
+    });
+  const dialog = (): HTMLDialogElement => {
+    const element = document.createElement("dialog");
+    document.body.append(element);
+    return element;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    showPopover.mockClear();
+    HTMLElement.prototype.showPopover = showPopover;
+    vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) {
+      return selector === ":modal" ? (this as HTMLElement).dataset.modal === "true" : matches.call(this, selector);
+    });
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
+    document.querySelectorAll("body > dialog").forEach((element) => element.remove());
+  });
+
+  const start = () => {
+    const store = createTestStore();
+    const view = renderWithLibStore(<ToastStack />, store);
+    const toast = () => change(() => void store.dispatch(showToast({ kind: "ok", text: "Gespeichert", autoHideMs: 1000 })));
+    return { store, view, toast };
+  };
+
+  it("is a popover in the body only while there are toasts", async () => {
+    const { store, toast } = start();
+    expect(host()).toBeNull();
+    await toast();
+    expect(host()!.parentElement).toBe(document.body);
+    expect(host()).toHaveAttribute("popover", "manual");
+    expect(showPopover).toHaveBeenCalledTimes(1);
+    await change(() => void store.dispatch(dismissToast(1)));
+    expect(host()).toBeNull();
+  });
+
+  it("follows the topmost modal dialog in the order of opening and keeps the remaining time", async () => {
+    const first = dialog();
+    const second = dialog();
+    const floating = dialog();
+    const { store, toast } = start();
+    await change(() => second.showModal());
+    await toast();
+    expect(host()!.parentElement).toBe(second);
+    await change(() => vi.advanceTimersByTime(600));
+    await change(() => first.showModal());
+    expect(host()!.parentElement).toBe(first);
+    await change(() => floating.show());
+    expect(host()!.parentElement).toBe(first);
+    await change(() => first.close());
+    expect(host()!.parentElement).toBe(second);
+    await change(() => second.close());
+    expect(host()!.parentElement).toBe(document.body);
+    await change(() => vi.advanceTimersByTime(400));
+    expect(libState(store).feedback.toasts).toEqual([]);
+  });
+
+  it("is shown anew when its dialog is reopened and survives a removed dialog", async () => {
+    const element = dialog();
+    const { toast } = start();
+    await change(() => element.showModal());
+    await toast();
+    showPopover.mockClear();
+    await change(() => {
+      element.close();
+      element.showModal();
+    });
+    expect(showPopover).toHaveBeenCalledTimes(1);
+    await change(() => element.remove());
+    expect(host()!.parentElement).toBe(document.body);
+  });
+
+  it("forgets the pause when it is moved away from under the pointer", async () => {
+    const element = dialog();
+    const { store, toast } = start();
+    await toast();
+    fireEvent.mouseEnter(document.querySelector(".notice-toasts") as HTMLElement);
+    await change(() => element.showModal());
+    await change(() => vi.advanceTimersByTime(1000));
+    expect(libState(store).feedback.toasts).toEqual([]);
+  });
+
+  it("goes into a lib Modal and leaves the page with the stack", async () => {
+    const store = createTestStore();
+    store.dispatch(showToast({ kind: "error", text: "Fehler" }));
+    const view = renderWithLibStore(
+      <>
+        <ToastStack />
+        <Modal id="probe" windowTitle="Probe" open exempt onClose={() => undefined}>
+          Inhalt
+        </Modal>
+      </>,
+      store,
+    );
+    await change(() => undefined);
+    expect(host()!.closest("dialog")).toHaveAttribute("id", "probe");
+    view.unmount();
+    expect(host()).toBeNull();
   });
 });
