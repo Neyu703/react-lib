@@ -23,7 +23,7 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 | Tests | `renderWithStore`, `renderHookWithStore`, `createTestStore`, `resetReactLib`, `fakeAuthApi`, `FakeEventSource`, `installDomStubs` aus `@neyu703/react-lib/testing` → [Tests](#tests) |
 | Konfiguration | `tsconfig.base.json` zum Erweitern |
 
-**Einbindung je App:** Der Dienstplan bindet den Quellordner per `file:../../../Misc/React-Lib` ein (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar). Alle anderen Apps ziehen einen Tag: `github:Neyu703/react-lib#v0.11.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Die gemeinsamen Python-Gegenstücke (`auto_updater`, `job_progress`, `entra_auth`, …) stehen in [`Misc/Packages`](../Packages/README.md).
+**Einbindung je App:** Der Dienstplan bindet den Quellordner per `file:../../../Misc/React-Lib` ein (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar). Alle anderen Apps ziehen einen Tag: `github:Neyu703/react-lib#v0.12.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Die gemeinsamen Python-Gegenstücke (`auto_updater`, `job_progress`, `entra_auth`, …) stehen in [`Misc/Packages`](../Packages/README.md).
 
 ## Schnellstart
 
@@ -37,7 +37,7 @@ pnpm build
 pnpm test
 ```
 
-Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.11.0"`.
+Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.12.0"`.
 
 Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Die Apps beziehen das lokale Paket unter dem Alias `@neyu703/react-messages` aus `Projects_Python/Misc/React-Lib`. Nach Änderungen an den Nachrichtenbausteinen `pnpm build:messages` ausführen und die Frontend-Abhängigkeiten neu installieren.
 
@@ -64,7 +64,7 @@ Voraussetzung ist ein React-19-Frontend mit pnpm und einem Browser-Build für ES
 Im Frontend-Verzeichnis installieren. Das GitHub-Repository ist öffentlich.
 
 ```powershell
-pnpm add "github:Neyu703/react-lib#v0.11.0"
+pnpm add "github:Neyu703/react-lib#v0.12.0"
 ```
 
 Dieses Beispiel kann als `App.tsx` in einer vorhandenen React-App gerendert werden. Die Eingabe führt ihren Wert in der App.
@@ -494,6 +494,8 @@ Die App lädt beide Antworten, registriert `startUpdate` und `openTab` in ihrer 
 `feedbackModule` legt den Slice `feedback` an (Banner und Toasts mit fortlaufender `id`). `showBanner({ kind, text, autoHideMs? })` und `showToast(...)` fügen eine Meldung hinzu, `dismissBanner(id)` und `dismissToast(id)` entfernen sie. `kind` ist `info`, `ok`, `warning` oder `error`; `error` und `warning` werden per `role="alert"` angesagt, die übrigen per `role="status"`.
 
 - `<BannerStack />` zeigt die Banner im Seitenfluss, `<ToastStack />` schwebt unten rechts.
+- Ein Toast, der sich selbst schließt, hat keinen Schließen-Knopf, sondern unten eine Linie, die mit der Restzeit abläuft (bei reduzierter Bewegung entfällt sie). Bleibende Toasts und Banner behalten den Knopf und haben keine Linie.
+- Toasts liegen auch über offenen Dialogen und bleiben dort bedienbar: `<ToastStack />` hängt sie als Popover in den obersten modalen Dialog, sonst in `body`. Eigene Regeln auf `.notice-toasts` greifen weiter; der Stapel steht aber nicht mehr dort im DOM, wo `<ToastStack />` steht, Selektoren über Eltern-Elemente treffen ihn also nicht.
 - `<Notice tone action? onDismiss? />` zeigt eine einzelne Meldung ohne Store, etwa für eigene Fehlerzeilen. `action` ergänzt einen Knopf, `onDismiss` einen Schließen-Knopf.
 - Ohne `autoHideMs` bleibt eine Meldung, bis sie geschlossen wird. Mit `autoHideMs` entfernt sie die Stack-Komponente nach dem Ablauf und bricht den Timer ab, wenn die Meldung vorher verschwindet. `autoHideMs: "auto"` rechnet die Zeit aus der Textlänge (60 ms je Zeichen, 4 bis 10 s).
 - Zeigt die Maus auf den Stapel oder liegt der Fokus darin, pausieren die Timer und laufen danach mit der Restzeit weiter.

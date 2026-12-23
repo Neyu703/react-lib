@@ -51,9 +51,60 @@
   opacity: 1;
 }
 
+// The remaining time of a toast that closes itself
+.notice-timed {
+  position: relative;
+  overflow: hidden;
+}
+
+.notice-timer {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  transform-origin: left;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice-timer {
+    display: none;
+  }
+}
+
+// Carrier of the toasts: a popover puts them into the top layer, above dialogs. It takes no room and paints nothing,
+// so `.notice-toasts` stays positioned against the viewport.
+.notice-host[popover] {
+  position: fixed;
+  inset: auto;
+  width: 0;
+  height: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
+}
+
 // Default look at zero specificity, so an app's own rules win
 :where(.notice) {
   background: var(--bg-card);
+}
+
+:where(.notice-info .notice-timer) {
+  background: var(--tint);
+}
+
+:where(.notice-ok .notice-timer) {
+  background: var(--green);
+}
+
+:where(.notice-warning .notice-timer) {
+  background: var(--orange);
+}
+
+:where(.notice-error .notice-timer) {
+  background: var(--red);
 }
 
 :where(.notice-info) {

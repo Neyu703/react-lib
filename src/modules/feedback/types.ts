@@ -44,4 +44,8 @@ export interface NoticeStackProps {
   className?: string;
   /** Shows only the newest messages up to this number; older ones wait and show up as room frees. */
   maxVisible?: number;
+  /** Self-closing messages show their remaining time as a line and have no close button (toasts). */
+  countdown?: boolean;
+  /** Changes whenever the stack was moved in the document; pointer and focus pauses are then forgotten. */
+  moves?: number;
 }
