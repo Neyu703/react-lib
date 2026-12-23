@@ -21,7 +21,6 @@
   padding: 10px 14px;
   border: 1px solid var(--separator);
   border-radius: 10px;
-  background: var(--bg-card);
   font-size: 14px;
   line-height: 1.4;
 }
@@ -53,6 +52,10 @@
 }
 
 // Default look at zero specificity, so an app's own rules win
+:where(.notice) {
+  background: var(--bg-card);
+}
+
 :where(.notice-info) {
   background: color-mix(in srgb, var(--tint) 12%, var(--bg-card));
 }
