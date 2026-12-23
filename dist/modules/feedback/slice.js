@@ -12,7 +12,18 @@ const feedbackSlice = createSlice({
             state.banners = state.banners.filter((banner) => banner.id !== payload);
         },
         showToast: (state, { payload }) => {
-            state.toasts.push({ ...payload, id: state.nextId });
+            const { autoHideMs, ...message } = payload;
+            const stays = payload.kind === "error" || payload.kind === "warning";
+            const toast = stays || autoHideMs === undefined ? message : { ...message, autoHideMs };
+            const open = state.toasts.findIndex((item) => item.kind === toast.kind && item.text === toast.text);
+            const previous = state.toasts[open];
+            if (previous) {
+                // A repeat moves to the end so it is visible again, keeps its id and restarts its timer.
+                state.toasts.splice(open, 1);
+                state.toasts.push({ ...toast, id: previous.id, count: (previous.count ?? 1) + 1 });
+                return;
+            }
+            state.toasts.push({ ...toast, id: state.nextId });
             state.nextId += 1;
         },
         dismissToast: (state, { payload }) => {
