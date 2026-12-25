@@ -2939,6 +2939,14 @@ label.float > .select {
     opacity: 0.35;
   }
 }
+:where(.effect-image) {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}
+
 .progress-bar {
   position: relative;
   height: 4px;

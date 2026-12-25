@@ -12,6 +12,7 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 | Layout und Navigation | `Sidebar`, `Collapsible`, `Tabs` (Modul) → [Aktionen](#aktionen-und-anzeige), [Tabs](#tabs-und-auswahl-speichern) |
 | Eingabe und Auswahl | `SearchField`, `Select`, `Segmented`, `PreviewSelect`, `Float` (schwebendes Label), `ColorField` (Modul) → [Auswahl](#auswahl-suche-und-feldbeschriftung), [Farbauswahl](#farbauswahl) |
 | Datum und Zeit | `DateField`, `WeekField`, `TimeField`, `CalendarPopover`, `Wheel`; Helfer `formatDate`, `formatShort`, `nextMonday`, `weeksBetween`, `firstOfMonth`, `firstOfQuarter`, `isoWeekOf`, `mondayOf`, `addDays`, `toIso`/`parseIso`, `MONTH_NAMES`, `WEEKDAY_NAMES` → [Datum](#datum-kalenderwoche-und-uhrzeit) |
+| Pixelbild-Effekte | `EffectImage`, `RARITY_TIERS` (20 Seltenheiten), `MODIFIER_EFFECTS` (12 Muster), `shades` → [Pixelbild-Effekte](#pixelbild-effekte) |
 | Overlays | `Float`, `ContextMenu`, `CalendarPopover`, `Modal`/`DialogFrame` (Modul `dialogs`), `ConfirmView` (Modul `confirm`) |
 | Hooks | `useDismiss` (Außenklick/Escape), `useFocusScope`, `useInterval`, `useNow`, `useShortcut` (`"Mod+S"`), `useStickToEnd`, `useStoredState` (+ `readStored`/`writeStored`, JSON in `localStorage`), `useFlip`, `useOptimistic`, `useSystemDark` (Modul `theme`), `useAuth`, `useServerLifeline` → [Hilfsfunktionen](#hilfsfunktionen-hooks-und-store) |
 | Helfer | `copyText`, `formatDuration`, `durationText`, `createApiClient`/`ApiError`/`readLaunchToken` (JSON-Client lokaler Programme), `errorMessage`, `blockNativeContextMenu`, `motionMs` |
@@ -129,6 +130,33 @@ export function Actions({ save, reload }: { save: () => void; reload: () => void
   );
 }
 ```
+
+### Pixelbild-Effekte
+
+`EffectImage` färbt **ein** Pixelbild zur Laufzeit in Seltenheiten und Modifier um. Es gibt keine Bilddateien je Variante. Stile aus `styles.css`, kein Redux.
+
+```tsx
+import { EffectImage, MODIFIER_EFFECTS, RARITY_TIERS, shades, type EffectLook } from "@neyu703/react-lib";
+
+const gold = RARITY_TIERS.find((tier) => tier.id === "gold");
+// eigene Effekte sind reine Daten
+const slime: EffectLook = { pattern: "drip", colours: shades("#2ad18a") };
+
+export function Loot({ icon }: { icon: string }) {
+  return <EffectImage src={icon} alt="Goldener Trank mit Schleim" look={gold} modifier={slime} />;
+}
+```
+
+| Prop | Vertrag |
+|---|---|
+| `src` | Ein Bild mit harten Kanten und transparentem Hintergrund. Halb transparente Pixel unter 50 % fallen weg. Fremde Herkunft braucht CORS. |
+| `alt` | Pflicht, leer für reine Deko. Wenn der Effekt etwas bedeutet, hier benennen. |
+| `look` | `EffectLook`: `pattern`, fünf Farben von dunkel nach hell, optional `accents` (zwei feste Farben bei `waves`, `rays`, `rim`, `rings`, `veins`, `split`) und `shape` (`bars`, `slants`, `dots`, `chevrons`, `checks`), damit sich Stufen auch ohne Farbe unterscheiden. |
+| `modifier` | Modifier-Muster (`drip`, `cap`, `sparks` …) über `look` oder allein. |
+| `resolution` | Längste Seite, mit der gerechnet wird (Standard 128). Größere Bilder werden verkleinert. |
+| `className` | Darüber die Anzeigebreite setzen, die Höhe folgt. |
+
+Ohne `look` und `modifier`, während des Ladens und wenn die Pixel nicht lesbar sind, steht das unveränderte Bild da. Alle Effekte laufen über einen Zeitgeber (8 Schritte in 1,2 s), der in verdeckten Tabs pausiert. Bei `prefers-reduced-motion` oder `data-motion="off"` stehen sie still. Auf zwei Bilder gleicher Größe wirkt dasselbe Muster gleich, weil es allein von Position und Farbrang abhängt.
 
 ### Auswahl, Suche und Feldbeschriftung
 
