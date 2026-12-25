@@ -30,3 +30,24 @@
     left: 100%;
   }
 }
+
+// Standing still, a third of the track would read as real progress: the whole track, faint, says "busy"
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar-indeterminate > span {
+    width: 100%;
+    opacity: 0.45;
+    animation: progress-bar-pulse 2s ease-in-out infinite;
+  }
+}
+
+:where([data-motion="off"]) .progress-bar-indeterminate > span {
+  width: 100%;
+  opacity: 0.45;
+  animation: none;
+}
+
+@keyframes progress-bar-pulse {
+  50% {
+    opacity: 0.2;
+  }
+}

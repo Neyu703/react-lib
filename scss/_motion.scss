@@ -1,0 +1,19 @@
+// Entrances. No fill mode: a transform left behind would make the element the containing block of fixed children.
+// With --motion at 0s nothing moves; "reduce motion" turns the animation off, with or without the tokens of scss/base.
+
+@keyframes popover-enter {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+// A popover grows out of its trigger
+@mixin popover-enter($origin: top left) {
+  transform-origin: $origin;
+  animation: popover-enter var(--motion, 0.2s) var(--motion-ease, ease-out);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

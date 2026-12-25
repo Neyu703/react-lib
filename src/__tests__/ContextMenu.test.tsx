@@ -58,6 +58,8 @@ describe("ContextMenu", () => {
     const menu = screen.getByRole("menu");
     expect(menu.style.left).toBe(`${window.innerWidth - 200}px`);
     expect(menu.style.top).toBe(`${window.innerHeight - 100}px`);
+    // it still grows out of the click point
+    expect(menu.style.transformOrigin).toBe("700px 600px");
     Reflect.deleteProperty(HTMLElement.prototype, "offsetWidth");
     Reflect.deleteProperty(HTMLElement.prototype, "offsetHeight");
   });

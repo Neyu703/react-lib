@@ -22,3 +22,16 @@
     transform: rotate(360deg);
   }
 }
+
+// a frozen ring would look stuck
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: spinner-pulse 2s ease-in-out infinite;
+  }
+}
+
+@keyframes spinner-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
