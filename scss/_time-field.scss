@@ -91,3 +91,12 @@
   font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
+
+@media (pointer: coarse) {
+  // the toggle stays 28px inside the field, its target is 44px
+  .time-field .time-toggle::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}

@@ -64,3 +64,9 @@
     cursor: not-allowed;
   }
 }
+
+@media (pointer: coarse) {
+  :where(.switch) {
+    min-height: 44px;
+  }
+}

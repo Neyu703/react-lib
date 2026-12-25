@@ -26,3 +26,16 @@
   line-height: 1.2;
   white-space: nowrap;
 }
+
+// Touch: the button keeps its size, its target grows. 4px sideways, so neighbours 8px apart do not overlap.
+@media (pointer: coarse) {
+  :where(.icon-button) {
+    position: relative;
+  }
+
+  :where(.icon-button)::before {
+    content: "";
+    position: absolute;
+    inset: -6px -5px; // from the padding box, inside the 1px border
+  }
+}

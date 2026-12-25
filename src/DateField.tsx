@@ -52,7 +52,7 @@ export function DateField({ value, onChange, id, min, required, disabled }: Date
     if (!open && rootRef.current) {
       const rect = rootRef.current.getBoundingClientRect();
       setPosition({
-        top: Math.min(rect.bottom + 6, window.innerHeight - 330),
+        top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 330)),
         left: Math.min(rect.left, window.innerWidth - 260),
       });
     }
