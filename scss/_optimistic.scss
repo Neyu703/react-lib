@@ -3,7 +3,7 @@
 .is-leaving {
   overflow: hidden;
   pointer-events: none;
-  animation: optimistic-leave calc(var(--motion, 0.2s) * 1.5) var(--motion-ease-in, ease-in) forwards;
+  animation: optimistic-leave calc(var(--motion, 0.2s) * 1.125) var(--motion-ease, ease-out) forwards;
 }
 
 .is-rollback {

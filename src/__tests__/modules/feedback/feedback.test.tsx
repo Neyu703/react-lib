@@ -306,6 +306,41 @@ describe("countdown line", () => {
     expect(line()).toBeNull();
   });
 
+  const RISE = [
+    { opacity: 0, transform: "translateY(8px)" },
+    { opacity: 1, transform: "none" },
+  ];
+
+  it("lets a new toast fade and rise in, a banner not", () => {
+    document.documentElement.style.setProperty("--motion", "0.2s");
+    const store = createTestStore();
+    store.dispatch(showToast({ kind: "info", text: "bleibt" }));
+    store.dispatch(showBanner({ kind: "info", text: "Banner" }));
+    renderWithLibStore(
+      <>
+        <ToastStack />
+        <BannerStack />
+      </>,
+      store,
+    );
+    expect(animate.mock.calls).toEqual([[RISE, { duration: 200, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }]]);
+    document.documentElement.style.removeProperty("--motion");
+  });
+
+  it("shows a toast at once without motion and without Web Animations", () => {
+    const store = createTestStore();
+    store.dispatch(showToast({ kind: "info", text: "ohne Bewegung" }));
+    renderWithLibStore(<ToastStack />, store);
+    expect(animate).not.toHaveBeenCalled();
+    Reflect.deleteProperty(Element.prototype, "animate");
+    document.documentElement.style.setProperty("--motion", "0.2s");
+    act(() => {
+      store.dispatch(showToast({ kind: "info", text: "alte Webview" }));
+    });
+    expect(screen.getByText("alte Webview")).toBeInTheDocument();
+    document.documentElement.style.removeProperty("--motion");
+  });
+
   it("leaves banners with a time as they were", () => {
     const store = createTestStore();
     store.dispatch(showBanner({ kind: "info", text: "Banner", autoHideMs: 1000 }));
