@@ -44,3 +44,23 @@
     }
   }
 }
+
+// :where keeps the specificity of the rules above, so an app's own track colours still win
+@media (hover: hover) {
+  .switch:where(:hover) input:where(:not(:disabled)) {
+    filter: brightness(0.92);
+  }
+}
+
+.switch:where(:active) input:where(:not(:disabled)) {
+  filter: brightness(0.85);
+}
+
+.switch:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+
+  input {
+    cursor: not-allowed;
+  }
+}

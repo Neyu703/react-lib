@@ -1,0 +1,92 @@
+// Default look for elements the lib had left to the browser. Everything sits at zero specificity (:where),
+// so any app rule wins, down to a bare element selector.
+@use "button-states" as *;
+
+// Text inputs of the date, week, time and hex fields and of floating labels
+:where(.date-field input, .time-field input, label.float input:not([type="checkbox"], [type="radio"]), .color-hex) {
+  padding-inline: 10px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-control, 8px);
+  background: var(--bg-card);
+  color: var(--label);
+
+  &:where(:focus) {
+    border-color: var(--tint);
+  }
+
+  &:where(:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:where([aria-invalid="true"]) {
+    border-color: var(--red);
+  }
+}
+
+// Buttons without the `button` class: dialog footers, the question of DeleteButton, "save colour"
+:where(.dialog-actions button:not(.button, .icon-button, .delete-armed), .delete-armed, .color-save) {
+  @include button-look;
+  @include button-colors(var(--fill));
+
+  & {
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  &:where(:focus-visible) {
+    outline: 2px solid var(--tint);
+    outline-offset: 2px;
+  }
+
+  &:where(:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:where([aria-busy="true"]) {
+    cursor: progress;
+  }
+}
+
+:where(.dialog-actions button:not(.button, .icon-button, .delete-armed)) {
+  min-height: var(--tap-target, 36px);
+  padding: 0 16px;
+}
+
+:where(.dialog-actions button.primary:not(.button)) {
+  --button-bg: var(--tint);
+  --button-border: transparent;
+  --button-color: var(--on-tint);
+  --button-bg-hover: color-mix(in srgb, var(--tint) 88%, var(--label));
+  --button-bg-active: color-mix(in srgb, var(--tint) 76%, var(--label));
+}
+
+// As tall as the trash button it replaces
+:where(.delete-armed) {
+  min-height: 34px;
+  padding: 0 10px;
+  --button-bg: var(--bg-card);
+  --button-border: color-mix(in srgb, var(--red) 70%, var(--bg-card));
+  --button-color: var(--red);
+  --button-bg-hover: color-mix(in srgb, var(--red) 12%, var(--bg-card));
+  --button-border-hover: var(--red);
+  --button-bg-active: color-mix(in srgb, var(--red) 22%, var(--bg-card));
+}
+
+:where(.preview-select-trigger) {
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-control, 8px);
+  background: var(--bg-card);
+  color: var(--label);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :where(.preview-select-trigger:hover) {
+    border-color: var(--label-secondary);
+  }
+}

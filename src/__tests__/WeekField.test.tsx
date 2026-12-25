@@ -74,6 +74,14 @@ describe("WeekField typing", () => {
     expect(onChange).toHaveBeenCalledWith("2026-W07");
   });
 
+  it("does not flag while the year is still being typed", () => {
+    const { input } = setup();
+    fireEvent.change(input, { target: { value: "53/202" } });
+    expect(input).toHaveAttribute("aria-invalid", "false");
+    fireEvent.change(input, { target: { value: "53/2025 " } });
+    expect(input).toHaveAttribute("aria-invalid", "true");
+  });
+
   it("flags a long enough text that is not a week as invalid, not a partial one", () => {
     const { input } = setup();
     fireEvent.change(input, { target: { value: "7/20" } });

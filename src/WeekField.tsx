@@ -82,7 +82,8 @@ export function WeekField({ value, onChange, id, min, required, disabled }: Week
         maxLength={10}
         autoComplete="off"
         value={text}
-        aria-invalid={text.length >= 6 && !parseWeek(text)}
+        // only once a whole year is typed, so the field does not flash red while typing
+        aria-invalid={/\d{4}\s*$/.test(text) && !parseWeek(text)}
         onChange={(event) => {
           setText(event.target.value);
           const week = parseWeek(event.target.value);

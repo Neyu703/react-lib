@@ -2,14 +2,14 @@
 // Colours fall back across the token sets of the apps (--panel/--line/--text and --surface/--separator/--label).
 .message-composer {
   --composer-line: var(--line, var(--separator, var(--border, GrayText)));
-  --composer-muted: var(--muted, var(--label-2, GrayText));
-  --composer-accent: var(--accent, Highlight);
+  --composer-muted: var(--muted, var(--label-2, var(--label-secondary, GrayText)));
+  --composer-accent: var(--accent, var(--tint, Highlight));
 
   display: grid;
   gap: 8px;
   margin-bottom: 10px;
   padding: 8px;
-  background: var(--panel, var(--surface, Canvas));
+  background: var(--panel, var(--surface, var(--bg-card, Canvas)));
   border: 1px solid var(--composer-line);
   border-radius: 8px;
   transition: border-color 0.12s ease, box-shadow 0.12s ease;
@@ -189,7 +189,7 @@
     padding: 0 14px;
     min-height: 32px;
     background: var(--composer-accent);
-    color: var(--accent-text, #06121f);
+    color: var(--accent-text, var(--on-tint, #06121f));
     border: 1px solid var(--composer-accent);
     border-radius: 6px;
     font: inherit;
@@ -198,7 +198,7 @@
     transition: filter 0.12s ease, transform 0.12s ease, opacity 0.12s ease;
 
     @media (prefers-color-scheme: light) {
-      color: var(--accent-text, #fff);
+      color: var(--accent-text, var(--on-tint, #fff));
     }
 
     @media (hover: hover) {

@@ -14,8 +14,14 @@
   border-radius: var(--radius-control);
   cursor: pointer;
 }
-.theme-toggle:hover {
-  background: var(--fill-hover);
+@media (hover: hover) {
+  .theme-toggle:hover {
+    background: var(--fill-hover);
+  }
+}
+.theme-toggle:active,
+.palette-button:active {
+  transform: scale(0.96);
 }
 .theme-toggle:focus-visible,
 .palette-button:focus-visible {
@@ -49,8 +55,10 @@
   border-radius: var(--radius-control);
   cursor: pointer;
 }
-.palette-button:hover {
-  background: var(--fill-hover);
+@media (hover: hover) {
+  .palette-button:hover {
+    background: var(--fill-hover);
+  }
 }
 .palette-list {
   position: absolute;
@@ -82,11 +90,19 @@
   border-radius: 4px;
   cursor: pointer;
 }
-.palette-option:hover,
+@media (hover: hover) {
+  .palette-option:hover {
+    background: var(--tint-soft);
+    outline: none;
+  }
+}
 .palette-option:focus,
 .palette-option.current {
   background: var(--tint-soft);
   outline: none;
+}
+.palette-option:active {
+  background: var(--fill-hover);
 }
 .palette-option:focus-visible {
   outline: 2px solid var(--tint);

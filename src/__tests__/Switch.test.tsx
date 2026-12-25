@@ -36,4 +36,17 @@ describe("Switch", () => {
     );
     expect(screen.getByRole("switch", { name: "An" })).toBeChecked();
   });
+
+  it("cannot be switched while disabled", async () => {
+    const onChange = vi.fn();
+    render(
+      <Switch checked={false} disabled onChange={onChange}>
+        Gesperrt
+      </Switch>,
+    );
+    const toggle = screen.getByRole("switch", { name: "Gesperrt" });
+    expect(toggle).toBeDisabled();
+    await userEvent.click(toggle);
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });
