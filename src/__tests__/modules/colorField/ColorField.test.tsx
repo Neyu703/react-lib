@@ -154,7 +154,7 @@ describe("ColorField popover", () => {
     await openPopover(result);
     fireEvent.keyDown(document.body, { key: "Enter" });
     expect(document.querySelector(".color-popover")).not.toBeNull();
-    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(fireEvent.keyDown(document.body, { key: "Escape" })).toBe(false);
     document.removeEventListener("keydown", outer);
     expect(document.querySelector(".color-popover")).toBeNull();
     expect(document.querySelector(".color-swatch")).toHaveFocus();
