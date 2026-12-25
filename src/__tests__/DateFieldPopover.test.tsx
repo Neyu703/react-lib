@@ -90,6 +90,20 @@ describe("DateField popover", () => {
     expect(popover()).toBeNull();
   });
 
+  it("moves up far enough to keep the whole calendar inside the window", () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, bottom: window.innerHeight } as DOMRect);
+    setup("2026-02-07");
+    fireEvent.click(toggle());
+    expect((popover() as HTMLElement).style.top).toBe(`${window.innerHeight - 341}px`);
+    vi.restoreAllMocks();
+  });
+
+  it("uses up Escape, so a surrounding modal dialog stays open", () => {
+    setup("2026-02-07");
+    fireEvent.click(toggle());
+    expect(fireEvent.keyDown(document.body, { key: "Escape" })).toBe(false);
+  });
+
   it("disables the toggle button when the field is disabled", () => {
     setup("", { disabled: true });
     expect(toggle()).toBeDisabled();
