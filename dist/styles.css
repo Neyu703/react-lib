@@ -525,6 +525,8 @@ label.float.missing input {
   min-height: 100svh;
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 16px;
   padding: 24px;
   color: var(--label);
   background: var(--bg-grouped);
@@ -1799,6 +1801,9 @@ dialog label:where(:not(.check-row)) {
 .changelog-actions {
   align-items: center;
   justify-content: space-between;
+}
+.changelog-actions > button {
+  margin-left: auto;
 }
 
 .tab-link {
