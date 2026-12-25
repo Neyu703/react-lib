@@ -31,6 +31,7 @@ interface Props {
   children: ReactNode;
   className?: string;
   labelledBy?: string;
+  describedBy?: string;
   /** Confirmations and progress are always fixed and modal, and never displaced by the dialog limit. */
   exempt?: boolean;
   /** Esc is ignored while true (running jobs cannot be cancelled). */
@@ -42,6 +43,8 @@ const WINDOW_STEP = 36;
 const popupSlots = new Set<number>();
 
 let topLayer = 1000;
+
+const CONTROLS = "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], summary";
 
 function useFloating(
   id: string,
@@ -99,6 +102,12 @@ window.addEventListener("pagehide", () => {
   reloading = true;
 });
 
+/** Opening a dialog focuses its first control; an InfoTip there would open by itself, so the focus moves on. */
+function leaveInfoTip(dialog: HTMLDialogElement): void {
+  if (!dialog.ownerDocument.activeElement?.classList.contains("info-tip")) return;
+  dialog.querySelector<HTMLElement>(CONTROLS)?.focus();
+}
+
 export function Modal({
   id,
   instanceId,
@@ -108,6 +117,7 @@ export function Modal({
   children,
   className,
   labelledBy,
+  describedBy,
   exempt = false,
   blockEscape = false,
 }: Props) {
@@ -208,6 +218,7 @@ export function Modal({
     if (!dialog.open) {
       if (asFloat || inWindow) dialog.show();
       else dialog.showModal();
+      leaveInfoTip(dialog);
     }
     return () => {
       if (dialog.open) dialog.close();
@@ -298,6 +309,7 @@ export function Modal({
         .filter(Boolean)
         .join(" ")}
       aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
       data-window-title={windowTitle}
       onCancel={onCancel}
       onFocus={() => {

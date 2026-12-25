@@ -16,14 +16,35 @@
     content: "i";
   }
 
-  &:hover {
+  @media (hover: hover) {
+    &:hover {
+      color: var(--tint);
+      border-color: var(--tint);
+      outline: none;
+
+      .info-tip-text {
+        display: block;
+      }
+    }
+  }
+
+  // keyboard focus and tap
+  &:focus {
     color: var(--tint);
     border-color: var(--tint);
-    outline: none;
 
     .info-tip-text {
       display: block;
     }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 2px;
+  }
+
+  &.info-tip-dismissed .info-tip-text {
+    display: none;
   }
 }
 

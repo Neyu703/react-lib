@@ -33,6 +33,11 @@ const open = (changelog: ChangelogData = data) => {
 };
 
 describe("ChangelogDialog", () => {
+  it("asks for the first focus on the close button, not on the InfoTip in the title", () => {
+    open();
+    expect(document.querySelector('button[type="submit"]')).toHaveAttribute("autofocus");
+  });
+
   it("groups entries by date and opens only the newest day", () => {
     open();
     const days = [...document.querySelectorAll<HTMLDetailsElement>("details.changelog-day")];
