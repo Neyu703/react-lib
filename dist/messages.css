@@ -1,12 +1,12 @@
 .message-composer {
   --composer-line: var(--line, var(--separator, var(--border, GrayText)));
-  --composer-muted: var(--muted, var(--label-2, GrayText));
-  --composer-accent: var(--accent, Highlight);
+  --composer-muted: var(--muted, var(--label-2, var(--label-secondary, GrayText)));
+  --composer-accent: var(--accent, var(--tint, Highlight));
   display: grid;
   gap: 8px;
   margin-bottom: 10px;
   padding: 8px;
-  background: var(--panel, var(--surface, Canvas));
+  background: var(--panel, var(--surface, var(--bg-card, Canvas)));
   border: 1px solid var(--composer-line);
   border-radius: 8px;
   transition: border-color 0.12s ease, box-shadow 0.12s ease;
@@ -159,7 +159,7 @@
   padding: 0 14px;
   min-height: 32px;
   background: var(--composer-accent);
-  color: var(--accent-text, #06121f);
+  color: var(--accent-text, var(--on-tint, #06121f));
   border: 1px solid var(--composer-accent);
   border-radius: 6px;
   font: inherit;
@@ -169,7 +169,7 @@
 }
 @media (prefers-color-scheme: light) {
   .message-composer__send {
-    color: var(--accent-text, #fff);
+    color: var(--accent-text, var(--on-tint, #fff));
   }
 }
 @media (hover: hover) {
@@ -208,6 +208,19 @@
     transform: rotate(360deg);
   }
 }
+@media (pointer: coarse) {
+  .message-composer__toolbar {
+    gap: 16px;
+  }
+  .message-composer__tool {
+    position: relative;
+  }
+  .message-composer__tool::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}
 .giphy-picker {
   min-width: 0;
 }
@@ -217,9 +230,9 @@
   width: min(100%, 34rem);
   margin-top: 8px;
   padding: 10px;
-  border: 1px solid var(--line, var(--separator));
+  border: 1px solid var(--line, var(--separator, GrayText));
   border-radius: 6px;
-  background: var(--panel, var(--surface));
+  background: var(--panel, var(--surface, var(--bg-card, Canvas)));
 }
 .giphy-picker__panel p {
   margin: 0;
@@ -250,13 +263,15 @@
   width: 100%;
   height: 5rem;
   padding: 2px;
-  background: var(--bg, var(--surface));
+  background: var(--bg, var(--surface, var(--bg-card, Canvas)));
 }
-.giphy-picker__results li button:hover {
-  border-color: var(--accent);
+@media (hover: hover) {
+  .giphy-picker__results li button:hover {
+    border-color: var(--accent, var(--tint, Highlight));
+  }
 }
 .giphy-picker__results li button:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent, var(--tint, Highlight));
   outline-offset: 2px;
 }
 .giphy-picker__results img {
@@ -268,7 +283,7 @@
 .giphy-picker__source {
   display: block;
   overflow: hidden;
-  color: var(--muted, var(--label-2));
+  color: var(--muted, var(--label-2, var(--label-secondary, GrayText)));
   font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -290,7 +305,7 @@
 .message-text a,
 .message-list a,
 .message-link-preview a {
-  color: var(--accent);
+  color: var(--accent, var(--tint, LinkText));
   text-decoration: underline;
 }
 
@@ -305,7 +320,7 @@
   margin: 4px 0 0;
   padding: 8px;
   max-width: 34rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line, var(--separator, GrayText));
   border-radius: 6px;
 }
 .message-link-preview img {

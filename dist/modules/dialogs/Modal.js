@@ -11,6 +11,7 @@ const TITLE_STRIP = 56;
 const WINDOW_STEP = 36;
 const popupSlots = new Set();
 let topLayer = 1000;
+const CONTROLS = "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], summary";
 function useFloating(id, active, ref) {
     const store = useReactLibStore();
     const resets = useReactLibSelector((state) => state.dialogs.boxesReset);
@@ -65,7 +66,13 @@ let reloading = false;
 window.addEventListener("pagehide", () => {
     reloading = true;
 });
-export function Modal({ id, instanceId, windowTitle, open, onClose, children, className, labelledBy, exempt = false, blockEscape = false, }) {
+/** Opening a dialog focuses its first control; an InfoTip there would open by itself, so the focus moves on. */
+function leaveInfoTip(dialog) {
+    if (!dialog.ownerDocument.activeElement?.classList.contains("info-tip"))
+        return;
+    dialog.querySelector(CONTROLS)?.focus();
+}
+export function Modal({ id, instanceId, windowTitle, open, onClose, children, className, labelledBy, describedBy, exempt = false, blockEscape = false, }) {
     const dispatch = useReactLibDispatch();
     const store = useReactLibStore();
     const portal = useReactLibSelector((state) => state.portalTheme);
@@ -164,6 +171,7 @@ export function Modal({ id, instanceId, windowTitle, open, onClose, children, cl
                 dialog.show();
             else
                 dialog.showModal();
+            leaveInfoTip(dialog);
         }
         return () => {
             if (dialog.open)
@@ -240,7 +248,7 @@ export function Modal({ id, instanceId, windowTitle, open, onClose, children, cl
     };
     const element = (_jsxs("dialog", { ref: ref, id: instance, "data-dialog-id": instanceId ? id : undefined, className: [className, asFloat ? "floating" : "", inWindow ? "in-window" : ""]
             .filter(Boolean)
-            .join(" "), "aria-labelledby": labelledBy, "data-window-title": windowTitle, onCancel: onCancel, onFocus: () => {
+            .join(" "), "aria-labelledby": labelledBy, "aria-describedby": describedBy, "data-window-title": windowTitle, onCancel: onCancel, onFocus: () => {
             if (asFloat && ref.current?.style.zIndex)
                 ref.current.style.zIndex = String(++topLayer);
         }, onPointerDown: onPointerDown, children: [open ? children : null, open && !inWindow && !blockEscape ? (_jsx("button", { type: "button", className: "dialog-close", "aria-label": "Schlie\u00DFen", title: "Schlie\u00DFen", onClick: close, children: "\u2715" })) : null] }));
