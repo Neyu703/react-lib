@@ -160,7 +160,7 @@ describe("TimeField popover", () => {
     fireEvent.pointerDown(toggle());
     fireEvent.keyDown(document.body, { key: "Enter" });
     expect(popover()).not.toBeNull();
-    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(fireEvent.keyDown(document.body, { key: "Escape" })).toBe(false);
     expect(popover()).toBeNull();
     fireEvent.click(toggle());
     fireEvent.pointerDown(document.body);

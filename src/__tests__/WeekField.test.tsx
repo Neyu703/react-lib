@@ -215,6 +215,14 @@ describe("WeekField popover", () => {
     expect(popover()).toBeNull();
   });
 
+  it("moves up far enough to keep the whole calendar inside the window", () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, bottom: window.innerHeight } as DOMRect);
+    setup("2026-W07");
+    fireEvent.click(toggle());
+    expect((popover() as HTMLElement).style.top).toBe(`${window.innerHeight - 341}px`);
+    vi.restoreAllMocks();
+  });
+
   it("disabled disables input and button", () => {
     setup("", { disabled: true });
     expect(document.getElementById("week")).toBeDisabled();

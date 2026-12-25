@@ -1,4 +1,6 @@
 import { type CSSProperties, type RefObject } from "react";
+/** Height the open calendar needs below its top edge: 333px (six weeks) plus an 8px margin. */
+export declare const CALENDAR_ROOM = 341;
 interface Props {
     popoverRef: RefObject<HTMLDivElement | null>;
     position: CSSProperties;
