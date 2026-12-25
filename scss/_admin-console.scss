@@ -180,8 +180,16 @@ $muted: var(--label-secondary);
   }
 }
 
+// Label and field wrap as one
+.admin-from {
+  display: flex;
+  flex: 1 1 280px;
+  align-items: center;
+  gap: 8px;
+}
+
 .admin-sender {
-  flex: 1 1 240px;
+  flex: 1 1 0;
   min-width: 120px;
   min-height: var(--tap-target);
   padding: 4px 10px;

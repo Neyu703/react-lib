@@ -201,16 +201,18 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
               ...sessions.map((session) => [session.account, session.account] as const),
             ]}
           />
-          <span className="admin-field">{texts.senderLabel}</span>
-          <input
-            className="admin-sender"
-            type="text"
-            aria-label={texts.sender}
-            placeholder={texts.senderPlaceholder}
-            maxLength={MAX_SENDER_CHARS}
-            value={sender}
-            onChange={(event) => setSender(event.target.value)}
-          />
+          <span className="admin-from">
+            <span className="admin-field">{texts.senderLabel}</span>
+            <input
+              className="admin-sender"
+              type="text"
+              aria-label={texts.sender}
+              placeholder={texts.senderPlaceholder}
+              maxLength={MAX_SENDER_CHARS}
+              value={sender}
+              onChange={(event) => setSender(event.target.value)}
+            />
+          </span>
         </div>
         {composer({ label, busy, giphyKey: status.giphy_key, onSend: send })}
         <div className="admin-row">
