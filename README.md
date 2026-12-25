@@ -101,18 +101,18 @@ Alle folgenden Exporte kommen direkt aus `@neyu703/react-lib`. Werte aus einem E
 
 | Export | Einsatz und Vertrag |
 |---|---|
-| `Button` | Textbutton. `variant` ist `primary`, `secondary` (Standard), `danger` (gefüllt) oder `danger-outline`. `size` ist `normal`, `small` oder `big`. `badge="attention"` (Warnrand, pulsierender Punkt: hier gibt es zu tun) oder `"ready"` (grüner Punkt: sofort startbar). Mit `aria-pressed` wird er zum Umschalter. Zustände: Hover, gedrückt, umgeschaltet, Tastaturfokus, deaktiviert. Native Button-Props gelten weiter. Standardtyp ist `button`. Für ein Formular gezielt `type="submit"` setzen. |
+| `Button` | Textbutton. `variant` ist `primary`, `secondary` (Standard), `danger` (gefüllt) oder `danger-outline`. `size` ist `normal`, `small` oder `big`. `badge="attention"` (Warnrand, pulsierender Punkt: hier gibt es zu tun) oder `"ready"` (grüner Punkt: sofort startbar). Mit `aria-pressed` wird er zum Umschalter. Zustände: Hover, gedrückt, umgeschaltet, Tastaturfokus, deaktiviert. Native Button-Props gelten weiter. Standardtyp ist `button`. Für ein Formular gezielt `type="submit"` setzen. `loading` zeigt einen Spinner über dem Text, setzt `aria-busy` und `aria-disabled` und schluckt Klicks und Absenden; der Button bleibt fokussierbar und gleich breit. |
 | `IconButton` | Pflicht-Props `icon` und `label`. `label` ist zugänglicher Name und Tooltip. `text` ergänzt sichtbaren Text. `IconName` erlaubt `edit`, `trash`, `save`, `close`, `plus`, `swap`, `refresh`, `exit`, `terminal`, `sliders`, `panel`, `wrench`, `grid` und `server`. Gestaltungsklassen sind etwa `primary` und `danger-solid`. Hover, gedrückt, `aria-pressed` (Umschalter), Fokus und deaktiviert wie beim `Button`. |
 | Icons | `CheckIcon`, `CloseIcon`, `EditIcon`, `ExitIcon`, `GridIcon`, `PanelIcon`, `PlusIcon`, `RefreshIcon`, `ServerIcon`, `SlidersIcon`, `SwapIcon`, `TerminalIcon`, `TrashIcon` und `WrenchIcon` können direkt in eigener Darstellung verwendet werden. Bei einer Aktion die Beschriftung am Button anbringen. |
-| `Sidebar` | Einklappbare Seitenleiste: Umschalter oben, darunter die Navigation, meist `<Tabs orientation="vertical" … />` mit `icon` je Tab. Pflicht-Props `label`, `collapsed` und `onToggle`; der Zustand gehört der App (z. B. in `localStorage` oder Redux). Eingeklappt bleiben nur die Icons, unter 640 px immer. Texte über `toggleText`, `collapseLabel` und `expandLabel`. Breiten über `--sidebar-width` und `--sidebar-width-collapsed`. |
+| `Sidebar` | Einklappbare Seitenleiste: Umschalter oben, darunter die Navigation, meist `<Tabs orientation="vertical" … />` mit `icon` je Tab. Pflicht-Props `label`, `collapsed` und `onToggle`; der Zustand gehört der App (z. B. in `localStorage` oder Redux). Eingeklappt bleiben nur die Icons, unter 640 px immer. Texte über `toggleText`, `collapseLabel` und `expandLabel`. Breiten über `--sidebar-width` und `--sidebar-width-collapsed`. Auch eingeklappt behalten die Tabs ihre Namen für Screenreader. |
 | `StatusPill` | Kurzer Status mit Inhalt und `tone="ok"`, `"warn"`, `"fail"` oder `"neutral"`. `live` setzt `role="status"`, etwa für ein Ergebnis nach einem Abruf. |
-| `Switch` | Schalter mit Text: eine Checkbox mit `role="switch"` in einem `label.switch`. `checked` und `onChange(an)` sind Pflicht, `id`, `title` und `className` optional. Farben aus `--tint`, `--separator` und `--bg-card`. |
-| `DeleteButton` | Löscht erst beim zweiten Klick: der erste zeigt `armedText` (Standard „Löschen?"), Verlassen nimmt ihn zurück. `label` ist der Name des Papierkorb-Buttons, `onDelete` Pflicht, `className` gilt für beide Zustände. |
+| `Switch` | Schalter mit Text: eine Checkbox mit `role="switch"` in einem `label.switch`. `checked` und `onChange(an)` sind Pflicht, `id`, `title` und `className` optional. Farben aus `--tint`, `--separator` und `--bg-card`. `disabled` sperrt ihn. |
+| `DeleteButton` | Löscht erst beim zweiten Klick: der erste zeigt `armedText` (Standard „Löschen?"), Verlassen nimmt ihn zurück. `label` ist der Name des Papierkorb-Buttons, `onDelete` Pflicht, `className` gilt für beide Zustände. Auch Escape nimmt die Rückfrage zurück, ohne einen umgebenden Dialog zu schließen. |
 | `Collapsible` | Einklappbare Karte: Inhalt faltet sich über die Zeilenhöhe zu, Titel und Pfeil bleiben. Gesteuert über `collapsed` und `onToggle`, den Zustand speichert die App. `title`, `id`, `className`, `toggleLabel`, `onMouseOver` und `onMouseOut` optional. Dauer und Verlauf aus `--motion` und `--motion-ease`. |
 | `useDismiss` | Hook für eigene Popover: Ist `open` gesetzt, ruft er `close()` bei einem Zeigerdruck außerhalb von `popoverRef` und `anchorRef` sowie bei Escape. Escape stoppt die Weitergabe, damit ein umgebender Dialog offen bleibt. |
-| `ContextMenu` | Rechtsklick-Menü an `x` und `y` mit `onClose`. Kinder sind Buttons mit `role="menuitem"` und `ContextMenuSeparator`. Schließt bei Klick daneben, Escape und Fensterfokus-Verlust und bleibt im Fenster. `title`, `id`, `titleId` und `className` optional. |
-| `InfoTip` | Kleiner visueller Infohinweis neben einer Überschrift. Pflichtangaben und Formularfehler zusätzlich direkt im Formular anzeigen. |
-| `WizardSteps` | Zeigt `steps: string[]` an. `current` ist nullbasiert. Die App steuert Weiter, Zurück und Validierung. |
+| `ContextMenu` | Rechtsklick-Menü an `x` und `y` mit `onClose`. Kinder sind Buttons mit `role="menuitem"` und `ContextMenuSeparator`. Schließt bei Klick daneben, Escape und Fensterfokus-Verlust und bleibt im Fenster. `title`, `id`, `titleId` und `className` optional. Das Menü heißt wie sein Titel. Escape schließt nur das Menü, nicht den Dialog darum. |
+| `InfoTip` | Kleiner visueller Infohinweis neben einer Überschrift, sichtbar bei Hover, Tastaturfokus und Antippen; Escape, zweites Tippen oder Tippen daneben blendet ihn aus. Pflichtangaben und Formularfehler zusätzlich direkt im Formular anzeigen. |
+| `WizardSteps` | Zeigt `steps: string[]` an. `current` ist nullbasiert. Die App steuert Weiter, Zurück und Validierung. Unter 700 px stehen nur die Nummern da, die Namen bleiben für Screenreader. |
 | `RichText` | Zeigt `text` als sichere Markdown-Teilmenge: Absätze, `**fett**`, `*kursiv*` bzw. `_kursiv_`, `` `Code` ``, Aufzählungen mit `- ` oder `1. `. Kein HTML, der Text wird nie als Markup eingefügt. `className` optional. Typ `RichTextProps`. |
 
 ```tsx
@@ -175,9 +175,9 @@ export function DisplaySettings() {
 |---|---|
 | `DateField` | Sichtbar `TT.MM.JJJJ` mit Kalender, im App-State `YYYY-MM-DD` oder `""`. `value` und `onChange` sind Pflicht. `id`, `min` als ISO-Datum, `required` und `disabled` sind optional. |
 | `WeekField` | Sichtbar etwa `KW 47/2026`, im App-State `2026-W47` oder `""`. `min` hat ebenfalls das Wochenformat. Die übrigen Props entsprechen `DateField`. |
-| `TimeField` | Auswahl über Stunden- und Minutenräder. `value` ist `HH:MM` oder `""`. `name` und `required` sind optional. |
+| `TimeField` | Auswahl über Stunden- und Minutenräder. `value` ist `HH:MM` oder `""`. `name` und `required` sind optional. `id` und `disabled` sind ebenfalls optional. Per Tastatur geöffnet, steht der Fokus auf dem Stundenrad und geht danach ans Feld zurück. |
 | `CalendarPopover` | Für einen eigenen Kalender-Trigger. Erwartet `popoverRef`, `position`, `value` als ISO-Datum, `label` und `onPick(iso)`. `min` sperrt frühere Daten, `required` blendet „Leeren“ aus. `weekly` markiert die ganze Woche. Der Callback liefert weiter ein Datum. Öffnen, Schließen und Positionieren gehören zum eigenen Trigger. |
-| `Wheel` | Endlosrad für Werte von `0` bis `count - 1`. Erwartet `count`, `value`, `label` und `onSelect(number)`. |
+| `Wheel` | Endlosrad für Werte von `0` bis `count - 1`. Erwartet `count`, `value`, `label` und `onSelect(number)`. Tastatur: ↑/↓, Bild auf und ab (5), Pos1 und Ende. |
 
 `min` sperrt zu frühe Einträge im Kalender. Fachliche Grenzen, auch bei manuell eingetippten Werten, am Formular und am API-Eingang prüfen.
 
@@ -227,10 +227,10 @@ export function StoreList({ busy, stores }: { busy: boolean; stores: string[] })
 | Export | Einsatz und Vertrag |
 |---|---|
 | `useOptimistic()` | Zeigt die Wirkung einer Anfrage sofort: `props` (`ref`, `className`, `style`, `onAnimationEnd`) auf das Element legen, `run(anfrage, leave?)` startet die Anfrage. Mit `leave` blendet das Element sofort aus. Ein Fehlschlag (`null`, `ok: false` oder eine Ausnahme) bringt es mit rotem Blinken zurück. `Track` ist der Typ von `run`, `OptimisticProps` der von `props`. Die Stile `.is-leaving` und `.is-rollback` stehen in `styles.css`. |
-| `useFlip(container, token)` | Lässt Elemente mit `data-tile` gleiten, wenn sich `token` ändert: bleibende wandern an ihren neuen Platz, neue wachsen ein, entfernte blenden aus. Der Container braucht `position: relative`. `motionMs()` liest die Dauer aus `--motion`. Ohne Web Animations oder bei `0s` bewegt sich nichts. |
+| `useFlip(container, token)` | Lässt Elemente mit `data-tile` gleiten, wenn sich `token` ändert: bleibende wandern an ihren neuen Platz, neue wachsen ein, entfernte blenden aus. Der Container braucht `position: relative`. `motionMs()` liest die Dauer aus `--motion`. Ohne Web Animations oder bei `0s` bewegt sich nichts. Entferntes verschwindet 25 % schneller, als Neues erscheint. |
 | `.visually-hidden` | Klasse für Text, der nur Screenreader erreicht (Live-Regionen, Beschriftung reiner Icons). |
 
-`_tokens.scss` liefert die Bewegungs-Tokens `--motion` und `--motion-ease` (0.22s); eine App stellt sie mit `data-motion="soft"` langsamer oder mit `data-motion="off"` ab, die Systemeinstellung „Bewegung reduzieren“ gewinnt immer.
+`_tokens.scss` liefert die Bewegungs-Tokens `--motion` und `--motion-ease` (0.22s); eine App stellt sie mit `data-motion="soft"` langsamer oder mit `data-motion="off"` ab, die Systemeinstellung „Bewegung reduzieren“ gewinnt immer. Popover und feste modale Dialoge blenden beim Öffnen ein; die Lib beschleunigt nirgends (`--motion-ease-in` bleibt nur für Apps). Ohne Bewegung füllt ein `ProgressBar` ohne Wert die ganze Spur blass, bei „Bewegung reduzieren“ pulsieren er und der `Spinner`.
 
 ## Redux und App-Handler
 
@@ -298,7 +298,7 @@ Der vollständige Reducer ist der Standard. Wer gezielt Slices einbindet, kombin
 
 ### Tabs und Auswahl speichern
 
-`Tabs` speichert die Auswahl getrennt je `group`. `useActiveTab(group, fallback)` liest sie, `tabSelected({ group, tab })` setzt sie aus der App. `TabItem` enthält `id`, `label` und optional `badge`. Pfeil links/rechts, Pos1 und Ende wechseln den Fokus und die Auswahl. `TabsProps` beschreibt die öffentliche Schnittstelle. Ist die gespeicherte oder gesteuerte ID ungültig (Tab ausgeblendet oder gesperrt), zeigt die Leiste den ersten freien Tab; `useEffectiveTab(group, tabs, defaultTab?)` und `effectiveTab(tabs, id)` liefern dieselbe ID für den Inhalt daneben, ohne den gespeicherten Wert zu ändern.
+`Tabs` speichert die Auswahl getrennt je `group`. `useActiveTab(group, fallback)` liest sie, `tabSelected({ group, tab })` setzt sie aus der App. `TabItem` enthält `id`, `label` und optional `badge`. Gesperrte Tabs (`disabled`) sehen gesperrt aus. Pfeil links/rechts, Pos1 und Ende wechseln den Fokus und die Auswahl. `TabsProps` beschreibt die öffentliche Schnittstelle. Ist die gespeicherte oder gesteuerte ID ungültig (Tab ausgeblendet oder gesperrt), zeigt die Leiste den ersten freien Tab; `useEffectiveTab(group, tabs, defaultTab?)` und `effectiveTab(tabs, id)` liefern dieselbe ID für den Inhalt daneben, ohne den gespeicherten Wert zu ändern.
 
 Für dauerhafte Auswahl den gespeicherten Wert als `defaultTab` und als Fallback an `useActiveTab` übergeben. Nach einer Auswahl kann ein Redux-Listener auf `tabSelected` reagieren und den Wert in den App-Einstellungen speichern. EXEBuilder macht das mit der Gruppe `pages` und `/api/settings`. Den Listener auf die eigenen Gruppen und gültigen IDs begrenzen.
 
@@ -306,7 +306,7 @@ Mit `activeTab` und `onTabChange` kann die App eine bereits vorhandene Auswahl d
 
 ### Anmeldung
 
-`LoginGate` prüft die Sitzung und rendert seine Kinder bei deaktivierter Anmeldung oder bestehender Sitzung. `LoginGateProps` beschreibt die Eingaben, `AuthPhase` die Zustände des Gates im Store. `useAuth()` liefert `user` und `signOut()`. Beide laufen unter dem gemeinsamen Redux-Provider. Die konkrete Integration zeigt Schichtplan in `main.tsx` und `authClient.ts`.
+`LoginGate` prüft die Sitzung und rendert seine Kinder bei deaktivierter Anmeldung oder bestehender Sitzung. `LoginGateProps` beschreibt die Eingaben, `AuthPhase` die Zustände des Gates im Store. Scheitert das Laden der Sitzung, bietet das Gate „Erneut versuchen“ an. `useAuth()` liefert `user` und `signOut()`. Beide laufen unter dem gemeinsamen Redux-Provider. Die konkrete Integration zeigt Schichtplan in `main.tsx` und `authClient.ts`.
 
 ```tsx
 import { configureStore } from "@reduxjs/toolkit";
@@ -337,7 +337,7 @@ Der Standardclient spricht `GET /api/auth/session`, `POST /api/auth/login` und `
 
 ### Dialoge, Bestätigen und Fensterdarstellung
 
-`Modal` steuert das native Dialogelement. `DialogFrame` liefert Titel, scrollenden Inhalt und Aktionen. Mit `onSubmit` rendert der Rahmen ein Formular. Ohne `onSubmit` eignet er sich für reine Anzeigen und freie Button-Aktionen.
+`Modal` steuert das native Dialogelement; `labelledBy` und `describedBy` nennen die IDs von Titel und Beschreibung. `DialogFrame` liefert Titel, scrollenden Inhalt und Aktionen. Mit `onSubmit` rendert der Rahmen ein Formular. Ohne `onSubmit` eignet er sich für reine Anzeigen und freie Button-Aktionen.
 
 ```tsx
 import { useState } from "react";
@@ -370,7 +370,7 @@ export function ReportDialog() {
 
 ### Farbauswahl
 
-`ColorField` erwartet einen Hexwert im Format `#RRGGBB` und `onChange`. `id`, `name` und `ariaLabel` sind optional. Ein Farbzug meldet den Wert beim Loslassen. Eigene Farben lädt die Lib beim Öffnen über `loadCustomColors`. Speichern läuft über `saveCustomColors`. `customColorsSet(list)` kann gespeicherte Farben auch direkt in den Lib-Store laden.
+`ColorField` erwartet einen Hexwert im Format `#RRGGBB` und `onChange`. `id`, `name` und `ariaLabel` sind optional. Ein Farbzug meldet den Wert beim Loslassen, Farbfläche und Farbton reagieren auch auf Pfeiltasten (Farbton mit Umschalt in Zehnerschritten) und melden jeden Schritt. Eigene Farben lädt die Lib beim Öffnen über `loadCustomColors`. Speichern läuft über `saveCustomColors`. `customColorsSet(list)` kann gespeicherte Farben auch direkt in den Lib-Store laden.
 
 ```tsx
 import { useState } from "react";
@@ -451,7 +451,7 @@ export function JobExample() {
 
 ### Update und Änderungsprotokoll
 
-- `UpdateDialog` nur rendern, wenn die App eine Aktualisierung anbieten will. `info` ist ein `UpdateInfo` mit `state` und Beschreibung `info`. `onClose(silence)` liefert zurück, ob die App den Hinweis bis zum nächsten Start ausblenden soll. „Jetzt aktualisieren“ ruft `startUpdate` aus den App-Handlern auf. Eine Antwort mit `state: "failed"` zeigt `message` an und erlaubt einen weiteren Versuch.
+- `UpdateDialog` nur rendern, wenn die App eine Aktualisierung anbieten will. `info` ist ein `UpdateInfo` mit `state` und Beschreibung `info`. `onClose(silence)` liefert zurück, ob die App den Hinweis bis zum nächsten Start ausblenden soll. „Jetzt aktualisieren“ ruft `startUpdate` aus den App-Handlern auf. Eine Antwort mit `state: "failed"` zeigt `message` an (als `role="alert"`) und erlaubt einen weiteren Versuch.
 - `ChangelogDialog` erhält `data: ChangelogData` mit `entries` und `hidden`. Ein `ChangelogEntry` hat `group`, `date`, `title` und `text`. Die App liefert Einträge gruppiert in Anzeigereihenfolge und speichert den Wert aus `onClose(hidden)`. Im Text wird `{settings|Einstellungen öffnen}` zu einem Link, der `openTab("settings")` aufruft. Planner bindet beide Dialoge in `App.tsx` an und nutzt `install_update` aus `Misc/Packages/auto_updater` für die Update-Endpunkte.
 - Hat die App eigene Sperrzustände oder Installationsschritte, kann sie den eigenen Ablauf mit `Modal`, `DialogFrame` und `Button` abbilden. RenameTool verwendet diese Kombination für die Sperre während einer laufenden Umbenennung.
 
@@ -493,7 +493,7 @@ Die App lädt beide Antworten, registriert `startUpdate` und `openTab` in ihrer 
 
 `feedbackModule` legt den Slice `feedback` an (Banner und Toasts mit fortlaufender `id`). `showBanner({ kind, text, autoHideMs? })` und `showToast(...)` fügen eine Meldung hinzu, `dismissBanner(id)` und `dismissToast(id)` entfernen sie. `kind` ist `info`, `ok`, `warning` oder `error`; `error` und `warning` werden per `role="alert"` angesagt, die übrigen per `role="status"`.
 
-- `<BannerStack />` zeigt die Banner im Seitenfluss, `<ToastStack />` schwebt unten rechts.
+- `<BannerStack />` zeigt die Banner im Seitenfluss, `<ToastStack />` schwebt unten rechts; neue Toasts blenden ein.
 - Ein Toast, der sich selbst schließt, hat keinen Schließen-Knopf, sondern unten eine Linie, die mit der Restzeit abläuft (bei reduzierter Bewegung entfällt sie). Bleibende Toasts und Banner behalten den Knopf und haben keine Linie.
 - Toasts liegen auch über offenen Dialogen und bleiben dort bedienbar: `<ToastStack />` hängt sie als Popover in den obersten modalen Dialog, sonst in `body`. Eigene Regeln auf `.notice-toasts` greifen weiter; der Stapel steht aber nicht mehr dort im DOM, wo `<ToastStack />` steht, Selektoren über Eltern-Elemente treffen ihn also nicht.
 - `<Notice tone action? onDismiss? />` zeigt eine einzelne Meldung ohne Store, etwa für eigene Fehlerzeilen. `action` ergänzt einen Knopf, `onDismiss` einen Schließen-Knopf.
@@ -554,7 +554,7 @@ Bei eigener Palette die Lib-Variablen auf die App-Farben abbilden. Ein Baustein,
 }
 ```
 
-`--radius-*`, `--tap-target`, `--safe-*`, `--gutter`, `--content-width` und `--text-*` steuern Radien, Klickflächen, Bildschirmränder, Seitenbreiten und Typografie. Die Basis berücksichtigt `prefers-color-scheme`. Bei Maus oder Trackpad sinkt `--tap-target` von 44 px auf 36 px.
+`--radius-*`, `--tap-target`, `--safe-*`, `--gutter`, `--content-width` und `--text-*` steuern Radien, Klickflächen, Bildschirmränder, Seitenbreiten und Typografie. Die Basis berücksichtigt `prefers-color-scheme`. Bei Maus oder Trackpad sinkt `--tap-target` von 44 px auf 36 px. Auf Touch haben auch die kleinen Bedienelemente 44 px Ziel, teils nur als unsichtbare Trefferfläche. Im hellen Modus sind `--tint`, `--green`, `--orange`, `--red` und `--label-secondary` so dunkel, dass sie als Schrift auf Karten und grauem Grund mindestens 4,5:1 erreichen.
 
 | Fensterklasse | Breite | `--gutter` | `--content-width` |
 |---|---:|---:|---:|
@@ -593,7 +593,7 @@ Alle Funktionen sind ohne App-Texte: Bezeichnungen kommen als Props oder Paramet
 
 - `MONTH_NAMES`, `WEEKDAY_NAMES` (Sonntag zuerst, wie `getDay()`), `WEEKDAY_SHORT` (Mo…So) sowie `formatDate("2026-11-05")` → `05.11.2026`, `formatShort` → `05.11.`, `nextMonday`, `weeksBetween`, `firstOfMonth(iso, deltaMonths)` und `firstOfQuarter(iso, deltaQuarters)` für Datumsrechnung.
 - `formatDuration(ms)` → `850 ms` oder `1.5 s` (Punkt, wie die Jobansicht). `durationText(seconds, units?)` → `2 d 3 h 4 min 5 s`; `units` ist `{ day, hour, minute, second }`, Standard `GERMAN_DURATION_UNITS`.
-- `copyText(text)` nutzt die Clipboard-API und fällt auf eine markierte Textarea zurück (HTTP). `<CopyButton text label? copiedLabel? feedbackMs? />` zeigt kurz „Kopiert“ (Standard „Kopieren“/„Kopiert“).
+- `copyText(text)` nutzt die Clipboard-API und fällt auf eine markierte Textarea zurück (HTTP). `<CopyButton text label? copiedLabel? failedLabel? feedbackMs? />` zeigt kurz „Kopiert“, nach einem Fehlschlag `failedLabel` (Standard „Kopieren“/„Kopiert“/„Nicht kopiert“); der Button schrumpft dabei nicht.
 - `useInterval(callback, ms | null)`, `useNow(ms | null)` (aktuelle Zeit, aktualisiert sich), `useStickToEnd(ref, deps, threshold = 80)` (folgt dem Ende eines Scrollbereichs, solange der Nutzer unten ist).
 - `useStoredState(key, fallback)` → `[wert, setWert]`: wie `useState`, aber JSON in `localStorage` (liest einmal, schreibt bei jeder Änderung; blockierter Speicher bricht nichts ab, der Wert hält dann bis zum Neuladen). `readStored(key, fallback)` und `writeStored(key, value)` für Stellen außerhalb von Komponenten. Nur JSON-fähige Werte. Rohe Zeichenketten (`"1"`) aus älteren App-Speichern lesen sie als Fallback.
 - `useFocusScope(ref, initial?)`: setzt den Fokus beim Einblenden in ein Popup (auf `initial()`, sonst das Popup) und gibt ihn beim Ausblenden an das vorherige Element zurück, außer der Nutzer hat ihn inzwischen woanders hingesetzt.

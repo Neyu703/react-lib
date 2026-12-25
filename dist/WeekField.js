@@ -33,7 +33,7 @@ export function WeekField({ value, onChange, id, min, required, disabled }) {
         if (!open && rootRef.current) {
             const rect = rootRef.current.getBoundingClientRect();
             setPosition({
-                top: Math.min(rect.bottom + 6, window.innerHeight - 330),
+                top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 330)),
                 left: Math.min(rect.left, window.innerWidth - 260),
             });
         }
@@ -58,7 +58,7 @@ export function WeekField({ value, onChange, id, min, required, disabled }) {
         else
             setText(formatWeek(value));
     };
-    return (_jsxs("span", { className: "date-field", ref: rootRef, children: [_jsx("input", { type: "text", id: id, required: required, disabled: disabled, placeholder: "KW 12/2026", maxLength: 10, autoComplete: "off", value: text, "aria-invalid": text.length >= 6 && !parseWeek(text), onChange: (event) => {
+    return (_jsxs("span", { className: "date-field", ref: rootRef, children: [_jsx("input", { type: "text", id: id, required: required, disabled: disabled, placeholder: "KW 12/2026", maxLength: 10, autoComplete: "off", value: text, "aria-invalid": /\d{4}\s*$/.test(text) && !parseWeek(text), onChange: (event) => {
                     setText(event.target.value);
                     const week = parseWeek(event.target.value);
                     if (week && /\d{4}\s*$/.test(event.target.value))
