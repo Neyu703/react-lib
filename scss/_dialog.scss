@@ -453,6 +453,11 @@ dialog label:where(:not(.check-row)) {
 .changelog-actions {
   align-items: center;
   justify-content: space-between;
+
+  // stays on the right when the footer wraps
+  > button {
+    margin-left: auto;
+  }
 }
 .tab-link {
   color: var(--tint);
