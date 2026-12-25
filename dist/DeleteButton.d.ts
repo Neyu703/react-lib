@@ -6,6 +6,6 @@ type Props = {
     armedText?: string;
     className?: string;
 };
-/** Deletes on the second click: the first turns the icon into a question, leaving the button takes it back. */
+/** Deletes on the second click: the first turns the icon into a question, leaving the button (or Escape) takes it back. */
 export declare function DeleteButton({ label, onDelete, armedText, className }: Props): import("react").JSX.Element;
 export {};

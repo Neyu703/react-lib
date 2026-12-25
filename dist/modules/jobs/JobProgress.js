@@ -34,7 +34,7 @@ export function JobProgress() {
         }, children: _jsxs(DialogFrame, { titleId: "job-title", title: snapshot?.title ?? "Fortschritt", actions: _jsxs(_Fragment, { children: [_jsxs("label", { className: "check-row job-autoclose", children: [_jsx("input", { type: "checkbox", id: "job-autoclose", checked: autoClose, onChange: (event) => {
                                     dispatch(jobAutoCloseSet(event.target.checked));
                                     reactLibHandlers().autoCloseChanged(event.target.checked);
-                                } }), " ", "Nach Erfolg automatisch schlie\u00DFen"] }), _jsx("button", { type: "button", id: "job-close", className: "primary", disabled: running, autoFocus: !running, onClick: () => dispatch(jobViewCleared()), children: "Schlie\u00DFen" })] }), children: [_jsx("progress", { id: "job-bar", max: 100, value: value }), _jsx("p", { id: "job-status", className: "muted", "aria-live": "polite", children: running
+                                } }), " ", "Nach Erfolg automatisch schlie\u00DFen"] }), _jsx("button", { type: "button", id: "job-close", className: "primary", disabled: running, autoFocus: !running, onClick: () => dispatch(jobViewCleared()), children: "Schlie\u00DFen" })] }), children: [_jsx("progress", { id: "job-bar", "aria-labelledby": "job-title", max: 100, value: value }), _jsx("p", { id: "job-status", className: "muted", "aria-live": "polite", children: running
                         ? "Läuft …"
                         : snapshot?.ok === false
                             ? `Fehlgeschlagen nach ${seconds}. Einzelheiten stehen im Protokoll.`

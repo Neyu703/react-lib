@@ -1,9 +1,13 @@
 import { jsx as _jsx } from "react/jsx-runtime";
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { pad } from "./dates.js";
+import { motionMs } from "./useFlip.js";
 const ITEM_HEIGHT = 36;
 const COPIES = 5; // the list is repeated so the wheel can spin endlessly; it re-centres on the middle copy after each stop
 const WHEEL_STEP = 50; // wheel delta that counts as one step (a notch is 100)
-import { pad } from "./dates.js";
+const PAGE_STEP = 5;
+/** No gliding when the motion is switched off; without the lib tokens (`--motion` undefined) it stays smooth. */
+const scrollMotion = () => motionMs() === 0 && getComputedStyle(document.documentElement).getPropertyValue("--motion") !== "" ? "auto" : "smooth";
 /** One endless scroll-snap wheel (like the iOS time picker): mouse wheel, drag, click on a number or ↑/↓. */
 export function Wheel({ count, value, label, onSelect }) {
     const ref = useRef(null);
@@ -29,7 +33,7 @@ export function Wheel({ count, value, label, onSelect }) {
             wheel.current.delta -= steps * WHEEL_STEP;
             wheel.current.target =
                 (wheel.current.target ?? Math.round(element.scrollTop / ITEM_HEIGHT)) + steps;
-            element.scrollTo({ top: wheel.current.target * ITEM_HEIGHT, behavior: "smooth" });
+            element.scrollTo({ top: wheel.current.target * ITEM_HEIGHT, behavior: scrollMotion() });
         };
         element.addEventListener("wheel", onWheel, { passive: false });
         return () => element.removeEventListener("wheel", onWheel);
@@ -49,8 +53,13 @@ export function Wheel({ count, value, label, onSelect }) {
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(settle, 120);
     };
-    const nudge = (steps) => ref.current?.scrollBy({ top: steps * ITEM_HEIGHT, behavior: "smooth" });
-    return (_jsx("div", { ref: ref, className: "time-wheel", role: "spinbutton", tabIndex: 0, "aria-label": label, "aria-valuenow": value, "aria-valuemin": 0, "aria-valuemax": count - 1, onScroll: onScroll, onKeyDown: (event) => {
+    const nudge = (steps) => ref.current?.scrollBy({ top: steps * ITEM_HEIGHT, behavior: scrollMotion() });
+    /** Jumps to a number from wherever the wheel is scrolled to. */
+    const jump = (target) => {
+        const index = Math.round(ref.current.scrollTop / ITEM_HEIGHT);
+        nudge(target - (((index % count) + count) % count));
+    };
+    return (_jsx("div", { ref: ref, className: "time-wheel", role: "spinbutton", tabIndex: 0, "aria-label": label, "aria-valuenow": value, "aria-valuetext": pad(value), "aria-valuemin": 0, "aria-valuemax": count - 1, onScroll: onScroll, onKeyDown: (event) => {
             if (event.key === "ArrowUp") {
                 event.preventDefault();
                 nudge(-1);
@@ -58,6 +67,16 @@ export function Wheel({ count, value, label, onSelect }) {
             if (event.key === "ArrowDown") {
                 event.preventDefault();
                 nudge(1);
+            }
+            const page = { PageUp: -PAGE_STEP, PageDown: PAGE_STEP }[event.key];
+            const end = { Home: 0, End: count - 1 }[event.key];
+            if (page !== undefined) {
+                event.preventDefault();
+                nudge(page);
+            }
+            if (end !== undefined) {
+                event.preventDefault();
+                jump(end);
             }
         }, onPointerDown: (event) => {
             if (event.button !== 0 || !ref.current)
@@ -81,7 +100,7 @@ export function Wheel({ count, value, label, onSelect }) {
             const offset = moved
                 ? 0
                 : Math.floor((event.clientY - element.getBoundingClientRect().top) / ITEM_HEIGHT) - 2;
-            element.scrollTo({ top: (index + offset) * ITEM_HEIGHT, behavior: "smooth" });
+            element.scrollTo({ top: (index + offset) * ITEM_HEIGHT, behavior: scrollMotion() });
             window.clearTimeout(timer.current);
             timer.current = window.setTimeout(settle, 250);
         }, children: Array.from({ length: COPIES * count }, (_, index) => (_jsx("div", { className: "time-wheel-item", children: pad(index % count) }, index))) }));
