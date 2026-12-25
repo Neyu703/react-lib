@@ -203,6 +203,7 @@ html:has(dialog:modal) {
 }
 .dialog-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 14px;
@@ -216,7 +217,7 @@ dialog:has(> .dialog-frame) {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: 90vh;
+  max-height: min(90vh, calc(100dvh - 32px)); // never taller than the dialog around it
 }
 dialog.floating[open] > .dialog-frame,
 dialog.in-window[open] > .dialog-frame {
@@ -260,6 +261,12 @@ dialog label:where(:not(.check-row)) {
   flex: none;
   font-size: 1.35rem;
 }
+// A title without an extra beside it wraps instead of running under the close button
+.dialog-head h2:where(:last-child) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .dialog-content {
   font-size: 15px;
   flex: 1 1 auto;
@@ -275,6 +282,17 @@ dialog label:where(:not(.check-row)) {
 .dialog-foot.dialog-actions {
   margin-top: 0;
   padding-top: 14px;
+}
+@media (max-width: 599px) {
+  .dialog-head {
+    padding-left: 16px;
+    padding-right: 48px; // room for the close button
+  }
+  .dialog-content,
+  .dialog-foot {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 #confirm-dialog.with-preview {
   width: min(760px, 94vw);

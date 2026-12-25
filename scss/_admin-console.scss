@@ -73,6 +73,11 @@ $muted: var(--label-secondary);
   word-break: break-all;
 }
 
+// a table wider than the window scrolls in here instead of widening the page
+.admin-table-scroll {
+  overflow-x: auto;
+}
+
 .admin-table {
   width: 100%;
   border-collapse: separate;

@@ -121,3 +121,14 @@
 .palette-note {
   color: var(--label-secondary);
 }
+
+@media (pointer: coarse) {
+  .theme-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .palette-button,
+  .palette-option {
+    min-height: 44px;
+  }
+}

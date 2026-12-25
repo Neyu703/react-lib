@@ -136,6 +136,12 @@
   }
 }
 
+@media (pointer: coarse) {
+  .sidebar .tab {
+    min-height: 44px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
   .sidebar .tab,

@@ -131,3 +131,23 @@
   outline: 2px solid var(--tint);
   outline-offset: 1px;
 }
+
+@media (pointer: coarse) {
+  // targets of 44px around the 30px arrows, so the calendar does not grow past the window
+  .calendar-head button {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -7px;
+    }
+  }
+
+  // the toggle stays 28px inside the field, its target is 44px
+  .date-field .date-toggle::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}
