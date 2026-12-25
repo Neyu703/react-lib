@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CalendarPopover } from "./CalendarPopover.js";
+import { CALENDAR_ROOM, CalendarPopover } from "./CalendarPopover.js";
 import { CalendarToggleButton } from "./CalendarToggleButton.js";
 import { useDismiss } from "./useDismiss.js";
 import { autoDateText, completeDateText } from "./dateTyping.js";
@@ -36,7 +36,7 @@ export function DateField({ value, onChange, id, min, required, disabled }) {
         if (!open && rootRef.current) {
             const rect = rootRef.current.getBoundingClientRect();
             setPosition({
-                top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 330)),
+                top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - CALENDAR_ROOM)),
                 left: Math.min(rect.left, window.innerWidth - 260),
             });
         }

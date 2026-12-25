@@ -18,6 +18,7 @@ export function useDismiss(
     };
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === "Escape") {
+        event.preventDefault(); // a native modal <dialog> would close despite stopPropagation
         event.stopPropagation();
         close();
       }
