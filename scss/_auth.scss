@@ -1,6 +1,7 @@
 // Sign-in gate (LoginGate)
 .auth-gate {
   min-height: 100vh;
+  min-height: 100svh;
   display: grid;
   place-items: center;
   padding: 24px;
@@ -49,6 +50,21 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+
+  @media (hover: hover) {
+    &:where(:hover:not(:disabled)) {
+      filter: brightness(1.08);
+    }
+  }
+
+  &:where(:active:not(:disabled)) {
+    filter: brightness(0.9);
+  }
+
+  &:where(:focus-visible) {
+    outline: 2px solid var(--tint);
+    outline-offset: 2px;
+  }
 
   &:disabled {
     opacity: 0.6;

@@ -88,6 +88,7 @@ export function UpdateDialog({
               id="update-now"
               className="primary"
               disabled={busy}
+              aria-busy={busy}
               onClick={() => (silence ? onClose(true) : void now())}
             >
               {silence ? "Schließen" : retry ? "Erneut versuchen" : "Jetzt aktualisieren"}
@@ -105,6 +106,7 @@ export function UpdateDialog({
           <p
             id="update-error"
             className="muted"
+            role="alert"
           >
             {error}
           </p>

@@ -10,15 +10,15 @@
     color: var(--button-color);
   }
 
-  // Hover only with a pointer; a disabled button gives no feedback
+  // Hover only with a pointer; a disabled or loading button gives no feedback
   @media (hover: hover) {
-    :where(&:hover:not(:disabled)) {
+    :where(&:hover:not(:disabled):not(.button-loading)) {
       border-color: var(--button-border-hover);
       background: var(--button-bg-hover);
     }
   }
 
-  :where(&:active:not(:disabled)) {
+  :where(&:active:not(:disabled):not(.button-loading)) {
     background: var(--button-bg-active);
   }
 }
@@ -30,7 +30,7 @@
     color 140ms ease,
     transform 140ms ease;
 
-  &:active:not(:disabled) {
+  &:active:not(:disabled):not(:where(.button-loading)) {
     transform: translateY(1px);
   }
 

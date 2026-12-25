@@ -25,7 +25,7 @@ export function DeleteButton({ label, onDelete, armedText = "Löschen?", classNa
   return (
     <button
       type="button"
-      className={className}
+      className={["delete-armed", className ?? ""].filter(Boolean).join(" ")}
       autoFocus
       onBlur={() => setArmed(false)}
       onMouseLeave={() => setArmed(false)}

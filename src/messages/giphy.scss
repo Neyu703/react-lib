@@ -7,9 +7,9 @@
     width: min(100%, 34rem);
     margin-top: 8px;
     padding: 10px;
-    border: 1px solid var(--line, var(--separator));
+    border: 1px solid var(--line, var(--separator, GrayText));
     border-radius: 6px;
-    background: var(--panel, var(--surface));
+    background: var(--panel, var(--surface, var(--bg-card, Canvas)));
 
     p {
       margin: 0;
@@ -45,14 +45,16 @@
       width: 100%;
       height: 5rem;
       padding: 2px;
-      background: var(--bg, var(--surface));
+      background: var(--bg, var(--surface, var(--bg-card, Canvas)));
 
-      &:hover {
-        border-color: var(--accent);
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--accent, var(--tint, Highlight));
+        }
       }
 
       &:focus-visible {
-        outline: 2px solid var(--accent);
+        outline: 2px solid var(--accent, var(--tint, Highlight));
         outline-offset: 2px;
       }
     }
@@ -68,7 +70,7 @@
   &__source {
     display: block;
     overflow: hidden;
-    color: var(--muted, var(--label-2));
+    color: var(--muted, var(--label-2, var(--label-secondary, GrayText)));
     font-size: 0.8rem;
     text-overflow: ellipsis;
     white-space: nowrap;

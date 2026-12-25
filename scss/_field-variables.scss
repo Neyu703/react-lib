@@ -29,3 +29,21 @@ $control-height: 34px;
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
+
+// Include after the hover rule of the toggle, so that pressing still shows with a mouse.
+@mixin field-toggle-states {
+  &:active:not(:disabled) {
+    background: color-mix(in srgb, var(--label) 14%, transparent);
+    color: var(--label);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}

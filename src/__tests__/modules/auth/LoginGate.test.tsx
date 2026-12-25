@@ -101,7 +101,9 @@ describe("LoginGate", () => {
     });
     gate(api);
     fireEvent.click(await screen.findByRole("button", { name: "Mit Microsoft anmelden" }));
-    expect(await screen.findByRole("button", { name: "Anmeldung läuft …" })).toBeDisabled();
+    const busy = await screen.findByRole("button", { name: "Anmeldung läuft …" });
+    expect(busy).toBeDisabled();
+    expect(busy).toHaveAttribute("aria-busy", "true");
     finish({ authRequired: true, user: null });
     await screen.findByRole("button", { name: "Mit Microsoft anmelden" });
   });
@@ -126,6 +128,24 @@ describe("LoginGate", () => {
   ])("shows a load error (%s)", async (reason, text) => {
     gate(fakeApi({ loadSession: vi.fn(() => Promise.reject(reason)) }));
     expect(await screen.findByRole("alert")).toHaveTextContent(text);
+  });
+
+  it("retries a failed load and forgets the old message", async () => {
+    let finish: (session: AuthSession) => void = () => undefined;
+    const api = fakeApi({
+      loadSession: vi
+        .fn<AuthApi["loadSession"]>()
+        .mockRejectedValueOnce(new Error("kaputt"))
+        .mockImplementationOnce(() => new Promise<AuthSession>((resolve) => (finish = resolve))),
+    });
+    const { store } = gate(api);
+    const retry = await screen.findByRole("button", { name: "Erneut versuchen" });
+    fireEvent.click(retry);
+    expect(retry).toBeDisabled();
+    expect(retry).toHaveAttribute("aria-busy", "true");
+    finish({ authRequired: false, user: null });
+    expect(await screen.findByText("ohne Anmeldung")).toBeInTheDocument();
+    expect(libState(store).auth.message).toBeNull();
   });
 
   it("aborts the request on unmount without showing an error", async () => {

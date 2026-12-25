@@ -68,4 +68,34 @@ describe("Button", () => {
     await userEvent.click(screen.getByRole("button"));
     expect(onClick).toHaveBeenCalledOnce();
   });
+
+  it("shows loading, stays focusable and neither calls its handler nor submits", async () => {
+    const onClick = vi.fn();
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" loading onClick={onClick}>
+          Speichern
+        </Button>
+      </form>,
+    );
+    const button = screen.getByRole("button", { name: "Speichern" });
+    expect(button).toHaveClass("button-loading");
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).not.toBeDisabled();
+    await userEvent.click(button);
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(button).toHaveFocus();
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("leaves the busy attributes of the app alone while not loading", () => {
+    render(<Button aria-busy="true">X</Button>);
+    expect(screen.getByRole("button")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button")).not.toHaveAttribute("aria-disabled");
+    expect(screen.getByRole("button")).not.toHaveClass("button-loading");
+  });
 });
