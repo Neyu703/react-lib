@@ -73,7 +73,7 @@
     --green: #30d158;
     --orange: #ff9f0a;
     --red: #ff453a;
-    --on-tint: #ffffff;
+    --on-tint: #000000;
     --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5);
   }
 }

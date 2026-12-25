@@ -98,7 +98,7 @@
     padding: 0 20px;
     border-radius: var(--radius-control);
     background: var(--tint);
-    color: #ffffff;
+    color: var(--on-tint);
     transition: opacity 0.15s ease;
 
     &:active {
