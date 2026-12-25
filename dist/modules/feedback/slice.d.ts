@@ -1,3 +1,4 @@
+import { type PayloadAction } from "@reduxjs/toolkit";
 import type { FeedbackItem, FeedbackMessage } from "./types.js";
 export interface FeedbackState {
     /** Id for the next banner or toast; shared by both lists so an id is unique in the store. */
@@ -7,5 +8,10 @@ export interface FeedbackState {
     /** Toasts are short notices, oldest first. */
     toasts: FeedbackItem[];
 }
-export declare const showBanner: import("@reduxjs/toolkit").ActionCreatorWithPayload<FeedbackMessage, "feedback/showBanner">, dismissBanner: import("@reduxjs/toolkit").ActionCreatorWithPayload<number, "feedback/dismissBanner">, showToast: import("@reduxjs/toolkit").ActionCreatorWithPayload<FeedbackMessage, "feedback/showToast">, dismissToast: import("@reduxjs/toolkit").ActionCreatorWithPayload<number, "feedback/dismissToast">;
+export declare const { showBanner, dismissBanner, showToast, dismissToast }: import("@reduxjs/toolkit").CaseReducerActions<{
+    showBanner: (state: import("@reduxjs/toolkit").WritableNonArrayDraft<FeedbackState>, { payload }: PayloadAction<FeedbackMessage>) => void;
+    dismissBanner: (state: import("@reduxjs/toolkit").WritableNonArrayDraft<FeedbackState>, { payload }: PayloadAction<number>) => void;
+    showToast: (state: import("@reduxjs/toolkit").WritableNonArrayDraft<FeedbackState>, { payload }: PayloadAction<FeedbackMessage>) => void;
+    dismissToast: (state: import("@reduxjs/toolkit").WritableNonArrayDraft<FeedbackState>, { payload }: PayloadAction<number>) => void;
+}, "feedback">;
 export declare const feedbackReducer: import("@reduxjs/toolkit").Reducer<FeedbackState>;
