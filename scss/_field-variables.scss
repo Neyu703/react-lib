@@ -1,3 +1,4 @@
+@use "motion" as *;
 $control-height: 34px;
 
 // The round icon button inside a date or time input.
@@ -17,6 +18,7 @@ $control-height: 34px;
 
 // The floating card of the date, week and time pickers.
 @mixin popover-surface($width) {
+  @include popover-enter;
   position: fixed;
   z-index: 3000;
   width: $width;

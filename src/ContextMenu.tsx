@@ -66,8 +66,12 @@ export function ContextMenu({ x, y, onClose, title, id, titleId, className, chil
 
   useLayoutEffect(() => {
     const element = ref.current as HTMLDivElement;
-    element.style.left = `${Math.max(0, Math.min(x, window.innerWidth - element.offsetWidth))}px`;
-    element.style.top = `${Math.max(0, Math.min(y, window.innerHeight - element.offsetHeight))}px`;
+    const left = Math.max(0, Math.min(x, window.innerWidth - element.offsetWidth));
+    const top = Math.max(0, Math.min(y, window.innerHeight - element.offsetHeight));
+    element.style.left = `${left}px`;
+    element.style.top = `${top}px`;
+    // it grows out of the click point, also when the window edge moved it
+    element.style.transformOrigin = `${x - left}px ${y - top}px`;
   }, [x, y]);
 
   return (

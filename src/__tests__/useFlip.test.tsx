@@ -103,6 +103,8 @@ describe("useFlip", () => {
       { opacity: 1, transform: "none" },
       { opacity: 0, transform: "scale(0.92)" },
     ]); // a is gone
+    // leaving is shorter than arriving and does not ease in
+    expect(animate.mock.calls.at(-1)?.[1]).toEqual({ duration: 150, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
     const ghost = container.querySelector(".flip-ghost") as HTMLElement;
     expect(ghost).toHaveTextContent("a");
     expect(ghost.style.position).toBe("absolute");

@@ -84,3 +84,9 @@ label.float {
     transform 0.12s,
     font-size 0.12s;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .float-label {
+    transition: none;
+  }
+}
