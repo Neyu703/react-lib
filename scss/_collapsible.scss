@@ -103,3 +103,12 @@
   outline: 2px solid var(--tint);
   outline-offset: 2px;
 }
+
+// Touch: the arrow stays 24px, its target is 44px
+@media (pointer: coarse) {
+  :where(.collapsible-toggle)::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+}

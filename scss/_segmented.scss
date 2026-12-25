@@ -75,3 +75,9 @@ $gap: 4px;
 @media (forced-colors: active) {
   .segmented button[aria-pressed="true"] { outline: 1px solid Highlight; outline-offset: -2px; }
 }
+
+@media (pointer: coarse) {
+  .segmented button {
+    min-height: 44px;
+  }
+}

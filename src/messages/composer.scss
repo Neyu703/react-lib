@@ -244,3 +244,20 @@
     transform: rotate(360deg);
   }
 }
+
+// Touch: the tools stay 28px, their targets are 44px; the wider gap keeps them apart
+@media (pointer: coarse) {
+  .message-composer__toolbar {
+    gap: 16px;
+  }
+
+  .message-composer__tool {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+    }
+  }
+}

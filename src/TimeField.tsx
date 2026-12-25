@@ -41,7 +41,7 @@ export function TimeField({ value, onChange, name, required, id, disabled }: Tim
     if (!open && rootRef.current) {
       const rect = rootRef.current.getBoundingClientRect();
       setPosition({
-        top: Math.min(rect.bottom + 6, window.innerHeight - 270),
+        top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 270)),
         left: Math.min(rect.left, window.innerWidth - 220),
       });
       const [hour = 0, minute = 0] = TIME.test(value) ? value.split(":").map(Number) : [0, 0];
