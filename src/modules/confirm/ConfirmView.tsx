@@ -14,6 +14,8 @@ export function ConfirmView({
       windowTitle="Bestätigen"
       open
       exempt
+      labelledBy="confirm-title"
+      describedBy="confirm-text"
       onClose={() => done(false)}
       className={preview ? "with-preview" : undefined}
     >

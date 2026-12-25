@@ -27,6 +27,13 @@ describe("ConfirmView", () => {
     expect(document.getElementById("confirm-preview")).toBeNull();
   });
 
+  it("names and describes the dialog by title and text", () => {
+    open();
+    const dialog = document.getElementById("confirm-dialog");
+    expect(dialog).toHaveAccessibleName("Löschen?");
+    expect(dialog).toHaveAccessibleDescription("Wirklich löschen?");
+  });
+
   it("answers yes", () => {
     const done = open();
     fireEvent.click(screen.getByRole("button", { name: "Ja, löschen" }));

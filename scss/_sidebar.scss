@@ -1,3 +1,4 @@
+@use "mixins" as *;
 // Collapsible side navigation (Sidebar plus a vertical Tabs inside). Widths: --sidebar-width / --sidebar-width-collapsed.
 .sidebar {
   flex: none;
@@ -101,11 +102,13 @@
   width: var(--sidebar-width-collapsed, 56px);
 
   .tab {
+    position: relative;
     justify-content: center;
     padding: 0;
 
+    // out of sight, still the accessible name of the tab
     > span {
-      display: none;
+      @include hidden-visually;
     }
   }
 }

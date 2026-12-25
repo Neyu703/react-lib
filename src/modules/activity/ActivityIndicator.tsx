@@ -12,7 +12,10 @@ export function ActivityIndicator() {
   const slow = newest.slow ? " (antwortet langsam)" : "";
   return (
     <span className="activity-indicator" role="status">
-      {`${newest.label} … ${seconds} s${slow}${others}`}
+      {`${newest.label} … `}
+      {/* the ticking seconds are not announced every second */}
+      <span aria-hidden="true">{`${seconds} s`}</span>
+      {`${slow}${others}`}
     </span>
   );
 }

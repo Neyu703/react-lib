@@ -44,6 +44,8 @@ export function PaletteSelect({
 }: PaletteSelectProps) {
   useSystemDark(); // the list shows the colours of the effective mode
   const [open, setOpen] = useState(false);
+  // set when the list was opened by keyboard: the current palette then takes the focus
+  const [focusList, setFocusList] = useState(false);
   const wrapper = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const resolved = effectiveMode(mode);
@@ -57,7 +59,21 @@ export function PaletteSelect({
     onChange(id);
     reactLibHandlers().saveTheme({ mode, palette: id });
     close(id);
+    button.current?.focus();
   };
+  const show = (keyboard: boolean): void => {
+    setFocusList(keyboard);
+    setOpen(true);
+  };
+  const options = (): HTMLElement[] => [...(wrapper.current as HTMLSpanElement).querySelectorAll<HTMLElement>("[data-palette]")];
+  const focusCurrent = (): void => {
+    const all = options();
+    (all.find((entry) => entry.getAttribute("aria-selected") === "true") ?? all[0])?.focus();
+  };
+
+  useEffect(() => {
+    if (open && focusList) focusCurrent();
+  }, [open, focusList]);
   const optionOf = (target: EventTarget): HTMLElement | null =>
     (target as Element).closest<HTMLElement>("[data-palette]");
 
@@ -68,6 +84,7 @@ export function PaletteSelect({
     };
     const onKey = (event: globalThis.KeyboardEvent): void => {
       if (event.key === "Escape") {
+        event.preventDefault();
         close();
         button.current?.focus();
       }
@@ -86,21 +103,46 @@ export function PaletteSelect({
   };
   const onKeyDown = (event: KeyboardEvent): void => {
     const option = optionOf(event.target);
-    if (event.key === "Enter" && option?.dataset.palette) pick(option.dataset.palette);
-    const sibling =
-      event.key === "ArrowDown"
-        ? option?.nextElementSibling
-        : event.key === "ArrowUp"
-          ? option?.previousElementSibling
-          : null;
-    if (sibling instanceof HTMLElement) {
-      sibling.focus();
+    if ((event.key === "Enter" || event.key === " ") && option?.dataset.palette) {
+      event.preventDefault();
+      pick(option.dataset.palette);
+      return;
+    }
+    const all = options();
+    const target =
+      event.key === "ArrowDown" ? option?.nextElementSibling
+      : event.key === "ArrowUp" ? option?.previousElementSibling
+      : event.key === "Home" ? all[0]
+      : event.key === "End" ? all[all.length - 1]
+      : null;
+    if (target instanceof HTMLElement) {
+      target.focus();
       event.preventDefault();
     }
   };
+  const onWrapperKeyDown = (event: KeyboardEvent): void => {
+    if (!open) return;
+    if (event.key === "Tab") {
+      // back to the button first, so that Tab goes on from there and not from the vanishing list
+      button.current?.focus();
+      close();
+    } else if (event.key === "Escape") {
+      // a surrounding dialog stays open
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      button.current?.focus();
+    }
+  };
+  const onButtonKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    if (open) focusCurrent();
+    else show(true);
+  };
 
   return (
-    <span className="palette-select" ref={wrapper}>
+    <span className="palette-select" ref={wrapper} onKeyDown={onWrapperKeyDown}>
       <button
         className="palette-button"
         type="button"
@@ -108,7 +150,9 @@ export function PaletteSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         title={title}
-        onClick={() => (open ? close() : setOpen(true))}
+        // a click without pointer (detail 0) comes from Enter or Space
+        onClick={(event) => (open ? close() : show(event.detail === 0))}
+        onKeyDown={onButtonKeyDown}
       >
         {`${buttonLabel}${nameOf(findPalette(palette, palettes))} ▾`}
       </button>

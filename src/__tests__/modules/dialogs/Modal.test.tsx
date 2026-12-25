@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { InfoTip } from "../../../InfoTip.js";
 import { Modal } from "../../../modules/dialogs/Modal.js";
 import {
   dialogBoxesLoaded,
@@ -676,5 +677,39 @@ describe("Modal focus", () => {
     renderWithLibStore(modal({ onClose }), store);
     fireEvent.focus(window);
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe("Modal focus on opening", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Like a browser, `showModal` focuses the first element. */
+  const focusOnShow = () =>
+    vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function show(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+      this.querySelector<HTMLElement>("[tabindex], button")?.focus();
+    });
+
+  it("moves it from an InfoTip, which would open by itself, to the first control", () => {
+    focusOnShow();
+    renderWithLibStore(
+      <Modal id="tip" windowTitle="x" open onClose={vi.fn()}>
+        <InfoTip>Hilfe</InfoTip>
+        <button>Erster</button>
+      </Modal>,
+    );
+    expect(screen.getByRole("button", { name: "Erster" })).toHaveFocus();
+  });
+
+  it("leaves any other first element focused", () => {
+    focusOnShow();
+    renderWithLibStore(
+      <Modal id="plain" windowTitle="x" open onClose={vi.fn()} describedBy="d">
+        <button>Erster</button>
+        <p id="d">Beschreibung</p>
+      </Modal>,
+    );
+    expect(screen.getByRole("button", { name: "Erster" })).toHaveFocus();
+    expect(document.getElementById("plain")).toHaveAccessibleDescription("Beschreibung");
   });
 });

@@ -21,11 +21,23 @@ export function TimeField({ value, onChange, name, required, id, disabled }: Tim
   const [draft, setDraft] = useState({ hour: 0, minute: 0 });
   const rootRef = useRef<HTMLSpanElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const byKeyboard = useRef(false);
+  // Opened by keyboard, the hour wheel takes the focus; whenever the popover closes with the focus inside, the input gets it back
+  const popover = useCallback((node: HTMLDivElement) => {
+    popoverRef.current = node;
+    if (byKeyboard.current) node.querySelector<HTMLElement>('[role="spinbutton"]')?.focus({ preventScroll: true });
+    return () => {
+      if (node.contains(node.ownerDocument.activeElement)) inputRef.current?.focus({ preventScroll: true });
+      popoverRef.current = null;
+    };
+  }, []);
 
   const close = useCallback(() => setOpen(false), []);
   useDismiss(open, close, rootRef, popoverRef);
 
-  const toggle = (): void => {
+  const toggle = (keyboard = false): void => {
+    byKeyboard.current = keyboard;
     if (!open && rootRef.current) {
       const rect = rootRef.current.getBoundingClientRect();
       setPosition({
@@ -53,15 +65,17 @@ export function TimeField({ value, onChange, name, required, id, disabled }: Tim
         name={name}
         disabled={disabled}
         required={required}
+        ref={inputRef}
         readOnly
+        aria-haspopup="dialog"
         placeholder=" "
         autoComplete="off"
         value={value}
-        onClick={toggle}
+        onClick={() => toggle()}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown") {
             event.preventDefault();
-            if (!open) toggle();
+            if (!open) toggle(true);
           }
         }}
       />
@@ -72,7 +86,7 @@ export function TimeField({ value, onChange, name, required, id, disabled }: Tim
         disabled={disabled}
         aria-label="Uhrzeit wählen"
         aria-expanded={open}
-        onClick={toggle}
+        onClick={() => toggle()}
       >
         <svg
           viewBox="0 0 16 16"
@@ -99,7 +113,7 @@ export function TimeField({ value, onChange, name, required, id, disabled }: Tim
       </button>
       {open ? (
         <div
-          ref={popoverRef}
+          ref={popover}
           className="time-popover"
           role="dialog"
           aria-label="Uhrzeit wählen"

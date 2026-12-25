@@ -19,7 +19,10 @@ export function WizardSteps({
           className={at === current ? "current" : at < current ? "done" : undefined}
           aria-current={at === current ? "step" : undefined}
         >
-          <span>{title}</span>
+          <span>
+            {title}
+            {at < current ? <span className="visually-hidden"> erledigt</span> : null}
+          </span>
         </li>
       ))}
     </ol>
