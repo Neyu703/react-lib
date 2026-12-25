@@ -122,6 +122,39 @@ $muted: var(--label-secondary);
   }
 }
 
+// the whole row selects; the button is the same choice for the keyboard
+.admin-pick {
+  min-height: 24px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+
+  &:active {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 1px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.admin-build-state {
+  margin-left: 8px;
+  font-size: 12px;
+}
+
 .admin-actions {
   display: flex;
   flex-direction: column;

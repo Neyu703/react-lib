@@ -514,8 +514,8 @@ Die App lädt beide Antworten, registriert `startUpdate` und `openTab` in ihrer 
 | `senderStorageKey` | `localStorage`-Schlüssel des Absendernamens. |
 | `needsLogin` | Erkennt am Fehlertext „nicht angemeldet“; das Panel setzt dann `needsLogin` (die App zeigt „Anmelden“, danach `signedIn()`). |
 
-- `<AdminConsole panel composer actionsHeading? >` zeigt Statusleiste, Sitzungstabelle (Idle-Spalte nur, wenn der Server `idleSince` meldet) und Aktionen (Nachricht, Update anfordern, Server aktualisieren, je mit Rückfrage). `children` folgen unter den Aktionen, sobald der Status bekannt ist. `composer` zeichnet den Editor, z. B. `(props) => <MessageComposer {...props} locale="en" />` aus `./messages`.
-- `<AdminLog panel canClear? />` zeigt das Log mit Filter, Stufe und Pause; neuere Zeilen einer Idle-Gruppe (`group`, `count`) ersetzen die angezeigte. Filter und Pause stehen im Panel (`useAdminPanel(panel)`), eine App kann die Abfrage bei Pause anhalten.
+- `<AdminConsole panel composer actionsHeading? >` zeigt Statusleiste, Sitzungstabelle (Auswahl per Zeile oder Tastatur, Build-Stand als Wort, Idle-Spalte nur, wenn der Server `idleSince` meldet) und Aktionen (Nachricht, Update anfordern, Server aktualisieren, je mit Rückfrage). `children` folgen unter den Aktionen, sobald der Status bekannt ist. `composer` zeichnet den Editor, z. B. `(props) => <MessageComposer {...props} locale="en" />` aus `./messages`.
+- `<AdminLog panel canClear? />` zeigt das Log mit Filter, Stufe und Pause, folgt dem Ende, ohne die Seite zu scrollen; neuere Zeilen einer Idle-Gruppe (`group`, `count`) ersetzen die angezeigte. Filter und Pause stehen im Panel (`useAdminPanel(panel)`), eine App kann die Abfrage bei Pause anhalten.
 
 ### Rückmeldungen (Banner, Toast)
 

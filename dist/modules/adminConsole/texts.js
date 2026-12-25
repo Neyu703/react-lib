@@ -1,7 +1,16 @@
 import { durationText } from "../../format.js";
+/** The prefix only once: some servers already send their connection errors with it. */
+const prefixed = (prefix, error) => error.startsWith(prefix) ? error : `${prefix} ${error}`;
+const GERMAN_BUILD_STATES = {
+    newest: "neueste",
+    old: "alt",
+    stale: "veraltet",
+    source: "Quellcode",
+    unknown: "unbekannt",
+};
 const english = {
     loading: "Loading …",
-    notReachable: (error) => `Not reachable: ${error}`,
+    notReachable: (error) => prefixed("Not reachable:", error),
     api: "API",
     versionLine: (environment, version) => `${environment}, version ${version}`,
     uptime: "Uptime",
@@ -19,6 +28,7 @@ const english = {
         idle: "Idle",
     },
     updating: " (updating …)",
+    buildState: (buildClass) => buildClass,
     seenAgo: (duration) => `${duration} ago`,
     idleSince: (duration) => `since ${duration}`,
     actions: "Actions",
@@ -26,6 +36,7 @@ const english = {
     allTargets: "All instances",
     disconnected: (account) => `${account} (disconnected)`,
     sender: "Sender",
+    senderLabel: "From",
     senderPlaceholder: "your account",
     requestUpdate: "Request update",
     requestUpdateConfirm: (label) => `Ask ${label} to update?`,
@@ -69,7 +80,7 @@ const germanDuration = (seconds) => {
 };
 const german = {
     loading: "Lade Status …",
-    notReachable: (error) => `Keine Verbindung zur API: ${error}`,
+    notReachable: (error) => prefixed("Keine Verbindung zur API:", error),
     api: "API",
     versionLine: (environment, version) => `${environment}, Version ${version}`,
     uptime: "Laufzeit",
@@ -87,6 +98,7 @@ const german = {
         idle: "Idle",
     },
     updating: " (aktualisiert sich …)",
+    buildState: (buildClass) => GERMAN_BUILD_STATES[buildClass],
     seenAgo: (duration) => `vor ${duration}`,
     idleSince: (duration) => `seit ${duration}`,
     actions: "Aktionen",
@@ -94,6 +106,7 @@ const german = {
     allTargets: "Alle Instanzen",
     disconnected: (account) => `${account} (nicht verbunden)`,
     sender: "Absender",
+    senderLabel: "Von",
     senderPlaceholder: "Absender (leer = dein Konto)",
     requestUpdate: "Update anfordern",
     requestUpdateConfirm: (label) => `Update bei ${label} anfordern?`,

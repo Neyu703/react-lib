@@ -440,7 +440,6 @@ describe("AdminConsole", () => {
       }),
     );
     show(store, {}, true);
-    expect(scrollIntoView).toHaveBeenCalled();
     expect(screen.getByText("4 / 4")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Log" })).toHaveAttribute("tabindex", "0");
     expect(screen.getByText("[Build 1.2]")).toBeInTheDocument();
@@ -461,15 +460,47 @@ describe("AdminConsole", () => {
     expect(screen.getByText("0 / 0")).toBeInTheDocument();
   });
 
-  it("works when the browser cannot scroll an element into view and without a clear button", () => {
-    const original = Element.prototype.scrollIntoView;
-    // @ts-expect-error simulating an environment without the method
-    Element.prototype.scrollIntoView = undefined;
+  it("scrolls only the log lines to their end, not while paused", () => {
+    const height = vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(500);
     const store = createTestStore();
-    patch(store, { status: status() });
+    patch(store, { status: status(), log: [line()] });
     const { AdminLog } = createAdminConsole({ api, senderStorageKey: "sender" });
     renderWithLibStore(<AdminLog panel="p" />, store);
+    const lines = screen.getByRole("region", { name: "Log" });
+    expect(lines.scrollTop).toBe(500);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    lines.scrollTop = 10;
+    patch(store, { paused: true });
+    patch(store, { log: [line(), line({ id: 2 })] });
+    expect(lines.scrollTop).toBe(10);
     expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
-    Element.prototype.scrollIntoView = original;
+    height.mockRestore();
+  });
+
+  it("selects a session with a button and names the build state", () => {
+    const store = createTestStore();
+    patch(store, {
+      status: status({
+        sessions: [
+          session(),
+          session({ account: "bob@x", user: "Bob", buildClass: "unknown", computer: "PC2" }),
+        ],
+      }),
+    });
+    show(store);
+    const pick = screen.getByRole("button", { name: "Ann" });
+    expect(pick).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(pick);
+    expect(pick).toHaveAttribute("aria-pressed", "true");
+    expect(document.querySelectorAll(".admin-build-state")).toHaveLength(1);
+    expect(screen.getByText("From")).toBeInTheDocument();
+  });
+
+  it("does not repeat the prefix of a connection error and translates the build states", () => {
+    const { en, de } = ADMIN_TEXTS;
+    expect(en.notReachable("Not reachable: timeout")).toBe("Not reachable: timeout");
+    expect(de.notReachable("Keine Verbindung zur API: x")).toBe("Keine Verbindung zur API: x");
+    expect(en.buildState("stale")).toBe("stale");
+    expect(de.buildState("stale")).toBe("veraltet");
   });
 });

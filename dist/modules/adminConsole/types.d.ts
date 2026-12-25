@@ -103,6 +103,10 @@ export interface AdminTexts {
     allTargets: string;
     disconnected: (account: string) => string;
     sender: string;
+    /** Visible label in front of the sender field. */
+    senderLabel: string;
+    /** Word behind the build number for a build class other than `unknown`. */
+    buildState: (buildClass: AdminBuildClass) => string;
     senderPlaceholder: string;
     requestUpdate: string;
     requestUpdateConfirm: (label: string) => string;

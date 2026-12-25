@@ -112,9 +112,25 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
                     className={session.account === target ? "selected" : ""}
                     onClick={() => onTarget(session.account)}
                   >
-                    <td className={`admin-build-${session.buildClass}`}>{session.user}</td>
+                    <td className={`admin-build-${session.buildClass}`}>
+                      {/* the click bubbles to the row; the button makes the choice reachable by keyboard */}
+                      <button
+                        type="button"
+                        className="admin-pick"
+                        aria-pressed={session.account === target}
+                      >
+                        {session.user}
+                      </button>
+                    </td>
                     <td>{session.computer}</td>
-                    <td>{session.build || "-"}</td>
+                    <td>
+                      {session.build || "-"}
+                      {session.buildClass && session.buildClass !== "unknown" && (
+                        <span className={`admin-build-state admin-build-${session.buildClass}`}>
+                          {texts.buildState(session.buildClass)}
+                        </span>
+                      )}
+                    </td>
                     <td>
                       {texts.duration(now - session.started)}
                       {session.updating ? texts.updating : ""}
@@ -185,6 +201,7 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
               ...sessions.map((session) => [session.account, session.account] as const),
             ]}
           />
+          <span className="admin-field">{texts.senderLabel}</span>
           <input
             className="admin-sender"
             type="text"
@@ -266,9 +283,10 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
       () => log.filter((entry) => matchesLogFilter(entry, filterText, level)),
       [log, filterText, level],
     );
-    const end = useRef<HTMLDivElement>(null);
+    const lines = useRef<HTMLDivElement>(null);
+    // not scrollIntoView: that scrolls every scrollable ancestor too and pushes the status out of sight
     useEffect(() => {
-      if (!paused) end.current?.scrollIntoView?.({ block: "end" });
+      if (!paused && lines.current) lines.current.scrollTop = lines.current.scrollHeight;
     }, [shown, paused]);
     return (
       <section className="admin-log">
@@ -304,7 +322,7 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
           </span>
         </div>
         {error ? <Notice tone="error">{texts.notReachable(error)}</Notice> : null}
-        <div className="admin-lines" role="region" aria-label={texts.log} tabIndex={0}>
+        <div ref={lines} className="admin-lines" role="region" aria-label={texts.log} tabIndex={0}>
           {shown.map((entry) => {
             const build = `admin-build-${entry.buildClass || "unknown"}`;
             return (
@@ -326,7 +344,6 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
               </div>
             );
           })}
-          <div ref={end} />
         </div>
       </section>
     );
