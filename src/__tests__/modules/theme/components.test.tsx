@@ -119,6 +119,67 @@ describe("PaletteSelect", () => {
   const option = (id: string) =>
     document.querySelector<HTMLElement>(`[data-palette="${id}"]`) as HTMLElement;
 
+  const button = () => screen.getByRole("button");
+  const current = () => option("nord");
+  const all = () => [...document.querySelectorAll<HTMLElement>("[data-palette]")];
+  const active = () => document.activeElement as Element;
+
+  it.each(["ArrowDown", "ArrowUp"])("opens with %s on the button, on the current palette", (key) => {
+    stubSystem(false);
+    setup();
+    expect(fireEvent.keyDown(button(), { key })).toBe(false);
+    expect(current()).toHaveFocus();
+    // already open: the arrow leads back into the list
+    act(() => button().focus());
+    fireEvent.keyDown(button(), { key });
+    expect(current()).toHaveFocus();
+  });
+
+  it("moves the focus into the list on a keyboard click, not on a mouse click", () => {
+    stubSystem(false);
+    setup();
+    fireEvent.click(button(), { detail: 1 });
+    expect(current()).not.toHaveFocus();
+    fireEvent.click(button());
+    fireEvent.click(button(), { detail: 0 });
+    expect(current()).toHaveFocus();
+  });
+
+  it("falls back to the first palette when the current one is unknown", () => {
+    stubSystem(false);
+    setup({ palette: "gone" });
+    fireEvent.keyDown(button(), { key: "ArrowDown" });
+    expect(all()[0]).toHaveFocus();
+  });
+
+  it("moves with Home and End and picks with Space, then returns to the button", () => {
+    stubSystem(false);
+    const { onChange } = setup();
+    fireEvent.keyDown(button(), { key: "ArrowDown" });
+    fireEvent.keyDown(active(), { key: "End" });
+    expect(all().at(-1)).toHaveFocus();
+    fireEvent.keyDown(active(), { key: "Home" });
+    expect(all()[0]).toHaveFocus();
+    const first = all()[0]?.dataset.palette;
+    expect(fireEvent.keyDown(active(), { key: " " })).toBe(false);
+    expect(onChange).toHaveBeenCalledWith(first);
+    expect(button()).toHaveFocus();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it.each(["Tab", "Escape"])("closes on %s and leaves the focus on the button", (key) => {
+    stubSystem(false);
+    setup();
+    fireEvent.keyDown(button(), { key: "ArrowDown" });
+    fireEvent.keyDown(active(), { key: "x" });
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    // Tab goes on to the next control, Escape is used up
+    expect(fireEvent.keyDown(active(), { key })).toBe(key === "Tab");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(button()).toHaveFocus();
+    expect(fireEvent.keyDown(button(), { key: "Tab" })).toBe(true);
+  });
+
   it("shows the palette name on the button and the list only when open", () => {
     stubSystem(false);
     setup();

@@ -109,13 +109,22 @@
   position: relative;
   display: inline-flex;
 
-  &:hover .color-custom-remove {
-    display: block;
+  @media (hover: hover) {
+    &:hover .color-custom-remove {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  &:focus-within .color-custom-remove {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
 .color-custom-remove {
-  display: none;
+  opacity: 0;
+  pointer-events: none;
   position: absolute;
   top: -5px;
   right: -5px;
@@ -129,6 +138,18 @@
   background: var(--bg-card);
   border: 1px solid var(--separator);
   color: var(--label);
+
+  &:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 1px;
+  }
+}
+
+@media (hover: none) {
+  .color-custom-item .color-custom-remove {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 .color-add {
@@ -183,6 +204,12 @@
   border-radius: 0 6px 6px 0;
   background-image:
     linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+}
+
+.color-area:focus-visible,
+.color-hue:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
 }
 
 .color-hue {

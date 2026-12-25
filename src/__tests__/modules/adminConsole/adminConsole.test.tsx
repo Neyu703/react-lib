@@ -319,7 +319,7 @@ describe("AdminConsole", () => {
   it("shows loading, the error or nothing while the status is unknown", () => {
     const store = createTestStore();
     const view = show(store);
-    expect(screen.getByText("Loading …")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading …");
     patch(store, { error: "offline" });
     expect(screen.getByText("Not reachable: offline")).toBeInTheDocument();
     patch(store, { needsLogin: true });
@@ -395,7 +395,7 @@ describe("AdminConsole", () => {
       expect(api.message).toHaveBeenCalledWith("p", "", { text: "hi", sender: "Boss" }),
     );
     expect(localStorage.getItem("sender")).toBe("Boss");
-    await waitFor(() => expect(screen.getByText("Delivered to: ann@x")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Delivered to: ann@x")).toHaveAttribute("role", "status"));
   });
 
   it("asks before updating and runs the confirmed action", async () => {
@@ -442,6 +442,7 @@ describe("AdminConsole", () => {
     show(store, {}, true);
     expect(scrollIntoView).toHaveBeenCalled();
     expect(screen.getByText("4 / 4")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Log" })).toHaveAttribute("tabindex", "0");
     expect(screen.getByText("[Build 1.2]")).toBeInTheDocument();
     expect(screen.getByText("idle x3")).toBeInTheDocument();
     fireEvent.change(screen.getByRole("combobox", { name: "Level" }), {

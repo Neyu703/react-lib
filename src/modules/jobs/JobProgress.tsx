@@ -74,6 +74,7 @@ export function JobProgress() {
       >
         <progress
           id="job-bar"
+          aria-labelledby="job-title"
           max={100}
           value={value}
         />

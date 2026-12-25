@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useCallback, useState, type CSSProperties } from "react";
 import { Button } from "../../Button.js";
 import { InfoTip } from "../../InfoTip.js";
 import { Switch } from "../../Switch.js";
@@ -116,6 +116,8 @@ export function ChangelogDialog({
     if (last && last.date === entry.date) last.entries.push(entry);
     else days.push({ date: entry.date, entries: [entry] });
   });
+  // a real attribute, set before the dialog opens, so that the InfoTip in the title does not get the first focus
+  const initialFocus = useCallback((button: HTMLButtonElement | null) => button?.setAttribute("autofocus", ""), []);
   const openTab = (tab: string) => {
     onClose(hidden);
     reactLibHandlers().openTab(tab);
@@ -155,6 +157,7 @@ export function ChangelogDialog({
               Nicht nochmal anzeigen
             </Switch>
             <Button
+              ref={initialFocus}
               type="submit"
               variant="primary"
             >

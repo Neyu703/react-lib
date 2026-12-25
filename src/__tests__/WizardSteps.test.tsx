@@ -13,6 +13,13 @@ describe("WizardSteps", () => {
     expect(screen.getByRole("list")).toHaveAttribute("id", "w");
   });
 
+  it("says of a finished step that it is done", () => {
+    render(<WizardSteps steps={["Eins", "Zwei"]} current={1} />);
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent("Eins erledigt");
+    expect(items[1]).not.toHaveTextContent("erledigt");
+  });
+
   it("renders without id and with all steps open before the first", () => {
     render(<WizardSteps steps={["Eins", "Zwei"]} current={-1} />);
     expect(screen.getByRole("list")).not.toHaveAttribute("id");

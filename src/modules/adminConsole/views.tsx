@@ -218,7 +218,7 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
             </>
           )}
         </div>
-        {result ? <p className="admin-result">{result}</p> : null}
+        {result ? <p className="admin-result" role="status">{result}</p> : null}
         {error ? <Notice tone="error">{error}</Notice> : null}
       </section>
     );
@@ -230,7 +230,7 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
     const [target, setTarget] = useState(ADMIN_ALL);
     if (status === null) {
       return (
-        <p className="admin-hint">
+        <p className="admin-hint" role="status">
           {needsLogin ? "" : error ? texts.notReachable(error) : texts.loading}
         </p>
       );
@@ -302,7 +302,7 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
           </span>
         </div>
         {error ? <Notice tone="error">{texts.notReachable(error)}</Notice> : null}
-        <div className="admin-lines">
+        <div className="admin-lines" role="region" aria-label={texts.log} tabIndex={0}>
           {shown.map((entry) => {
             const build = `admin-build-${entry.buildClass || "unknown"}`;
             return (

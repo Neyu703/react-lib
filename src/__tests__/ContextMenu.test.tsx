@@ -188,3 +188,24 @@ describe("ContextMenu keyboard", () => {
     expect(elsewhere).toHaveFocus();
   });
 });
+
+describe("ContextMenu name and Escape", () => {
+  it("is named by its title, with an own id when the app gives none", () => {
+    render(
+      <ContextMenu x={0} y={0} onClose={vi.fn()} title="Eintrag">
+        <button role="menuitem">Eins</button>
+      </ContextMenu>,
+    );
+    expect(screen.getByRole("menu")).toHaveAccessibleName("Eintrag");
+  });
+
+  it("keeps Escape to itself, so a surrounding dialog stays open", () => {
+    const outer = vi.fn();
+    document.addEventListener("keydown", outer);
+    const onClose = open();
+    expect(fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" })).toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(outer).not.toHaveBeenCalled();
+    document.removeEventListener("keydown", outer);
+  });
+});

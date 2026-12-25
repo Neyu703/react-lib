@@ -1,3 +1,4 @@
+@use "mixins" as *;
 .wizard-steps {
   flex: 1 1 auto;
   display: flex;
@@ -69,7 +70,11 @@
 }
 
 @media (max-width: 700px) {
-  .wizard-steps li > span {
-    display: none;
+  .wizard-steps li {
+    position: relative;
+
+    > span {
+      @include hidden-visually;
+    }
   }
 }
