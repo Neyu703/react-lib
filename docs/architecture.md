@@ -34,7 +34,7 @@ Für den Einbau zuerst die [Anwendungsübersicht mit Beispielen](../README.md#ei
 
 1. `pnpm add github:Neyu703/react-lib#<Tag>` (Tags: `v0.5.2` stabil, `v0.5.0-rc.N` Vorabversion). Optional `pnpm add @reduxjs/toolkit react-redux` (Peers).
 2. Store: `{ [REACT_LIB_STATE_KEY]: reactLibReducer }` zu den eigenen Reducern. Ein Store für die ganze App, auch für das Anmelde-Gate.
-3. SCSS: `@use "@neyu703/react-lib/scss/base";` (Tokens, Reset) und `@use "@neyu703/react-lib/scss/styles";` vor den App-Stilen. Bei eigener Palette die benötigten Lib-Tokens auf die App-Variablen abbilden, etwa `--tint`, `--label-secondary`, `--bg-card` und für Statusanzeigen `--green`, `--orange`, `--red`. EXEBuilder bindet die Komponentenstile per SCSS ein und mappt die Farben in `frontend/src/styles/_tokens.scss`. Planner lädt die gebauten Komponentenstile in `main.tsx` vor dem eigenen SCSS. RenameTool begrenzt die Komponentenstile vorerst auf seine React-Bereiche.
+3. SCSS: `@use "@neyu703/react-lib/scss/base";` (Tokens, Reset) und `@use "@neyu703/react-lib/scss/styles";` vor den App-Stilen. Bei eigener Palette die benötigten Lib-Tokens auf die App-Variablen abbilden, etwa `--tint`, `--label-secondary`, `--bg-card` und für Statusanzeigen `--green`, `--orange`, `--red`. Ignition bindet die Komponentenstile per SCSS ein und mappt die Farben in `frontend/src/styles/_tokens.scss`. Planner lädt die gebauten Komponentenstile in `main.tsx` vor dem eigenen SCSS. RenameTool begrenzt die Komponentenstile vorerst auf seine React-Bereiche.
 4. `configureReactLib({ ... })` **einmal mit allen Handlern** aufrufen: der Aufruf ersetzt alle Handler. Muss das Anmelde-Gate vorher laufen, wird `authApi` im frühen und im späteren Aufruf mitgegeben (Beispiel: `Planner/frontend/src/lib/reactLibHost.ts`).
 5. Anmeldung: `<Provider store><LoginGate title="…"><App/></LoginGate></Provider>`. Alles, was die API anspricht, lädt erst hinter dem Gate (Beispiel: `Planner/frontend/src/main.tsx`).
 6. Tests: `createTestStore`/`renderWithLibStore`, `fakeAuthApi()`, `installDomStubs()` und `resetReactLib()` aus `@neyu703/react-lib/testing`.
@@ -50,7 +50,7 @@ Gleicher Modulname auf beiden Seiten, Router mit `install_*(app)`. Ziel-Zuordnun
 | `updater` | `auto_updater` (`install_update`, `/api/update`, `/api/update/start`) | fertig, Planner nutzt es |
 | `dialogs`, `portalTheme`, `colorField`, `confirm` | nur Frontend (die App speichert Dialogpositionen/Farben über `configureReactLib`-Handler) | fertig |
 
-REST-Basis ist **FastAPI überall**. Umgestellt: Planner, Schichtplan (schon FastAPI), ConfigEditor, RenameTool (`store_rename/webserver/`), EXEBuilder (bereits FastAPI-artig).
+REST-Basis ist **FastAPI überall**. Umgestellt: Planner, Schichtplan (schon FastAPI), Override, RenameTool (`store_rename/webserver/`), Ignition (bereits FastAPI-artig).
 
 ## Release und Branches
 
@@ -65,8 +65,8 @@ REST-Basis ist **FastAPI überall**. Umgestellt: Planner, Schichtplan (schon Fas
 | React-Lib | `v0.5.2` enthält neue Buttons, Auswahl, Status und Tabs. `Select` um native Attribute und gesperrte Optionen, `Tabs` um vertikale Navigation, Sperrhinweise und eine von der App gesteuerte Auswahl. `JobSteps` lässt sich in einer eigenen Fortschrittsansicht rendern. |
 | Planner | Komponenten, Dialoge, Anmeldung aus der Lib; Backend nutzt `job_progress`/`install_update` aus Packages |
 | Schichtplan | Gemeinsamer Redux-Store, `LoginGate`, `StatusPill` für den Setup-Status und SCSS-Basis. |
-| ConfigEditor | FastAPI, Redux, SCSS. Nutzt Suche, Ladeplatzhalter, `Select` für die Projektwahl und `Button` für Dateiaktionen. |
-| EXEBuilder | Verwendet `Tabs`, `StatusPill` und `Skeleton`. Die Tab-Auswahl wird weiterhin in den App-Einstellungen gespeichert. |
+| Override | FastAPI, Redux, SCSS. Nutzt Suche, Ladeplatzhalter, `Select` für die Projektwahl und `Button` für Dateiaktionen. |
+| Ignition | Verwendet `Tabs`, `StatusPill` und `Skeleton`. Die Tab-Auswahl wird weiterhin in den App-Einstellungen gespeichert. |
 | RenameTool | FastAPI-Backend (`webserver/`). Der Web-Build übernimmt Suche, Suchfilter, Neu-Laden, Verbindungsstatus und Update-Dialog in React. Der übrige Ablauf liegt in der bestehenden HTML-Oberfläche (`docs/react-migration-plan.md`). |
 | Misc/Packages | `job_progress`, `install_update` fertig; `sso_auth/frontend` entfernt |
 | StrongCSVVisualizer, coords-checklist, WebDeployment | `main` auf Vorumbau-Stand zurückgesetzt (Revert); `base-css` ist archiviert, die Lib enthält Tokens, Reset und Mixins |
@@ -74,5 +74,5 @@ REST-Basis ist **FastAPI überall**. Umgestellt: Planner, Schichtplan (schon Fas
 ## Nachweis und offene Punkte
 
 - Geprüft wurden die fünf Frontend-Builds, 439 Lib-Tests mit 100 % Coverage und 786 RenameTool-Python-Tests. Ein Chrome-Test mit simuliertem Backend deckte die portierten RenameTool-Bedienelemente ab. Sichtprüfung in WebView2, Anmeldung gegen Entra und ein RenameTool-Lauf mit echter Datenbank stehen für diesen Stand noch aus.
-- Nach dem nächsten Lib-Tag die validierten ConfigEditor-Formularfelder und die Hauptnavigation des Planners anbinden. Dabei Hilfs- und Fehlermeldungen, die Tab-Reihenfolge und die Gründe für gesperrte Tabs prüfen.
-- Die einklappbare Karte liegt seit dem Planner-Umbau als `Collapsible` in der Lib (gesteuert, die App speichert den Zustand). Die scrollgebundene `SideNav` gehört weiterhin zum Plan-Layout. EXEBuilder betreibt eigene SSE-Streams für Lebenszeichen und parallele Aktionen. RenameTool behält seine Vorschau, Bestätigungsfrist und Rollback-Logik in der App.
+- Nach dem nächsten Lib-Tag die validierten Override-Formularfelder und die Hauptnavigation des Planners anbinden. Dabei Hilfs- und Fehlermeldungen, die Tab-Reihenfolge und die Gründe für gesperrte Tabs prüfen.
+- Die einklappbare Karte liegt seit dem Planner-Umbau als `Collapsible` in der Lib (gesteuert, die App speichert den Zustand). Die scrollgebundene `SideNav` gehört weiterhin zum Plan-Layout. Ignition betreibt eigene SSE-Streams für Lebenszeichen und parallele Aktionen. RenameTool behält seine Vorschau, Bestätigungsfrist und Rollback-Logik in der App.
