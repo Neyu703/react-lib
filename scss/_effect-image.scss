@@ -1,0 +1,8 @@
+// EffectImage (see EffectImage.tsx). Set the width on the element, the height follows.
+:where(.effect-image) {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}

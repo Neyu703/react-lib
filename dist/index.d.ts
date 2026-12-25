@@ -51,3 +51,6 @@ export * from './modules/adminConsole/index.js';
 export { useServerLifeline, reportWindowClosed, type ServerLifelineOptions } from './useServerLifeline.js';
 export * from './core/index.js';
 export * from './core/createAppStore.js';
+export { EffectImage } from './EffectImage.js';
+export { MODIFIER_EFFECTS, RARITY_TIERS, shades } from './effects/presets.js';
+export type { EffectLook, EffectPattern, EffectPreset, EffectShape, MarkPattern } from './effects/types.js';
