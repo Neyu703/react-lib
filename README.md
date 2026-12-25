@@ -23,7 +23,7 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 | Tests | `renderWithStore`, `renderHookWithStore`, `createTestStore`, `resetReactLib`, `fakeAuthApi`, `FakeEventSource`, `installDomStubs` aus `@neyu703/react-lib/testing` → [Tests](#tests) |
 | Konfiguration | `tsconfig.base.json` zum Erweitern |
 
-**Einbindung je App:** Der Dienstplan bindet den Quellordner per `file:../../../Misc/React-Lib` ein (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar). Alle anderen Apps ziehen einen Tag: `github:Neyu703/react-lib#v0.12.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Die gemeinsamen Python-Gegenstücke (`auto_updater`, `job_progress`, `entra_auth`, …) stehen in [`Misc/Packages`](../Packages/README.md).
+**Einbindung je App:** Der Dienstplan bindet den Quellordner per `file:../../../Misc/React-Lib` ein (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar). Alle anderen Apps ziehen einen Tag, der neueste ist `github:Neyu703/react-lib#v0.13.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Die gemeinsamen Python-Gegenstücke (`auto_updater`, `job_progress`, `entra_auth`, …) stehen in [`Misc/Packages`](../Packages/README.md).
 
 ## Schnellstart
 
@@ -37,7 +37,7 @@ pnpm build
 pnpm test
 ```
 
-Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.12.0"`.
+Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.13.0"`.
 
 Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Die Apps beziehen das lokale Paket unter dem Alias `@neyu703/react-messages` aus `Projects_Python/Misc/React-Lib`. Nach Änderungen an den Nachrichtenbausteinen `pnpm build:messages` ausführen und die Frontend-Abhängigkeiten neu installieren.
 
@@ -64,7 +64,7 @@ Voraussetzung ist ein React-19-Frontend mit pnpm und einem Browser-Build für ES
 Im Frontend-Verzeichnis installieren. Das GitHub-Repository ist öffentlich.
 
 ```powershell
-pnpm add "github:Neyu703/react-lib#v0.12.0"
+pnpm add "github:Neyu703/react-lib#v0.13.0"
 ```
 
 Dieses Beispiel kann als `App.tsx` in einer vorhandenen React-App gerendert werden. Die Eingabe führt ihren Wert in der App.
