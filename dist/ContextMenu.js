@@ -1,5 +1,5 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { useFocusScope } from "./useFocusScope.js";
 const ENABLED_ITEMS = '[role="menuitem"]:not(:disabled):not([hidden])';
 /** The right-click menu: buttons with `role="menuitem"` as children. Closes on a click outside, Escape, Tab and when the window loses focus.
@@ -7,22 +7,28 @@ const ENABLED_ITEMS = '[role="menuitem"]:not(:disabled):not([hidden])';
  *  and the focus returns to where it was when the menu closes. */
 export function ContextMenu({ x, y, onClose, title, id, titleId, className, children }) {
     const ref = useRef(null);
+    const ownTitleId = useId();
+    const nameId = titleId ?? ownTitleId;
     useEffect(() => {
         const hide = (event) => {
             if (event.type === "click" && ref.current?.contains(event.target))
                 return;
             onClose();
         };
+        // capture: Escape closes only the menu, not a surrounding dialog
         const key = (event) => {
-            if (event.key === "Escape")
-                onClose();
+            if (event.key !== "Escape")
+                return;
+            event.preventDefault();
+            event.stopPropagation();
+            onClose();
         };
         document.addEventListener("click", hide);
-        document.addEventListener("keydown", key);
+        document.addEventListener("keydown", key, true);
         window.addEventListener("blur", hide);
         return () => {
             document.removeEventListener("click", hide);
-            document.removeEventListener("keydown", key);
+            document.removeEventListener("keydown", key, true);
             window.removeEventListener("blur", hide);
         };
     }, [onClose]);
@@ -45,10 +51,14 @@ export function ContextMenu({ x, y, onClose, title, id, titleId, className, chil
     };
     useLayoutEffect(() => {
         const element = ref.current;
-        element.style.left = `${Math.max(0, Math.min(x, window.innerWidth - element.offsetWidth))}px`;
-        element.style.top = `${Math.max(0, Math.min(y, window.innerHeight - element.offsetHeight))}px`;
+        const left = Math.max(0, Math.min(x, window.innerWidth - element.offsetWidth));
+        const top = Math.max(0, Math.min(y, window.innerHeight - element.offsetHeight));
+        element.style.left = `${left}px`;
+        element.style.top = `${top}px`;
+        // it grows out of the click point, also when the window edge moved it
+        element.style.transformOrigin = `${x - left}px ${y - top}px`;
     }, [x, y]);
-    return (_jsxs("div", { ref: ref, id: id, className: ["context-menu", className ?? ""].filter(Boolean).join(" "), role: "menu", tabIndex: -1, onKeyDown: moveFocus, children: [title ? (_jsx("div", { id: titleId, className: "context-menu-title", children: title })) : null, children] }));
+    return (_jsxs("div", { ref: ref, id: id, className: ["context-menu", className ?? ""].filter(Boolean).join(" "), role: "menu", "aria-labelledby": title ? nameId : undefined, tabIndex: -1, onKeyDown: moveFocus, children: [title ? (_jsx("div", { id: nameId, className: "context-menu-title", children: title })) : null, children] }));
 }
 /** A thin line between groups of menu items. */
 export function ContextMenuSeparator() {

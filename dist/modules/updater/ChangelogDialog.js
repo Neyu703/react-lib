@@ -1,5 +1,5 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Button } from "../../Button.js";
 import { InfoTip } from "../../InfoTip.js";
 import { Switch } from "../../Switch.js";
@@ -60,6 +60,8 @@ export function ChangelogDialog({ data, onClose, }) {
         else
             days.push({ date: entry.date, entries: [entry] });
     });
+    // a real attribute, set before the dialog opens, so that the InfoTip in the title does not get the first focus
+    const initialFocus = useCallback((button) => button?.setAttribute("autofocus", ""), []);
     const openTab = (tab) => {
         onClose(hidden);
         reactLibHandlers().openTab(tab);
@@ -67,5 +69,5 @@ export function ChangelogDialog({ data, onClose, }) {
     return (_jsx(Modal, { id: "changelog-dialog", windowTitle: "Neuigkeiten", open: true, labelledBy: "changelog-title", onClose: () => onClose(hidden), children: _jsx(DialogFrame, { id: "changelog-form", titleId: "changelog-title", title: _jsxs(_Fragment, { children: ["Feature-Log", " ", _jsx(InfoTip, { children: "Alle Funktionen des Planners, neueste zuerst. Du findest sie jederzeit \u00FCber \u201EFeature-Log\u201C oben rechts." })] }), onSubmit: (event) => {
                 event.preventDefault();
                 onClose(hidden);
-            }, actionsClassName: "changelog-actions", actions: _jsxs(_Fragment, { children: [_jsx(Switch, { id: "changelog-hide", checked: hidden, onChange: setHidden, children: "Nicht nochmal anzeigen" }), _jsx(Button, { type: "submit", variant: "primary", children: "Schlie\u00DFen" })] }), children: _jsx("div", { id: "changelog-entries", children: days.map((day, index) => (_jsxs("details", { className: "changelog-day", open: index === 0, children: [_jsxs("summary", { children: [_jsx("span", { className: "changelog-date", children: day.date }), _jsx("span", { className: "changelog-count", children: day.entries.length })] }), day.entries.map((entry, at) => (_jsx(ChangelogCard, { entry: entry, onTab: openTab }, at)))] }, day.date + index))) }) }) }));
+            }, actionsClassName: "changelog-actions", actions: _jsxs(_Fragment, { children: [_jsx(Switch, { id: "changelog-hide", checked: hidden, onChange: setHidden, children: "Nicht nochmal anzeigen" }), _jsx(Button, { ref: initialFocus, type: "submit", variant: "primary", children: "Schlie\u00DFen" })] }), children: _jsx("div", { id: "changelog-entries", children: days.map((day, index) => (_jsxs("details", { className: "changelog-day", open: index === 0, children: [_jsxs("summary", { children: [_jsx("span", { className: "changelog-date", children: day.date }), _jsx("span", { className: "changelog-count", children: day.entries.length })] }), day.entries.map((entry, at) => (_jsx(ChangelogCard, { entry: entry, onTab: openTab }, at)))] }, day.date + index))) }) }) }));
 }

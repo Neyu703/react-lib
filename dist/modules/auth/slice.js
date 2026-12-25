@@ -38,6 +38,7 @@ const authSlice = createSlice({
         builder
             .addCase(loadAuthSession.fulfilled, (state, { payload }) => {
             state.user = payload.user;
+            state.message = null;
             state.phase = payload.authRequired && payload.user === null ? "login" : "ready";
         })
             .addCase(loadAuthSession.rejected, (state, { payload }) => {

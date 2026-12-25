@@ -1,6 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReactLibDispatch } from "../../core/hooks.js";
+import { motionMs } from "../../useFlip.js";
 import { Notice } from "./Notice.js";
 /** Reading time for `autoHideMs: "auto"`: 60 ms per character, at least 4 and at most 10 seconds. */
 export function autoHideDuration(text) {
@@ -10,7 +11,8 @@ export function autoHideDuration(text) {
  * Renders a list of messages in order; renders nothing while the list is empty. While the pointer is over the stack or
  * the focus is inside it, the auto-hide timers pause and later continue with the remaining time.
  *
- * With `countdown`, a message that closes itself shows a shrinking line instead of the close button.
+ * With `countdown` (the toasts), a message fades and rises in when it appears, and one that closes itself shows a
+ * shrinking line instead of the close button.
  */
 export function NoticeStack({ items, dismissAction, className, maxVisible, countdown = false, moves = 0 }) {
     const dispatch = useReactLibDispatch();
@@ -40,6 +42,17 @@ function TimedNotice({ item, paused, countdown, onDismiss }) {
     const remaining = useRef(duration);
     const shownCount = useRef(count);
     const line = useRef(null);
+    const notice = useRef(null);
+    // Scripted and only on mount: a CSS animation would replay whenever the stack moves into another dialog
+    useLayoutEffect(() => {
+        const duration = countdown ? motionMs() : 0;
+        if (duration === 0)
+            return;
+        notice.current?.animate?.([
+            { opacity: 0, transform: "translateY(8px)" },
+            { opacity: 1, transform: "none" },
+        ], { duration, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+    }, []);
     const closesItself = countdown && duration !== undefined;
     useEffect(() => {
         if (shownCount.current !== count) {
@@ -69,5 +82,5 @@ function TimedNotice({ item, paused, countdown, onDismiss }) {
             remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt));
         };
     }, [id, count, duration, paused, onDismiss]);
-    return (_jsxs(Notice, { tone: item.kind, className: closesItself ? "notice-timed" : undefined, onDismiss: closesItself ? undefined : () => onDismiss(id), children: [item.text, count > 1 && _jsxs("span", { className: "notice-count", children: ["\u00D7", count] }), closesItself && _jsx("span", { ref: line, className: "notice-timer", "aria-hidden": "true" })] }));
+    return (_jsxs(Notice, { ref: notice, tone: item.kind, className: closesItself ? "notice-timed" : undefined, onDismiss: closesItself ? undefined : () => onDismiss(id), children: [item.text, count > 1 && _jsxs("span", { className: "notice-count", children: ["\u00D7", count] }), closesItself && _jsx("span", { ref: line, className: "notice-timer", "aria-hidden": "true" })] }));
 }
