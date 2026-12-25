@@ -93,43 +93,45 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
         {sessions.length === 0 ? (
           <p className="admin-hint">{texts.noSessions}</p>
         ) : (
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>{texts.columns.account}</th>
-                <th>{texts.columns.computer}</th>
-                <th>{texts.columns.build}</th>
-                <th>{texts.columns.running}</th>
-                <th>{texts.columns.lastSeen}</th>
-                {showIdle && <th>{texts.columns.idle}</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {sessions.map((session) => (
-                <tr
-                  key={`${session.account}@${session.computer}`}
-                  className={session.account === target ? "selected" : ""}
-                  onClick={() => onTarget(session.account)}
-                >
-                  <td className={`admin-build-${session.buildClass}`}>{session.user}</td>
-                  <td>{session.computer}</td>
-                  <td>{session.build || "-"}</td>
-                  <td>
-                    {texts.duration(now - session.started)}
-                    {session.updating ? texts.updating : ""}
-                  </td>
-                  <td>{texts.seenAgo(texts.duration(now - session.lastSeen))}</td>
-                  {showIdle && (
-                    <td>
-                      {session.idleSince
-                        ? texts.idleSince(texts.duration(now - session.idleSince))
-                        : "-"}
-                    </td>
-                  )}
+          <div className="admin-table-scroll">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>{texts.columns.account}</th>
+                  <th>{texts.columns.computer}</th>
+                  <th>{texts.columns.build}</th>
+                  <th>{texts.columns.running}</th>
+                  <th>{texts.columns.lastSeen}</th>
+                  {showIdle && <th>{texts.columns.idle}</th>}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {sessions.map((session) => (
+                  <tr
+                    key={`${session.account}@${session.computer}`}
+                    className={session.account === target ? "selected" : ""}
+                    onClick={() => onTarget(session.account)}
+                  >
+                    <td className={`admin-build-${session.buildClass}`}>{session.user}</td>
+                    <td>{session.computer}</td>
+                    <td>{session.build || "-"}</td>
+                    <td>
+                      {texts.duration(now - session.started)}
+                      {session.updating ? texts.updating : ""}
+                    </td>
+                    <td>{texts.seenAgo(texts.duration(now - session.lastSeen))}</td>
+                    {showIdle && (
+                      <td>
+                        {session.idleSince
+                          ? texts.idleSince(texts.duration(now - session.idleSince))
+                          : "-"}
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     );

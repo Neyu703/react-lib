@@ -72,3 +72,9 @@
     display: none;
   }
 }
+
+@media (pointer: coarse) {
+  .context-menu button {
+    min-height: 44px;
+  }
+}

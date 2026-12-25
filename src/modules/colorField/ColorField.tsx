@@ -83,14 +83,17 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
     };
   }, [open, dispatch]);
 
-  // keep the popover inside the window when the mixer or a second row of own colours makes it taller
+  // keep the popover inside the window when the mixer or a second row of own colours makes it larger
   useLayoutEffect(() => {
-    const rect = popoverRef.current?.getBoundingClientRect();
-    if (open && rect && rect.bottom > window.innerHeight - 8)
-      setPosition((current) => ({
-        ...current,
-        top: Math.max(8, window.innerHeight - 8 - rect.height),
-      }));
+    const popover = popoverRef.current;
+    if (!popover) return;
+    // layout sizes, not the rectangle: a running entrance scale must not falsify them
+    const { offsetWidth, offsetHeight } = popover;
+    setPosition((current) => {
+      const top = Math.min(current.top, Math.max(8, window.innerHeight - 8 - offsetHeight));
+      const left = Math.min(current.left, Math.max(8, window.innerWidth - 8 - offsetWidth));
+      return top === current.top && left === current.left ? current : { top, left };
+    });
   }, [open, mixing, custom.length]);
 
   const toggle = (): void => {

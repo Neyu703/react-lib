@@ -12,6 +12,12 @@ const rectOf = (overrides: Partial<DOMRect> = {}): DOMRect =>
 const stubRect = (rect: DOMRect = rectOf()) =>
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(rect);
 
+/** jsdom has no layout: the size of the popover is set on the prototype. */
+const stubSize = (width: number, height: number): void => {
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(width);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(height);
+};
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -95,7 +101,8 @@ describe("ColorField popover", () => {
   });
 
   it("moves up when it would stick out at the bottom", async () => {
-    stubRect(rectOf({ bottom: window.innerHeight, height: 300 }));
+    stubRect(rectOf({ bottom: window.innerHeight }));
+    stubSize(0, 300);
     const result = await setup();
     await openPopover(result);
     expect((document.querySelector(".color-popover") as HTMLElement).style.top).toBe(
@@ -104,10 +111,22 @@ describe("ColorField popover", () => {
   });
 
   it("never moves above the top margin", async () => {
-    stubRect(rectOf({ bottom: window.innerHeight, height: 5000 }));
+    stubRect(rectOf({ bottom: window.innerHeight }));
+    stubSize(0, 5000);
     const result = await setup();
     await openPopover(result);
     expect((document.querySelector(".color-popover") as HTMLElement).style.top).toBe("8px");
+  });
+
+  it.each([
+    ["moves left when it would stick out at the right", 300, `${1024 - 8 - 300}px`],
+    ["never moves past the left margin", 5000, "8px"],
+  ])("%s", async (_, width, left) => {
+    stubRect(rectOf({ left: 900 }));
+    stubSize(width, 0);
+    const result = await setup();
+    await openPopover(result);
+    expect((document.querySelector(".color-popover") as HTMLElement).style.left).toBe(left);
   });
 
   it("swallows a failing load of the own colours", async () => {

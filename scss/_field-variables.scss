@@ -20,6 +20,9 @@ $control-height: 34px;
   position: fixed;
   z-index: 3000;
   width: $width;
+  // the window less 8px above and below, and less its own padding and border
+  max-height: calc(100dvh - 42px);
+  overflow: auto;
   padding: 12px;
   display: flex;
   flex-direction: column;
