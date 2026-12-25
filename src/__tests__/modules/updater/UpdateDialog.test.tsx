@@ -118,7 +118,8 @@ describe("UpdateDialog", () => {
     postMock.mockResolvedValue({ state: "failed", message: "Kein Zugriff" });
     open();
     fireEvent.click(screen.getByRole("button", { name: "Jetzt aktualisieren" }));
-    expect(await screen.findByText("Kein Zugriff")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Kein Zugriff");
+    expect(screen.getByRole("button", { name: "Erneut versuchen" })).toHaveAttribute("aria-busy", "false");
     expect(screen.getByRole("button", { name: "Erneut versuchen" })).toBeEnabled();
   });
 

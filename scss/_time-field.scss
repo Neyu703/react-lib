@@ -19,10 +19,14 @@
   .time-toggle {
     @include field-toggle;
 
-    &:hover {
-      background: var(--fill-hover);
-      color: var(--label);
+    @media (hover: hover) {
+      &:hover:not(:where(:disabled)) {
+        background: var(--fill-hover);
+        color: var(--label);
+      }
     }
+
+    @include field-toggle-states;
   }
 }
 

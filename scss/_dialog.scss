@@ -227,11 +227,25 @@ dialog.floating .dialog-head h2 {
   cursor: move;
   user-select: none;
 }
-dialog label {
+dialog label:where(:not(.check-row)) {
   display: flex;
   flex-direction: column;
   gap: 4px;
   font-weight: 600;
+}
+// A checkbox stands beside its text
+:where(dialog .check-row) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+:where(dialog .dialog-content > .check-row) {
+  margin-top: 12px;
+}
+:where(dialog .muted) {
+  color: var(--label-secondary);
 }
 
 .dialog-head {
@@ -289,8 +303,8 @@ dialog label {
   max-height: 180px;
   overflow-y: auto;
   list-style: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--border, var(--separator));
+  border-radius: var(--radius, var(--radius-control, 8px));
 }
 .update-notes li + li {
   margin-top: 8px;

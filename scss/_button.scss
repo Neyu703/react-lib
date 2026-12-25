@@ -111,3 +111,53 @@
     animation: none;
   }
 }
+
+// Loading: the label keeps its room (invisible, still readable for screen readers) under a centred spinner.
+// Only the text fill is cleared, so `color` still paints the spinner; badges use ::after, the spinner ::before.
+.button.button-loading {
+  cursor: progress;
+  -webkit-text-fill-color: transparent;
+
+  svg,
+  img {
+    opacity: 0;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border: 2px solid currentcolor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: button-loading-spin calc(var(--motion, 0.2s) * 4) linear infinite;
+  }
+}
+
+@keyframes button-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes button-loading-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+// Without motion the ring pulses instead of standing still
+:root[data-motion="off"] .button.button-loading::before {
+  animation: button-loading-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button.button-loading::before {
+    animation: button-loading-pulse 1.6s ease-in-out infinite;
+  }
+}

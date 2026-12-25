@@ -166,4 +166,13 @@ describe("TimeField popover", () => {
     fireEvent.pointerDown(document.body);
     expect(popover()).toBeNull();
   });
+
+  it("takes an id and cannot be opened while disabled", () => {
+    const { input } = setup("06:00", { id: "beginn", disabled: true });
+    expect(input).toHaveAttribute("id", "beginn");
+    expect(input).toBeDisabled();
+    expect(toggle()).toBeDisabled();
+    fireEvent.click(toggle());
+    expect(popover()).toBeNull();
+  });
 });

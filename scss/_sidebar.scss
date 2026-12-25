@@ -35,12 +35,12 @@
     }
 
     @media (hover: hover) {
-      &:hover {
+      &:hover:not(:where([aria-disabled="true"])) {
         background: var(--fill-hover);
       }
     }
 
-    &:active {
+    &:active:not(:where([aria-disabled="true"])) {
       background: var(--fill-hover);
     }
 

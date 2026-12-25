@@ -36,3 +36,14 @@ label.float > .select {
   min-height: 40px;
   padding: 16px 32px 3px 12px;
 }
+
+@media (hover: hover) {
+  // weaker than :focus, so the focus border stays
+  .select:where(:hover:not(:disabled)) {
+    border-color: var(--label-secondary);
+  }
+}
+
+.select[aria-invalid="true"] {
+  border-color: var(--red);
+}

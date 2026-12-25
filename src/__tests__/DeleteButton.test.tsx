@@ -27,6 +27,12 @@ describe("DeleteButton", () => {
     expect(screen.getByRole("button", { name: "Entfernen" })).toBeInTheDocument();
   });
 
+  it("marks the question for its default look and keeps the class of the app", async () => {
+    render(<DeleteButton label="Weg" className="mine" onDelete={() => undefined} />);
+    await userEvent.click(screen.getByRole("button", { name: "Weg" }));
+    expect(screen.getByRole("button", { name: "Löschen?" })).toHaveClass("delete-armed", "mine");
+  });
+
   it("takes the question back when the button is left", async () => {
     const onDelete = setup();
     await userEvent.click(screen.getByRole("button", { name: "Entfernen" }));
