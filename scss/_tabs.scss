@@ -24,8 +24,19 @@
   white-space: nowrap;
   cursor: pointer;
 
-  &:hover {
-    color: var(--label);
+  @media (hover: hover) {
+    &:hover:not(:where([aria-disabled="true"])) {
+      color: var(--label);
+    }
+  }
+
+  &:where(:active:not([aria-disabled="true"])) {
+    background: color-mix(in srgb, var(--label) 8%, transparent);
+  }
+
+  &[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
   &[aria-selected="true"] {

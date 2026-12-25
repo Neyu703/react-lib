@@ -4,7 +4,7 @@
   white-space: pre-wrap;
 
   a {
-    color: var(--accent);
+    color: var(--accent, var(--tint, LinkText));
     text-decoration: underline;
   }
 }
@@ -18,7 +18,7 @@
   margin: 4px 0 0;
   padding: 8px;
   max-width: 34rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line, var(--separator, GrayText));
   border-radius: 6px;
 
   img {

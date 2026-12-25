@@ -70,13 +70,41 @@ describe("CopyButton", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Kopiert" })).toBeTruthy());
   });
 
-  it("stays idle when the copy fails", async () => {
+  it("says that the copy failed for a moment", async () => {
     setClipboard({ writeText: vi.fn().mockRejectedValue(new Error("no")) });
     document.execCommand = vi.fn().mockReturnValue(false);
-    render(<CopyButton text="abc" />);
+    vi.useFakeTimers();
+    render(<CopyButton text="abc" feedbackMs={500} />);
     fireEvent.click(screen.getByRole("button", { name: "Kopieren" }));
     await act(async () => undefined);
+    expect(screen.getByRole("button", { name: "Nicht kopiert" })).toBeTruthy();
+    act(() => vi.advanceTimersByTime(500));
     expect(screen.getByRole("button", { name: "Kopieren" })).toBeTruthy();
+  });
+
+  it("takes an own label for a failed copy", async () => {
+    setClipboard({ writeText: vi.fn().mockRejectedValue(new Error("no")) });
+    document.execCommand = vi.fn().mockReturnValue(false);
+    render(<CopyButton text="abc" failedLabel="Fehler" />);
+    fireEvent.click(screen.getByRole("button", { name: "Kopieren" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Fehler" })).toBeTruthy());
+  });
+
+  it("keeps its idle width while the feedback shows, also after a second copy", async () => {
+    setClipboard({ writeText: vi.fn().mockResolvedValue(undefined) });
+    vi.useFakeTimers();
+    render(<CopyButton text="abc" feedbackMs={500} />);
+    const button = screen.getByRole("button");
+    const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(90);
+    fireEvent.click(button);
+    expect(button.style.minWidth).toBe("90px");
+    await act(async () => undefined);
+    width.mockReturnValue(60);
+    fireEvent.click(button);
+    await act(async () => undefined);
+    expect(button.style.minWidth).toBe("90px");
+    act(() => vi.advanceTimersByTime(500));
+    expect(button.style.minWidth).toBe("");
   });
 
   it("clears its timer when unmounted", async () => {

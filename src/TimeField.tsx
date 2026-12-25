@@ -10,10 +10,12 @@ interface TimeFieldProps {
   onChange: (value: string) => void;
   name?: string;
   required?: boolean;
+  id?: string;
+  disabled?: boolean;
 }
 
 /** Time field without free typing: click opens two endless wheels (hours, minutes), so only valid HH:MM values are possible. */
-export function TimeField({ value, onChange, name, required }: TimeFieldProps) {
+export function TimeField({ value, onChange, name, required, id, disabled }: TimeFieldProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const [draft, setDraft] = useState({ hour: 0, minute: 0 });
@@ -47,7 +49,9 @@ export function TimeField({ value, onChange, name, required }: TimeFieldProps) {
     >
       <input
         type="text"
+        id={id}
         name={name}
+        disabled={disabled}
         required={required}
         readOnly
         placeholder=" "
@@ -65,6 +69,7 @@ export function TimeField({ value, onChange, name, required }: TimeFieldProps) {
         type="button"
         className="time-toggle"
         tabIndex={-1}
+        disabled={disabled}
         aria-label="Uhrzeit wählen"
         aria-expanded={open}
         onClick={toggle}

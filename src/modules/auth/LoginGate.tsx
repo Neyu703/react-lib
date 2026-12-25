@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useReactLibSelector, useReactLibThunk } from "../../core/hooks.js";
 import { loadAuthSession, signInAuth, signOutAuth } from "./slice.js";
@@ -25,11 +25,17 @@ export function LoginGate({ children, title, loading = null }: LoginGateProps) {
   const phase = useReactLibSelector((state) => state.auth.phase);
   const message = useReactLibSelector((state) => state.auth.message);
   const signingIn = useReactLibSelector((state) => state.auth.signingIn);
+  const [retrying, setRetrying] = useState(false);
 
   useEffect(() => {
     const request = dispatch(loadAuthSession());
     return () => request.abort();
   }, [dispatch]);
+
+  const retry = (): void => {
+    setRetrying(true);
+    void dispatch(loadAuthSession()).finally(() => setRetrying(false));
+  };
 
   if (phase === "loading") return <>{loading}</>;
   if (phase === "failed") {
@@ -38,6 +44,9 @@ export function LoginGate({ children, title, loading = null }: LoginGateProps) {
         <p className="auth-gate-error" role="alert">
           {message}
         </p>
+        <button type="button" className="auth-gate-button" disabled={retrying} aria-busy={retrying} onClick={retry}>
+          Erneut versuchen
+        </button>
       </main>
     );
   }
@@ -51,6 +60,7 @@ export function LoginGate({ children, title, loading = null }: LoginGateProps) {
             type="button"
             className="auth-gate-button"
             disabled={signingIn}
+            aria-busy={signingIn}
             onClick={() => void dispatch(signInAuth())}
           >
             {signingIn ? "Anmeldung läuft …" : "Mit Microsoft anmelden"}

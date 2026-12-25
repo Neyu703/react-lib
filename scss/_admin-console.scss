@@ -153,8 +153,10 @@ $muted: var(--label-secondary);
   border: 1px solid var(--separator);
   border-radius: var(--radius-control);
 
-  &:hover {
-    border-color: $muted;
+  @media (hover: hover) {
+    &:hover {
+      border-color: $muted;
+    }
   }
 }
 

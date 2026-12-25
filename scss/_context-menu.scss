@@ -24,10 +24,26 @@
     color: inherit;
     text-align: left;
 
-    &:hover,
+    @media (hover: hover) {
+      &:hover:not(:where(:disabled)) {
+        background: var(--tint);
+        color: var(--on-tint);
+      }
+    }
+
     &:focus-visible {
       background: var(--tint);
       color: var(--on-tint);
+    }
+
+    &:active:not(:where(:disabled)) {
+      background: color-mix(in srgb, var(--tint) 82%, var(--label));
+      color: var(--on-tint);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     &[hidden] {

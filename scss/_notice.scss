@@ -47,7 +47,21 @@
   opacity: 0.6;
 }
 
-.notice-dismiss:hover {
+@media (hover: hover) {
+  .notice-dismiss:hover {
+    opacity: 1;
+  }
+}
+
+.notice-dismiss:active {
+  opacity: 1;
+  transform: scale(0.9);
+}
+
+.notice-dismiss:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 1px;
+  border-radius: 4px;
   opacity: 1;
 }
 

@@ -83,3 +83,23 @@
     transition: none;
   }
 }
+
+// States of the arrow button, at zero specificity: an app that styles the button keeps its look
+:where(.collapsible-toggle) {
+  border-radius: 6px;
+}
+
+@media (hover: hover) {
+  :where(.collapsible-toggle:hover) {
+    background: var(--fill-hover);
+  }
+}
+
+:where(.collapsible-toggle:active) {
+  background: color-mix(in srgb, var(--label) 14%, transparent);
+}
+
+:where(.collapsible-toggle:focus-visible) {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
