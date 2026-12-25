@@ -1,6 +1,6 @@
 # React-Lib (`@neyu703/react-lib`)
 
-Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anleitung verwendet den veröffentlichten Tag `v0.10.1`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen und den Umbaustand der Apps fest.
+Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anleitung verwendet den veröffentlichten Tag `v0.10.1`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen fest.
 
 ## Katalog: erst hier nachsehen, dann selbst bauen
 
@@ -24,7 +24,7 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 | Tests | `renderWithStore`, `renderHookWithStore`, `createTestStore`, `resetReactLib`, `fakeAuthApi`, `FakeEventSource`, `installDomStubs` aus `@neyu703/react-lib/testing` → [Tests](#tests) |
 | Konfiguration | `tsconfig.base.json` zum Erweitern |
 
-**Einbindung je App:** Der Dienstplan bindet den Quellordner per `file:../../../Misc/React-Lib` ein (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar). Alle anderen Apps ziehen einen Tag, der neueste ist `github:Neyu703/react-lib#v0.13.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Die gemeinsamen Python-Gegenstücke (`auto_updater`, `job_progress`, `entra_auth`, …) stehen in [`Misc/Packages`](../Packages/README.md).
+**Einbindung:** Apps ziehen einen Tag, der neueste ist `github:Neyu703/react-lib#v0.13.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Während der Entwicklung geht auch ein lokaler `file:`-Pfad (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar).
 
 ## Schnellstart
 
@@ -40,7 +40,7 @@ pnpm test
 
 Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.13.0"`.
 
-Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Die Apps beziehen das lokale Paket unter dem Alias `@neyu703/react-messages` aus `Projects_Python/Misc/React-Lib`. Nach Änderungen an den Nachrichtenbausteinen `pnpm build:messages` ausführen und die Frontend-Abhängigkeiten neu installieren.
+Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Nach Änderungen an den Nachrichtenbausteinen `pnpm build:messages` ausführen und die Frontend-Abhängigkeiten neu installieren.
 
 ## Einstieg für Menschen und Agenten
 
@@ -78,12 +78,12 @@ import "@neyu703/react-lib/styles.css";
 
 export default function App() {
   const [query, setQuery] = useState("");
-  const stores = ["Regensburg", "Magdeburg", "Halle"];
+  const stores = ["Berlin", "Hamburg", "Köln"];
   const matches = stores.filter((store) => store.toLowerCase().includes(query.toLowerCase()));
 
   return (
     <main className="container">
-      <SearchField id="store-query" label="Filiale suchen" placeholder="z. B. Halle"
+      <SearchField id="store-query" label="Ort suchen" placeholder="z. B. Köln"
         value={query} onChange={setQuery} />
       <StatusPill live tone={matches.length ? "ok" : "neutral"}>{matches.length} Treffer</StatusPill>
       <ul>{matches.map((store) => <li key={store}>{store}</li>)}</ul>
@@ -242,7 +242,7 @@ import { Loading, SkeletonGrid } from "@neyu703/react-lib";
 
 export function StoreList({ busy, stores }: { busy: boolean; stores: string[] }) {
   return (
-    <Loading loading={busy} label="Filialen werden geladen"
+    <Loading loading={busy} label="Orte werden geladen"
       fallback={<SkeletonGrid rows={4} columns={2} cellHeight={32} />}>
       <ul>{stores.map((store) => <li key={store}>{store}</li>)}</ul>
     </Loading>
@@ -328,7 +328,7 @@ Der vollständige Reducer ist der Standard. Wer gezielt Slices einbindet, kombin
 
 `Tabs` speichert die Auswahl getrennt je `group`. `useActiveTab(group, fallback)` liest sie, `tabSelected({ group, tab })` setzt sie aus der App. `TabItem` enthält `id`, `label` und optional `badge`. Gesperrte Tabs (`disabled`) sehen gesperrt aus. Pfeil links/rechts, Pos1 und Ende wechseln den Fokus und die Auswahl. `TabsProps` beschreibt die öffentliche Schnittstelle. Ist die gespeicherte oder gesteuerte ID ungültig (Tab ausgeblendet oder gesperrt), zeigt die Leiste den ersten freien Tab; `useEffectiveTab(group, tabs, defaultTab?)` und `effectiveTab(tabs, id)` liefern dieselbe ID für den Inhalt daneben, ohne den gespeicherten Wert zu ändern.
 
-Für dauerhafte Auswahl den gespeicherten Wert als `defaultTab` und als Fallback an `useActiveTab` übergeben. Nach einer Auswahl kann ein Redux-Listener auf `tabSelected` reagieren und den Wert in den App-Einstellungen speichern. Ignition macht das mit der Gruppe `pages` und `/api/settings`. Den Listener auf die eigenen Gruppen und gültigen IDs begrenzen.
+Für dauerhafte Auswahl den gespeicherten Wert als `defaultTab` und als Fallback an `useActiveTab` übergeben. Nach einer Auswahl kann ein Redux-Listener auf `tabSelected` reagieren und den Wert in den App-Einstellungen speichern. Den Listener auf die eigenen Gruppen und gültigen IDs begrenzen.
 
 Mit `activeTab` und `onTabChange` kann die App eine bereits vorhandene Auswahl direkt anbinden. `orientation="vertical"` nutzt Pfeil hoch/runter. `icon`, `disabled` und `title` erlauben eine Seitenleiste mit Sperrhinweisen. Bei einer nicht mehr gültigen ID bietet die Leiste den ersten verfügbaren Tab an. Den dazugehörigen App-Inhalt und die gespeicherte Auswahl entscheidet die App.
 
@@ -353,7 +353,7 @@ function SignedInView() {
 export default function App() {
   return (
     <Provider store={store}>
-      <LoginGate title="Schichtplan" loading={<p>Anmeldung wird geprüft …</p>}>
+      <LoginGate title="Meine App" loading={<p>Anmeldung wird geprüft …</p>}>
         <SignedInView />
       </LoginGate>
     </Provider>
@@ -361,7 +361,7 @@ export default function App() {
 }
 ```
 
-Der Standardclient spricht `GET /api/auth/session`, `POST /api/auth/login` und `POST /api/auth/logout` an. `createAuthApi({ basePath, headers })` passt den Pfad und die zusätzlichen Header für die beiden POSTs an. Der Typ dafür heißt `AuthApiOptions`. Bei einem Starttoken den aktuellen Wert jeweils in `headers()` lesen. `AuthSession` enthält `authRequired` und `user`, `AuthUser` die Felder `id`, `name` und `username`. Ein eigener Client implementiert `AuthApi`. Im Python-Backend stellt `Misc/Packages/sso_auth` mit `install_auth` den Vertrag bereit. Geschützte App-Endpunkte prüfen ihre Sitzung auf dem Server.
+Der Standardclient spricht `GET /api/auth/session`, `POST /api/auth/login` und `POST /api/auth/logout` an. `createAuthApi({ basePath, headers })` passt den Pfad und die zusätzlichen Header für die beiden POSTs an. Der Typ dafür heißt `AuthApiOptions`. Bei einem Starttoken den aktuellen Wert jeweils in `headers()` lesen. `AuthSession` enthält `authRequired` und `user`, `AuthUser` die Felder `id`, `name` und `username`. Ein eigener Client implementiert `AuthApi`. Im Python-Backend stellt `sso_auth.install_auth` den Vertrag bereit. Geschützte App-Endpunkte prüfen ihre Sitzung auf dem Server.
 
 ### Dialoge, Bestätigen und Fensterdarstellung
 
@@ -459,9 +459,9 @@ export function JobExample() {
     <>
       <button type="button" onClick={() => dispatch(jobViewSet({
         snapshot: {
-          job: 1, next: 1, title: "Filialen einlesen", running: false, ok: true,
+          job: 1, next: 1, title: "Orte einlesen", running: false, ok: true,
           steps: [{ label: "Datei einlesen", status: "done", current: 12, total: 12,
-            detail: "12 Filialen erkannt", duration_ms: 1500 }],
+            detail: "12 Orte erkannt", duration_ms: 1500 }],
           events: [{ level: "info", ms: 1500, text: "Datei eingelesen" }],
         },
         events: [{ level: "info", ms: 1500, text: "Datei eingelesen" }],
@@ -473,15 +473,15 @@ export function JobExample() {
 }
 ```
 
-`JobSnapshot` steht für eine Serverantwort mit Job-ID und Cursor `next`. Bei inkrementellen Abfragen die neuen `events` pro Job sammeln und der `JobView` vollständig übergeben. `JobStep` beschreibt Schrittstatus, Zähler, Detail und Dauer. `JobEvent` verwendet Millisekunden relativ zum Start. `JobView.elapsed` ist ebenfalls in Millisekunden. Planner nutzt dafür `install_jobs` aus `Misc/Packages/job_progress` und sammelt die Antworten in `frontend/src/lib/reactLibHost.ts`.
+`JobSnapshot` steht für eine Serverantwort mit Job-ID und Cursor `next`. Bei inkrementellen Abfragen die neuen `events` pro Job sammeln und der `JobView` vollständig übergeben. `JobStep` beschreibt Schrittstatus, Zähler, Detail und Dauer. `JobEvent` verwendet Millisekunden relativ zum Start. `JobView.elapsed` ist ebenfalls in Millisekunden.
 
 `<JobSteps steps={snapshot.steps} />` ist eine eigenständige Schrittliste für eine eigene Fortschrittsansicht. Der App-Code verwaltet Polling, Abbruch, Bestätigung und Datenhaltung. Sie passt beispielsweise zu einer App, die die Transaktionsentscheidung neben dem Fortschritt zeigt.
 
 ### Update und Änderungsprotokoll
 
 - `UpdateDialog` nur rendern, wenn die App eine Aktualisierung anbieten will. `info` ist ein `UpdateInfo` mit `state` und Beschreibung `info`. `onClose(silence)` liefert zurück, ob die App den Hinweis bis zum nächsten Start ausblenden soll. „Jetzt aktualisieren“ ruft `startUpdate` aus den App-Handlern auf. Eine Antwort mit `state: "failed"` zeigt `message` an (als `role="alert"`) und erlaubt einen weiteren Versuch.
-- `ChangelogDialog` erhält `data: ChangelogData` mit `entries` und `hidden`. Ein `ChangelogEntry` hat `group`, `date`, `title` und `text`. Die App liefert Einträge gruppiert in Anzeigereihenfolge und speichert den Wert aus `onClose(hidden)`. Im Text wird `{settings|Einstellungen öffnen}` zu einem Link, der `openTab("settings")` aufruft. Planner bindet beide Dialoge in `App.tsx` an und nutzt `install_update` aus `Misc/Packages/auto_updater` für die Update-Endpunkte.
-- Hat die App eigene Sperrzustände oder Installationsschritte, kann sie den eigenen Ablauf mit `Modal`, `DialogFrame` und `Button` abbilden. RenameTool verwendet diese Kombination für die Sperre während einer laufenden Umbenennung.
+- `ChangelogDialog` erhält `data: ChangelogData` mit `entries` und `hidden`. Ein `ChangelogEntry` hat `group`, `date`, `title` und `text`. Die App liefert Einträge gruppiert in Anzeigereihenfolge und speichert den Wert aus `onClose(hidden)`. Im Text wird `{settings|Einstellungen öffnen}` zu einem Link, der `openTab("settings")` aufruft.
+- Hat die App eigene Sperrzustände oder Installationsschritte, kann sie den eigenen Ablauf mit `Modal`, `DialogFrame` und `Button` abbilden.
 
 ```tsx
 import { ChangelogDialog, UpdateDialog, type ChangelogData, type UpdateInfo } from "@neyu703/react-lib";
@@ -557,7 +557,7 @@ Eine Sass-App lädt Tokens und Reset zuerst, dann Komponentenstile und zuletzt d
 | `@neyu703/react-lib/scss/styles` / `@neyu703/react-lib/styles.css` | Alle Komponentenstile. In Projekten ohne Sass CSS-Imports am Browser-Einstieg verwenden. |
 | `@neyu703/react-lib/scss/auth-gate` | Nur die Styles für die Anmeldemaske bei Sass-Nutzung. |
 | `@neyu703/react-lib/scss/mixins` | Sass-Helfer für Typografie (`title-large`, `title`, `headline`, `body`, `subhead`, `footnote`), Eingabeziele (`tap-target`), Flächen und Layouts (`chevron` und `chevron-closed` für den Auf-/Zuklapp-Pfeil eines Titels (im `::before`), `card`, `card-section`, `tile`, `two-column-grid`, `grouped-list`, `filled-button`). Benötigen die Basis-Tokens. |
-| `@neyu703/react-lib/search-field.css` | Gebautes CSS für eine eigenständige Suche. Planner kopiert es für seine statische Hilfe beim App-Build. |
+| `@neyu703/react-lib/search-field.css` | Gebautes CSS für eine eigenständige Suche. |
 | `@neyu703/react-lib/package.json` | Versions- und Paketmetadaten zur Diagnose. |
 
 Eine statische Seite ohne Bundler kann `node_modules/@neyu703/react-lib/dist/base.css` in ihre lokalen Assets kopieren und per `<link rel="stylesheet">` einbinden. Ein festes Kopierskript hält die Datei beim nächsten Versionswechsel auf dem aktuellen Stand.
@@ -691,4 +691,4 @@ pnpm pack
 
 Der Build erzeugt JavaScript, Deklarationen und CSS in `dist`. Die Lib verlangt 100 % für Statements, Branches, Functions und Lines. Vor einem neuen Tag die Paketversion, `dist` und den Inhalt des gepackten Archivs prüfen. Apps referenzieren den veröffentlichten Git-Tag mit aktualisiertem Lockfile.
 
-Bei einer öffentlichen API-Änderung das passende Beispiel und die Tabelle in dieser README im selben Diff mitpflegen. Beispiele gegen den dokumentierten Tag prüfen. Änderungen an Zuständigkeiten, Datenflüssen und Hauptbranches gehören in die [Architekturdoku](docs/architecture.md).
+Bei einer öffentlichen API-Änderung das passende Beispiel und die Tabelle in dieser README im selben Diff mitpflegen. Beispiele gegen den dokumentierten Tag prüfen. Änderungen an Zuständigkeiten und Datenflüssen gehören in die [Architekturdoku](docs/architecture.md).

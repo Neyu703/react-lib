@@ -85,7 +85,7 @@ describe("BannerStack and ToastStack", () => {
 
   it("show the banners and the toasts from the store and dismiss them on close", () => {
     const store = createTestStore();
-    store.dispatch(showBanner({ kind: "warning", text: "Dienstplan offline" }));
+    store.dispatch(showBanner({ kind: "warning", text: "Server offline" }));
     store.dispatch(showToast({ kind: "ok", text: "Gespeichert" }));
     renderWithLibStore(
       <>
@@ -94,7 +94,7 @@ describe("BannerStack and ToastStack", () => {
       </>,
       store,
     );
-    expect(screen.getByText("Dienstplan offline")).toBeInTheDocument();
+    expect(screen.getByText("Server offline")).toBeInTheDocument();
     expect(screen.getByText("Gespeichert")).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Schließen" })[0]!);
     expect(libState(store).feedback.banners).toEqual([]);

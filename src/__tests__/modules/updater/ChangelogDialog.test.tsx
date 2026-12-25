@@ -7,7 +7,7 @@ import { renderWithLibStore } from "../../../testing/index.js";
 const data: ChangelogData = {
   hidden: false,
   entries: [
-    { group: "Schichten", date: "02.02.2026", title: "", text: "Nur Text ohne Link." },
+    { group: "Berichte", date: "02.02.2026", title: "", text: "Nur Text ohne Link." },
     {
       group: "Plan",
       date: "02.02.2026",
@@ -58,7 +58,7 @@ describe("ChangelogDialog", () => {
     open();
     const cards = [...document.querySelectorAll(".changelog-card")];
     expect(cards.map((card) => card.querySelector(".changelog-area")?.textContent)).toEqual([
-      "Schichten",
+      "Berichte",
       "Plan",
       "Personen",
       "Personen",
@@ -101,8 +101,8 @@ describe("ChangelogDialog", () => {
     const chips = [...document.querySelectorAll<HTMLElement>(".changelog-area")];
     const hue = (chip: HTMLElement) => chip.style.getPropertyValue("--area-hue");
     expect(hue(chips[2] as HTMLElement)).toBe(hue(chips[3] as HTMLElement));
-    expect(hue(chips[0] as HTMLElement)).toBe(String(areaHue("Schichten")));
-    expect(areaHue("Schichten")).not.toBe(areaHue("Plan"));
+    expect(hue(chips[0] as HTMLElement)).toBe(String(areaHue("Berichte")));
+    expect(areaHue("Berichte")).not.toBe(areaHue("Plan"));
     expect(areaHue("")).toBe(0);
   });
 
