@@ -1,5 +1,7 @@
+@use "motion" as *;
 // Right-click menu: fixed at the click position, buttons with role="menuitem" as items
 .context-menu {
+  @include popover-enter;
   position: fixed;
   z-index: 50;
   min-width: 190px;

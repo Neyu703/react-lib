@@ -16,6 +16,30 @@ dialog {
 dialog::backdrop {
   background: rgba(0, 0, 0, 0.45);
 }
+// Fixed modal dialogs fade in; floating and window mode measure themselves on opening and stay still
+:where(dialog:modal:not(.floating, .in-window)) {
+  animation: dialog-enter var(--motion, 0.2s) var(--motion-ease, ease-out);
+}
+:where(dialog:modal:not(.floating, .in-window))::backdrop {
+  animation: backdrop-enter var(--motion, 0.2s) var(--motion-ease, ease-out);
+}
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(dialog:modal:not(.floating, .in-window)),
+  :where(dialog:modal:not(.floating, .in-window))::backdrop {
+    animation: none;
+  }
+}
 html[data-dim="off"] dialog::backdrop {
   background: transparent;
 }

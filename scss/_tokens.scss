@@ -62,7 +62,8 @@
 :root {
   --motion: 0.22s;
   --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  // Things that leave the screen speed up; things that move or resize on screen ease both ways.
+  // Things that move or resize on screen ease both ways. The lib never eases in (a slow start feels sluggish):
+  // --motion-ease-in is no longer used here and stays for apps.
   --motion-ease-in: cubic-bezier(0.32, 0, 0.67, 0);
   --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }

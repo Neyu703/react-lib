@@ -1,5 +1,5 @@
 import type { ActionCreatorWithPayload } from "@reduxjs/toolkit";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 /** Tone of a message: `error` and `warning` are announced at once, `info` and `ok` politely. */
 export type FeedbackKind = "info" | "ok" | "warning" | "error";
@@ -17,6 +17,7 @@ export interface NoticeProps {
   /** Shows a close button when given; the app decides what dismissing does. */
   onDismiss?: () => void;
   className?: string;
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** Payload of `showBanner` and `showToast`. */
