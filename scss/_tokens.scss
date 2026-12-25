@@ -99,7 +99,8 @@
     --green: #30d158;
     --orange: #ff9f0a;
     --red: #ff453a;
-    --on-tint: #ffffff;
+    // Black: white only reaches 3.65:1 on the dark tint and 3.41:1 on the dark red, which are text colours too
+    --on-tint: #000000;
     --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5);
   }
 }
