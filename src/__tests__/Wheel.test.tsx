@@ -42,6 +42,34 @@ const scrollToIndex = (wheel: HTMLElement, index: number): void => {
   fireEvent.scroll(wheel);
 };
 
+describe("Wheel keys and motion", () => {
+  afterEach(() => document.documentElement.removeAttribute("style"));
+
+  it("reads out two digits", () => {
+    expect(setup(24, 5).wheel).toHaveAttribute("aria-valuetext", "05");
+  });
+
+  it.each([
+    ["PageUp", -5],
+    ["PageDown", 5],
+    ["Home", -5],
+    ["End", 18],
+  ])("%s scrolls from 05 by %i numbers", (key, steps) => {
+    const { wheel } = setup(24, 5);
+    expect(fireEvent.keyDown(wheel, { key })).toBe(false);
+    expect(scrollBy).toHaveBeenCalledWith({ top: steps * ITEM, behavior: "smooth" });
+  });
+
+  it.each([
+    ["0s", "auto"],
+    ["200ms", "smooth"],
+  ])("with --motion %s it scrolls %s", (motion, behavior) => {
+    document.documentElement.style.setProperty("--motion", motion);
+    fireEvent.keyDown(setup().wheel, { key: "ArrowDown" });
+    expect(scrollBy).toHaveBeenCalledWith({ top: ITEM, behavior });
+  });
+});
+
 describe("Wheel rendering", () => {
   it("renders five copies of the zero-padded numbers with spinbutton aria", () => {
     const { wheel } = setup(24, 5);

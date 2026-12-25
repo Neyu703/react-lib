@@ -340,3 +340,53 @@ describe("ColorField own colours", () => {
     expect(screen.getByTitle("#abcdef")).toBeInTheDocument();
   });
 });
+
+describe("ColorField keyboard", () => {
+  const mixer = async (value = "#804040") => {
+    const result = await setup({ value, custom: ["#123456"] });
+    await openPopover(result);
+    fireEvent.click(screen.getByRole("button", { name: "Eigene Farbe mischen" }));
+    return result;
+  };
+  const area = () => screen.getByRole("slider", { name: "Sättigung und Helligkeit" });
+  const hue = () => screen.getByRole("slider", { name: "Farbton" });
+
+  it("marks the chosen preset as pressed", async () => {
+    const result = await setup({ value: "#123456", custom: ["#123456"] });
+    await openPopover(result);
+    expect(screen.getByRole("button", { name: "Eigene Farbe #123456" })).toHaveAttribute("aria-pressed", "true");
+    expect(document.querySelector('.color-presets [aria-pressed="true"]')).toBeNull();
+  });
+
+  it("changes saturation and brightness with the arrows", async () => {
+    const { onChange } = await mixer();
+    expect(area()).toHaveAttribute("tabindex", "0");
+    expect(area()).toHaveAttribute("aria-valuenow", "50");
+    expect(area()).toHaveAttribute("aria-valuetext", "Sättigung 50 %, Helligkeit 50 %");
+    expect(fireEvent.keyDown(area(), { key: "ArrowRight" })).toBe(false);
+    expect(area()).toHaveAttribute("aria-valuenow", "51");
+    fireEvent.keyDown(area(), { key: "ArrowUp" });
+    expect(area()).toHaveAttribute("aria-valuetext", "Sättigung 51 %, Helligkeit 51 %");
+    fireEvent.keyDown(area(), { key: "ArrowLeft" });
+    fireEvent.keyDown(area(), { key: "ArrowDown" });
+    expect(area()).toHaveAttribute("aria-valuetext", "Sättigung 50 %, Helligkeit 50 %");
+    expect(onChange).toHaveBeenCalledTimes(4);
+    expect(fireEvent.keyDown(area(), { key: "a" })).toBe(true);
+    expect(onChange).toHaveBeenCalledTimes(4);
+  });
+
+  it("turns the hue by 1, with Shift by 10, inside 0 to 360", async () => {
+    const { onChange } = await mixer();
+    expect(hue()).toHaveAttribute("aria-valuemax", "360");
+    expect(hue()).toHaveAttribute("aria-valuenow", "0");
+    fireEvent.keyDown(hue(), { key: "ArrowLeft" });
+    expect(hue()).toHaveAttribute("aria-valuenow", "0");
+    fireEvent.keyDown(hue(), { key: "ArrowRight" });
+    fireEvent.keyDown(hue(), { key: "ArrowUp", shiftKey: true });
+    expect(hue()).toHaveAttribute("aria-valuenow", "11");
+    expect(onChange).toHaveBeenLastCalledWith(hsvToHex([11, 0.5, 128 / 255]));
+    for (let step = 0; step < 40; step++) fireEvent.keyDown(hue(), { key: "ArrowRight", shiftKey: true });
+    expect(hue()).toHaveAttribute("aria-valuenow", "360");
+    expect(fireEvent.keyDown(hue(), { key: "Tab" })).toBe(true);
+  });
+});

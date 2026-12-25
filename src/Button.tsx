@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, MouseEvent } from "react";
+import type { ComponentPropsWithRef, MouseEvent } from "react";
 
 export type ButtonVariant = "primary" | "secondary" | "danger" | "danger-outline";
 export type ButtonSize = "small" | "normal" | "big";
@@ -11,7 +11,7 @@ type Props = {
   badge?: ButtonBadge;
   /** Shows a spinner over the label and swallows clicks (no submit); the button keeps its width and stays focusable. */
   loading?: boolean;
-} & ButtonHTMLAttributes<HTMLButtonElement>;
+} & ComponentPropsWithRef<"button">;
 
 /** A loading button must neither call its handler nor submit a form. */
 const swallow = (event: MouseEvent): void => event.preventDefault();

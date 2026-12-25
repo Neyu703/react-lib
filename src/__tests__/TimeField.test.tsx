@@ -167,6 +167,26 @@ describe("TimeField popover", () => {
     expect(popover()).toBeNull();
   });
 
+  it("moves the focus to the hour wheel when opened by keyboard and back to the input on close", () => {
+    const { input } = setup("07:30");
+    expect(input).toHaveAttribute("aria-haspopup", "dialog");
+    act(() => input.focus());
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(wheel("Stunde")).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Fertig" }));
+    expect(input).toHaveFocus();
+  });
+
+  it("leaves the focus on the input when opened by mouse, and where the user put it on close", () => {
+    const { input } = setup("07:30");
+    act(() => input.focus());
+    fireEvent.click(input);
+    expect(input).toHaveFocus();
+    act(() => toggle().focus());
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(toggle()).toHaveFocus();
+  });
+
   it("takes an id and cannot be opened while disabled", () => {
     const { input } = setup("06:00", { id: "beginn", disabled: true });
     expect(input).toHaveAttribute("id", "beginn");

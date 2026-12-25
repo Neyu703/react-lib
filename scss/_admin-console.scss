@@ -183,6 +183,11 @@ $muted: var(--label-secondary);
   line-height: 16px;
 }
 
+.admin-lines:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 1px;
+}
+
 .admin-line {
   display: flex;
   gap: 10px;

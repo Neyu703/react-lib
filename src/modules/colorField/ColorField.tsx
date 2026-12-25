@@ -3,6 +3,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { PRESETS, HEX, type Hsv, hexToHsv, hsvToHex, clamp } from "./colors.js";
@@ -17,6 +18,14 @@ const applyIfNewest = (request: number, apply: () => void): void => {
   if (request <= appliedRequest) return;
   appliedRequest = request;
   apply();
+};
+
+/** Direction of an arrow key as [right, up]. */
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, 1],
+  ArrowDown: [0, -1],
 };
 
 interface ColorFieldProps {
@@ -133,6 +142,23 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
       onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => update(event, true),
     };
   };
+  const mix = (next: Hsv): void => {
+    setHsv(next);
+    setHex(hsvToHex(next));
+    onChange(hsvToHex(next));
+  };
+  const areaKey = (event: ReactKeyboardEvent): void => {
+    const [dx, dy] = ARROWS[event.key] ?? [0, 0];
+    if (!dx && !dy) return;
+    event.preventDefault();
+    mix([hsv[0], clamp(hsv[1] + dx / 100), clamp(hsv[2] + dy / 100)]);
+  };
+  const hueKey = (event: ReactKeyboardEvent): void => {
+    const [dx, dy] = ARROWS[event.key] ?? [0, 0];
+    if (!dx && !dy) return;
+    event.preventDefault();
+    mix([Math.min(360, Math.max(0, hsv[0] + (dx + dy) * (event.shiftKey ? 10 : 1))), hsv[1], hsv[2]]);
+  };
   const areaHandlers = drag((x, y) => [hsv[0], x, 1 - y]);
   const hueHandlers = drag((x) => [x * 360, hsv[1], hsv[2]]);
 
@@ -170,6 +196,7 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
                 className={`color-preset${color === value.toLowerCase() ? " on" : ""}`}
                 style={{ background: color }}
                 aria-label={color}
+                aria-pressed={color === value.toLowerCase()}
                 onClick={() => pick(color)}
               />
             ))}
@@ -186,6 +213,7 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
                   style={{ background: color }}
                   aria-label={`Eigene Farbe ${color}`}
                   title={color}
+                  aria-pressed={color === value.toLowerCase()}
                   onClick={() => pick(color)}
                 />
                 <button
@@ -220,6 +248,14 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
                 <div
                   className="color-area"
                   style={{ backgroundColor: `hsl(${hsv[0]}, 100%, 50%)` }}
+                  role="slider"
+                  tabIndex={0}
+                  aria-label="Sättigung und Helligkeit"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(hsv[1] * 100)}
+                  aria-valuetext={`Sättigung ${Math.round(hsv[1] * 100)} %, Helligkeit ${Math.round(hsv[2] * 100)} %`}
+                  onKeyDown={areaKey}
                   {...areaHandlers}
                 >
                   <i style={{ left: `${hsv[1] * 100}%`, top: `${(1 - hsv[2]) * 100}%` }} />
@@ -227,6 +263,13 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
               </div>
               <div
                 className="color-hue"
+                role="slider"
+                tabIndex={0}
+                aria-label="Farbton"
+                aria-valuemin={0}
+                aria-valuemax={360}
+                aria-valuenow={Math.round(hsv[0])}
+                onKeyDown={hueKey}
                 {...hueHandlers}
               >
                 <i style={{ left: `${(hsv[0] / 360) * 100}%` }} />

@@ -1,4 +1,4 @@
-import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { useFocusScope } from "./useFocusScope.js";
 
 type Props = {
@@ -20,21 +20,27 @@ const ENABLED_ITEMS = '[role="menuitem"]:not(:disabled):not([hidden])';
  *  and the focus returns to where it was when the menu closes. */
 export function ContextMenu({ x, y, onClose, title, id, titleId, className, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const ownTitleId = useId();
+  const nameId = titleId ?? ownTitleId;
 
   useEffect(() => {
     const hide = (event: Event): void => {
       if (event.type === "click" && ref.current?.contains(event.target as Node)) return;
       onClose();
     };
+    // capture: Escape closes only the menu, not a surrounding dialog
     const key = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
     };
     document.addEventListener("click", hide);
-    document.addEventListener("keydown", key);
+    document.addEventListener("keydown", key, true);
     window.addEventListener("blur", hide);
     return () => {
       document.removeEventListener("click", hide);
-      document.removeEventListener("keydown", key);
+      document.removeEventListener("keydown", key, true);
       window.removeEventListener("blur", hide);
     };
   }, [onClose]);
@@ -70,12 +76,13 @@ export function ContextMenu({ x, y, onClose, title, id, titleId, className, chil
       id={id}
       className={["context-menu", className ?? ""].filter(Boolean).join(" ")}
       role="menu"
+      aria-labelledby={title ? nameId : undefined}
       tabIndex={-1}
       onKeyDown={moveFocus}
     >
       {title ? (
         <div
-          id={titleId}
+          id={nameId}
           className="context-menu-title"
         >
           {title}

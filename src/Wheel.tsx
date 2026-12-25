@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { pad } from "./dates.js";
+import { motionMs } from "./useFlip.js";
 
 const ITEM_HEIGHT = 36;
 
@@ -6,7 +8,11 @@ const COPIES = 5; // the list is repeated so the wheel can spin endlessly; it re
 
 const WHEEL_STEP = 50; // wheel delta that counts as one step (a notch is 100)
 
-import { pad } from "./dates.js";
+const PAGE_STEP = 5;
+
+/** No gliding when the motion is switched off; without the lib tokens (`--motion` undefined) it stays smooth. */
+const scrollMotion = (): ScrollBehavior =>
+  motionMs() === 0 && getComputedStyle(document.documentElement).getPropertyValue("--motion") !== "" ? "auto" : "smooth";
 
 interface WheelProps {
   count: number;
@@ -39,7 +45,7 @@ export function Wheel({ count, value, label, onSelect }: WheelProps) {
       wheel.current.delta -= steps * WHEEL_STEP;
       wheel.current.target =
         (wheel.current.target ?? Math.round(element.scrollTop / ITEM_HEIGHT)) + steps;
-      element.scrollTo({ top: wheel.current.target * ITEM_HEIGHT, behavior: "smooth" });
+      element.scrollTo({ top: wheel.current.target * ITEM_HEIGHT, behavior: scrollMotion() });
     };
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => element.removeEventListener("wheel", onWheel);
@@ -60,7 +66,12 @@ export function Wheel({ count, value, label, onSelect }: WheelProps) {
     timer.current = window.setTimeout(settle, 120);
   };
   const nudge = (steps: number): void =>
-    ref.current?.scrollBy({ top: steps * ITEM_HEIGHT, behavior: "smooth" });
+    ref.current?.scrollBy({ top: steps * ITEM_HEIGHT, behavior: scrollMotion() });
+  /** Jumps to a number from wherever the wheel is scrolled to. */
+  const jump = (target: number): void => {
+    const index = Math.round((ref.current as HTMLDivElement).scrollTop / ITEM_HEIGHT);
+    nudge(target - (((index % count) + count) % count));
+  };
 
   return (
     <div
@@ -70,6 +81,7 @@ export function Wheel({ count, value, label, onSelect }: WheelProps) {
       tabIndex={0}
       aria-label={label}
       aria-valuenow={value}
+      aria-valuetext={pad(value)}
       aria-valuemin={0}
       aria-valuemax={count - 1}
       onScroll={onScroll}
@@ -81,6 +93,16 @@ export function Wheel({ count, value, label, onSelect }: WheelProps) {
         if (event.key === "ArrowDown") {
           event.preventDefault();
           nudge(1);
+        }
+        const page = { PageUp: -PAGE_STEP, PageDown: PAGE_STEP }[event.key];
+        const end = { Home: 0, End: count - 1 }[event.key];
+        if (page !== undefined) {
+          event.preventDefault();
+          nudge(page);
+        }
+        if (end !== undefined) {
+          event.preventDefault();
+          jump(end);
         }
       }}
       onPointerDown={(event) => {
@@ -105,7 +127,7 @@ export function Wheel({ count, value, label, onSelect }: WheelProps) {
         const offset = moved
           ? 0
           : Math.floor((event.clientY - element.getBoundingClientRect().top) / ITEM_HEIGHT) - 2;
-        element.scrollTo({ top: (index + offset) * ITEM_HEIGHT, behavior: "smooth" });
+        element.scrollTo({ top: (index + offset) * ITEM_HEIGHT, behavior: scrollMotion() });
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(settle, 250);
       }}

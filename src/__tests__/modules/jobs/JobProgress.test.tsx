@@ -85,6 +85,11 @@ describe("JobProgress", () => {
     );
     renderWithLibStore(<JobProgress />, store);
     const rows = [...document.querySelectorAll(".job-step")];
+    expect(bar()).toHaveAccessibleName(document.getElementById("job-title")?.textContent as string);
+    const names: Record<string, string> = { done: "erledigt", running: "läuft", pending: "ausstehend", failed: "fehlgeschlagen", skipped: "übersprungen" };
+    expect(rows.map((row) => row.querySelector(".job-icon")?.getAttribute("aria-label"))).toEqual(
+      rows.map((row) => names[row.classList[1] as string]),
+    );
     expect(rows.map((row) => row.querySelector(".job-icon")?.textContent)).toEqual([
       "✓",
       "◔",

@@ -105,6 +105,8 @@ describe("ActivityIndicator", () => {
     store.dispatch(taskStarted({ id: 1, label: "Plan", since: Date.now() - 2500 }));
     renderWithLibStore(<ActivityIndicator />, store);
     expect(screen.getByRole("status")).toHaveTextContent("Plan … 2 s");
+    // only the ticking seconds are kept from screen readers
+    expect(screen.getByRole("status").querySelector('[aria-hidden="true"]')?.textContent).toBe("2 s");
   });
 
   it("counts the other tasks and shows slow ones", () => {
