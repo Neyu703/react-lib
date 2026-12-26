@@ -142,7 +142,7 @@ describe("Wheel scrolling", () => {
 });
 
 describe("Wheel mouse wheel", () => {
-  it("moves one number per notch (deltaY 100 = 2 steps of 50) and prevents page scrolling", () => {
+  it("moves one number from a delta of 50 on and prevents page scrolling", () => {
     const { wheel } = setup(24, 5);
     const notPrevented = fireEvent.wheel(wheel, { deltaY: 50 });
     expect(notPrevented).toBe(false);
@@ -163,8 +163,36 @@ describe("Wheel mouse wheel", () => {
     const { wheel } = setup(24, 5);
     fireEvent.wheel(wheel, { deltaY: 100 });
     fireEvent.wheel(wheel, { deltaY: -50 });
-    expect(scrollTo).toHaveBeenNthCalledWith(1, { top: (53 + 2) * ITEM, behavior: "smooth" });
-    expect(scrollTo).toHaveBeenNthCalledWith(2, { top: (53 + 1) * ITEM, behavior: "smooth" });
+    expect(scrollTo).toHaveBeenNthCalledWith(1, { top: (53 + 1) * ITEM, behavior: "smooth" });
+    expect(scrollTo).toHaveBeenNthCalledWith(2, { top: 53 * ITEM, behavior: "smooth" });
+  });
+
+  it.each([
+    ["a notch down", 100, 0, 1],
+    ["a notch up", -100, 0, -1],
+    ["a notch on a scaled screen", 125, 0, 1],
+    ["a notch counted in lines", 3, 1, 1],
+    ["two notches in one event", 200, 0, 2],
+  ])("%s moves by whole notches", (_, deltaY, deltaMode, steps) => {
+    fireEvent.wheel(setup(24, 5).wheel, { deltaY, deltaMode });
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: (53 + steps) * ITEM, behavior: "smooth" });
+  });
+
+  it("moves one number for each of several quick notches", () => {
+    const { wheel } = setup(24, 5);
+    for (let notch = 0; notch < 3; notch += 1) fireEvent.wheel(wheel, { deltaY: 100 });
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: (53 + 3) * ITEM, behavior: "smooth" });
+  });
+
+  it("counts what is left of a trackpad movement towards the next number", () => {
+    const { wheel } = setup(24, 5);
+    for (const deltaY of [30, 30, 40]) fireEvent.wheel(wheel, { deltaY });
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: (53 + 2) * ITEM, behavior: "smooth" });
+  });
+
+  it("ignores sideways scrolling", () => {
+    fireEvent.wheel(setup().wheel, { deltaY: 0, deltaMode: 1 });
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 
   it("starts from the real position again after the wheel settled", () => {

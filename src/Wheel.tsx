@@ -6,7 +6,9 @@ const ITEM_HEIGHT = 36;
 
 const COPIES = 5; // the list is repeated so the wheel can spin endlessly; it re-centres on the middle copy after each stop
 
-const WHEEL_STEP = 50; // wheel delta that counts as one step (a notch is 100)
+const WHEEL_STEP = 50; // from this delta on an event is a mouse-wheel notch; smaller ones add up to it
+
+const NOTCH = 100; // several notches that arrive as one event
 
 const PAGE_STEP = 5;
 
@@ -42,10 +44,14 @@ export function Wheel({ count, value, label, onSelect, format = pad }: WheelProp
     if (!element) return undefined;
     const onWheel = (event: WheelEvent): void => {
       event.preventDefault();
-      wheel.current.delta += event.deltaY;
-      const steps = Math.trunc(wheel.current.delta / WHEEL_STEP);
+      // Lines or pages (Firefox) are notches whatever their number says
+      const notched = event.deltaMode !== 0 || Math.abs(event.deltaY) >= WHEEL_STEP;
+      wheel.current.delta = notched ? 0 : wheel.current.delta + event.deltaY;
+      const steps = notched
+        ? Math.sign(event.deltaY) * Math.max(1, Math.floor(Math.abs(event.deltaY) / NOTCH))
+        : Math.trunc(wheel.current.delta / WHEEL_STEP);
       if (steps === 0) return;
-      wheel.current.delta -= steps * WHEEL_STEP;
+      if (!notched) wheel.current.delta -= steps * WHEEL_STEP;
       wheel.current.target =
         (wheel.current.target ?? Math.round(element.scrollTop / ITEM_HEIGHT)) + steps;
       element.scrollTo({ top: wheel.current.target * ITEM_HEIGHT, behavior: scrollMotion() });
