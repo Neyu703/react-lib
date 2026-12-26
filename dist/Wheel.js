@@ -8,10 +8,11 @@ const WHEEL_STEP = 50; // wheel delta that counts as one step (a notch is 100)
 const PAGE_STEP = 5;
 /** No gliding when the motion is switched off; without the lib tokens (`--motion` undefined) it stays smooth. */
 const scrollMotion = () => motionMs() === 0 && getComputedStyle(document.documentElement).getPropertyValue("--motion") !== "" ? "auto" : "smooth";
-/** One endless scroll-snap wheel (like the iOS time picker): mouse wheel, drag, click on a number or ↑/↓. */
-export function Wheel({ count, value, label, onSelect }) {
+/** One endless scroll-snap wheel (like the iOS time picker): swipe, mouse wheel, drag, click on a number or ↑/↓. */
+export function Wheel({ count, value, label, onSelect, format = pad }) {
     const ref = useRef(null);
     const timer = useRef(0);
+    // `native`: a finger or pen, where the browser scrolls by itself and only a tap is ours
     const drag = useRef(null);
     const wheel = useRef({ target: null, delta: 0 });
     useLayoutEffect(() => {
@@ -59,7 +60,7 @@ export function Wheel({ count, value, label, onSelect }) {
         const index = Math.round(ref.current.scrollTop / ITEM_HEIGHT);
         nudge(target - (((index % count) + count) % count));
     };
-    return (_jsx("div", { ref: ref, className: "time-wheel", role: "spinbutton", tabIndex: 0, "aria-label": label, "aria-valuenow": value, "aria-valuetext": pad(value), "aria-valuemin": 0, "aria-valuemax": count - 1, onScroll: onScroll, onKeyDown: (event) => {
+    return (_jsx("div", { ref: ref, className: "time-wheel", role: "spinbutton", tabIndex: 0, "aria-label": label, "aria-valuenow": value, "aria-valuetext": format(value), "aria-valuemin": 0, "aria-valuemax": count - 1, onScroll: onScroll, onKeyDown: (event) => {
             if (event.key === "ArrowUp") {
                 event.preventDefault();
                 nudge(-1);
@@ -81,20 +82,31 @@ export function Wheel({ count, value, label, onSelect }) {
         }, onPointerDown: (event) => {
             if (event.button !== 0 || !ref.current)
                 return;
-            drag.current = { y: event.clientY, top: ref.current.scrollTop };
+            const native = event.pointerType === "touch" || event.pointerType === "pen";
+            drag.current = { y: event.clientY, top: ref.current.scrollTop, native };
+            if (native)
+                return;
             ref.current.style.scrollSnapType = "none";
             ref.current.setPointerCapture(event.pointerId);
         }, onPointerMove: (event) => {
-            if (drag.current && ref.current)
+            if (drag.current && !drag.current.native && ref.current)
                 ref.current.scrollTop = drag.current.top - (event.clientY - drag.current.y);
         }, onPointerUp: (event) => {
             const element = ref.current;
             if (!element || !drag.current)
                 return;
-            const moved = Math.abs(event.clientY - drag.current.y) > 4;
+            const { y, native } = drag.current;
+            const moved = Math.abs(event.clientY - y) > 4;
             drag.current = null;
-            element.releasePointerCapture(event.pointerId);
-            element.style.scrollSnapType = "";
+            if (native) {
+                // Moved without the browser taking over: whatever it scrolled still has to be reported
+                if (moved)
+                    return onScroll();
+            }
+            else {
+                element.releasePointerCapture(event.pointerId);
+                element.style.scrollSnapType = "";
+            }
             const index = Math.round(element.scrollTop / ITEM_HEIGHT);
             // a click jumps to the clicked number (row offset from the centre band)
             const offset = moved
@@ -103,5 +115,13 @@ export function Wheel({ count, value, label, onSelect }) {
             element.scrollTo({ top: (index + offset) * ITEM_HEIGHT, behavior: scrollMotion() });
             window.clearTimeout(timer.current);
             timer.current = window.setTimeout(settle, 250);
-        }, children: Array.from({ length: COPIES * count }, (_, index) => (_jsx("div", { className: "time-wheel-item", children: pad(index % count) }, index))) }));
+        }, 
+        // The browser took the gesture over to scroll: what it scrolls to still has to arrive
+        onPointerCancel: () => {
+            if (!drag.current || !ref.current)
+                return;
+            drag.current = null;
+            ref.current.style.scrollSnapType = "";
+            onScroll();
+        }, children: Array.from({ length: COPIES * count }, (_, index) => (_jsx("div", { className: "time-wheel-item", children: format(index % count) }, index))) }));
 }

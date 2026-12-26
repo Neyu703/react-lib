@@ -19,13 +19,16 @@ interface WheelProps {
   value: number;
   label: string;
   onSelect: (value: number) => void;
+  /** Text of a value, also read out; two digits without it. */
+  format?: (value: number) => string;
 }
 
-/** One endless scroll-snap wheel (like the iOS time picker): mouse wheel, drag, click on a number or ↑/↓. */
-export function Wheel({ count, value, label, onSelect }: WheelProps) {
+/** One endless scroll-snap wheel (like the iOS time picker): swipe, mouse wheel, drag, click on a number or ↑/↓. */
+export function Wheel({ count, value, label, onSelect, format = pad }: WheelProps) {
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<number>(0);
-  const drag = useRef<{ y: number; top: number } | null>(null);
+  // `native`: a finger or pen, where the browser scrolls by itself and only a tap is ours
+  const drag = useRef<{ y: number; top: number; native: boolean } | null>(null);
   const wheel = useRef<{ target: number | null; delta: number }>({ target: null, delta: 0 });
 
   useLayoutEffect(() => {
@@ -81,7 +84,7 @@ export function Wheel({ count, value, label, onSelect }: WheelProps) {
       tabIndex={0}
       aria-label={label}
       aria-valuenow={value}
-      aria-valuetext={pad(value)}
+      aria-valuetext={format(value)}
       aria-valuemin={0}
       aria-valuemax={count - 1}
       onScroll={onScroll}
@@ -107,21 +110,29 @@ export function Wheel({ count, value, label, onSelect }: WheelProps) {
       }}
       onPointerDown={(event) => {
         if (event.button !== 0 || !ref.current) return;
-        drag.current = { y: event.clientY, top: ref.current.scrollTop };
+        const native = event.pointerType === "touch" || event.pointerType === "pen";
+        drag.current = { y: event.clientY, top: ref.current.scrollTop, native };
+        if (native) return;
         ref.current.style.scrollSnapType = "none";
         ref.current.setPointerCapture(event.pointerId);
       }}
       onPointerMove={(event) => {
-        if (drag.current && ref.current)
+        if (drag.current && !drag.current.native && ref.current)
           ref.current.scrollTop = drag.current.top - (event.clientY - drag.current.y);
       }}
       onPointerUp={(event) => {
         const element = ref.current;
         if (!element || !drag.current) return;
-        const moved = Math.abs(event.clientY - drag.current.y) > 4;
+        const { y, native } = drag.current;
+        const moved = Math.abs(event.clientY - y) > 4;
         drag.current = null;
-        element.releasePointerCapture(event.pointerId);
-        element.style.scrollSnapType = "";
+        if (native) {
+          // Moved without the browser taking over: whatever it scrolled still has to be reported
+          if (moved) return onScroll();
+        } else {
+          element.releasePointerCapture(event.pointerId);
+          element.style.scrollSnapType = "";
+        }
         const index = Math.round(element.scrollTop / ITEM_HEIGHT);
         // a click jumps to the clicked number (row offset from the centre band)
         const offset = moved
@@ -131,13 +142,20 @@ export function Wheel({ count, value, label, onSelect }: WheelProps) {
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(settle, 250);
       }}
+      // The browser took the gesture over to scroll: what it scrolls to still has to arrive
+      onPointerCancel={() => {
+        if (!drag.current || !ref.current) return;
+        drag.current = null;
+        ref.current.style.scrollSnapType = "";
+        onScroll();
+      }}
     >
       {Array.from({ length: COPIES * count }, (_, index) => (
         <div
           key={index}
           className="time-wheel-item"
         >
-          {pad(index % count)}
+          {format(index % count)}
         </div>
       ))}
     </div>

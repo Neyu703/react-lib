@@ -268,3 +268,78 @@ describe("Wheel pointer", () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: index * ITEM, behavior: "smooth" });
   });
 });
+
+describe("Wheel touch", () => {
+  // jsdom drops pointerType from the event it builds
+  const press = (wheel: HTMLElement, type: string, pointerType: string, clientY: number): void => {
+    const event = new MouseEvent(type, { bubbles: true, button: 0, clientY });
+    Object.defineProperty(event, "pointerType", { value: pointerType });
+    fireEvent(wheel, event);
+  };
+
+  it.each(["touch", "pen"])("leaves a %s swipe to the browser and reports where it ends", (pointer) => {
+    const { wheel, onSelect } = setup(24, 5);
+    const start = wheel.scrollTop;
+    press(wheel, "pointerdown", pointer, 100);
+    expect(setPointerCapture).not.toHaveBeenCalled();
+    expect(wheel.style.scrollSnapType).toBe("");
+    press(wheel, "pointermove", pointer, 60);
+    expect(wheel.scrollTop).toBe(start);
+    press(wheel, "pointercancel", pointer, 60);
+    scrollToIndex(wheel, 2 * 24 + 8);
+    vi.advanceTimersByTime(120);
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(8);
+  });
+
+  it("jumps to the tapped row", () => {
+    const { wheel } = setup(24, 5);
+    wheel.getBoundingClientRect = () => ({ top: 0 }) as DOMRect;
+    press(wheel, "pointerdown", "touch", 3.5 * ITEM);
+    press(wheel, "pointerup", "touch", 3.5 * ITEM);
+    expect(scrollTo).toHaveBeenCalledWith({ top: (2 * 24 + 6) * ITEM, behavior: "smooth" });
+    expect(releasePointerCapture).not.toHaveBeenCalled();
+  });
+
+  it("settles after a touch that moved without being taken over", () => {
+    const { wheel, onSelect } = setup(24, 5);
+    press(wheel, "pointerdown", "touch", 100);
+    press(wheel, "pointerup", "touch", 60);
+    expect(scrollTo).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(120);
+    expect(onSelect).toHaveBeenCalledWith(5);
+  });
+
+  it("does not lose a mouse drag that is cancelled", () => {
+    const { wheel, onSelect } = setup(24, 5);
+    fireEvent.pointerDown(wheel, { button: 0, clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(wheel, { clientY: 100 - ITEM });
+    fireEvent.pointerCancel(wheel);
+    expect(wheel.style.scrollSnapType).toBe("");
+    vi.advanceTimersByTime(120);
+    expect(onSelect).toHaveBeenCalledWith(6);
+  });
+
+  it("ignores a cancel without a press", () => {
+    const { wheel, onSelect } = setup(24, 5);
+    fireEvent.pointerCancel(wheel);
+    vi.advanceTimersByTime(500);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+});
+
+describe("Wheel labels", () => {
+  it("shows and reads out what format writes", () => {
+    render(
+      <Wheel
+        count={3}
+        value={2}
+        label="Stunde"
+        onSelect={() => {}}
+        format={(hours) => `${hours} h`}
+      />,
+    );
+    const wheel = screen.getByRole("spinbutton", { name: "Stunde" });
+    expect(wheel).toHaveAttribute("aria-valuetext", "2 h");
+    expect(wheel.querySelector(".time-wheel-item")?.textContent).toBe("0 h");
+  });
+});

@@ -205,7 +205,7 @@ export function DisplaySettings() {
 | `WeekField` | Sichtbar etwa `KW 47/2026`, im App-State `2026-W47` oder `""`. `min` hat ebenfalls das Wochenformat. Die übrigen Props entsprechen `DateField`. |
 | `TimeField` | Auswahl über Stunden- und Minutenräder. `value` ist `HH:MM` oder `""`. `name` und `required` sind optional. `id` und `disabled` sind ebenfalls optional. Per Tastatur geöffnet, steht der Fokus auf dem Stundenrad und geht danach ans Feld zurück. |
 | `CalendarPopover` | Für einen eigenen Kalender-Trigger. Erwartet `popoverRef`, `position`, `value` als ISO-Datum, `label` und `onPick(iso)`. `min` sperrt frühere Daten, `required` blendet „Leeren“ aus. `weekly` markiert die ganze Woche. Der Callback liefert weiter ein Datum. Öffnen, Schließen und Positionieren gehören zum eigenen Trigger. |
-| `Wheel` | Endlosrad für Werte von `0` bis `count - 1`. Erwartet `count`, `value`, `label` und `onSelect(number)`. Tastatur: ↑/↓, Bild auf und ab (5), Pos1 und Ende. |
+| `Wheel` | Endlosrad für Werte von `0` bis `count - 1`. Erwartet `count`, `value`, `label` und `onSelect(number)`; `format(number)` beschriftet die Werte selbst (ohne Angabe zweistellig). Wischen mit Finger oder Stift scrollt der Browser, mit der Maus wird gezogen. Tastatur: ↑/↓, Bild auf und ab (5), Pos1 und Ende. |
 
 `min` sperrt zu frühe Einträge im Kalender. Fachliche Grenzen, auch bei manuell eingetippten Werten, am Formular und am API-Eingang prüfen.
 
