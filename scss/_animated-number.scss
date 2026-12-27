@@ -1,0 +1,303 @@
+// AnimatedNumber (see numbers/AnimatedNumber.tsx) and the arrow it shares with DeltaBadge. All sizes are in em.
+// Every movement ends in the finished picture, so with --motion at 0s only that is seen.
+$cell: 1.2em;
+
+// Without the tokens of scss/base "reduce motion" has to be asked for here
+@mixin number-motion($name, $factor: 1, $ease: var(--motion-ease, ease-out)) {
+  animation: $name calc(var(--motion, 0.2s) * #{$factor}) $ease both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+}
+
+.animated-number {
+  position: relative;
+  display: inline-flex;
+  flex-flow: row wrap;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  line-height: $cell;
+}
+
+.number-visual {
+  position: relative;
+  display: inline-flex;
+  white-space: pre;
+}
+
+.number-digit {
+  display: inline-block;
+  min-width: 1ch;
+  text-align: center;
+}
+
+.number-caption {
+  flex-basis: 100%;
+  color: var(--label-secondary);
+  font-size: max(0.4em, 12px);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+// Count: a line that fills while the number runs
+.animated-number-count .number-visual {
+  padding-bottom: 0.12em;
+}
+
+.number-line {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 0.06em;
+  border-radius: 0.03em;
+  background: var(--tint);
+  transform-origin: left;
+}
+
+.animated-number-big .number-visual {
+  font-size: 1.5em;
+  line-height: $cell; // an inherited one is still that of the smaller text
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+// Digit wheels: roll, odometer, slot
+.number-column {
+  display: inline-block;
+  height: $cell;
+  overflow: hidden;
+  vertical-align: top;
+
+  > span {
+    display: block;
+    will-change: transform;
+
+    > span {
+      display: block;
+      height: $cell;
+    }
+  }
+}
+
+.animated-number-odometer .number-visual,
+.animated-number-slot .number-visual {
+  gap: 0.08em;
+  padding: 0.12em;
+  border: 0.06em solid var(--label);
+  border-radius: 0.24em;
+}
+
+.animated-number-odometer .number-digit {
+  padding: 0 0.12em;
+  border-radius: 0.12em;
+  background: var(--label);
+  color: var(--bg-card);
+
+  &:last-child {
+    background: var(--tint);
+    color: var(--on-tint);
+  }
+}
+
+.animated-number-slot {
+  .number-digit {
+    padding: 0 0.14em;
+  }
+
+  .number-digit + .number-digit {
+    box-shadow: -0.05em 0 var(--separator);
+  }
+
+  .number-column {
+    mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+  }
+}
+
+// Split-flap cards
+.animated-number-flip .number-visual {
+  gap: 0.08em;
+}
+
+.number-flip {
+  position: relative;
+  display: block;
+  width: 1.5ch;
+  height: 1.5em;
+  line-height: 1.5em;
+  color: var(--bg-card);
+  perspective: 4em;
+}
+
+.number-flip-top,
+.number-flip-bottom {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.16em;
+  background: var(--label);
+  backface-visibility: hidden;
+}
+
+.number-flip-top {
+  clip-path: inset(0 0 calc(50% + 0.02em));
+}
+
+.number-flip-bottom {
+  clip-path: inset(calc(50% + 0.02em) 0 0);
+}
+
+.number-flip-falling {
+  @include number-motion(number-flip-fall, 1, linear);
+}
+
+.number-flip-landing {
+  @include number-motion(number-flip-land, 1);
+  animation-delay: var(--motion, 0.2s);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-delay: 0s;
+  }
+}
+
+@keyframes number-flip-fall {
+  to {
+    transform: rotateX(-90deg);
+    visibility: hidden;
+  }
+}
+
+@keyframes number-flip-land {
+  from {
+    transform: rotateX(90deg);
+  }
+}
+
+// Scramble
+.number-open {
+  color: var(--tint);
+}
+
+// Old and new content in the same place: blur, push, pop, stagger
+.number-swap {
+  position: relative;
+  display: inline-block;
+}
+
+.number-leaving {
+  position: absolute;
+  top: 0;
+  right: 0;
+  user-select: none;
+  @include number-motion(number-leave, 1.5);
+}
+
+.number-arriving {
+  display: inline-block;
+  @include number-motion(number-arrive, 1.5);
+}
+
+.animated-number-push .number-visual,
+.animated-number-stagger .number-visual {
+  overflow: hidden;
+}
+
+.animated-number-stagger {
+  .number-leaving,
+  .number-arriving {
+    animation-delay: calc(var(--motion, 0.2s) * 0.2 * var(--number-delay));
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-delay: 0s;
+    }
+  }
+}
+
+@keyframes number-leave {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--number-way) * -100%));
+    visibility: hidden;
+  }
+}
+
+@keyframes number-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--number-way) * 100%));
+  }
+}
+
+.animated-number-blur {
+  .number-leaving {
+    animation-name: number-blur-out;
+  }
+
+  .number-arriving {
+    animation-name: number-blur-in;
+  }
+}
+
+@keyframes number-blur-out {
+  to {
+    filter: blur(0.16em);
+    opacity: 0;
+    transform: translateY(calc(var(--number-way) * -30%));
+    visibility: hidden;
+  }
+}
+
+@keyframes number-blur-in {
+  from {
+    filter: blur(0.16em);
+    opacity: 0;
+    transform: translateY(calc(var(--number-way) * 30%));
+  }
+}
+
+.animated-number-pop {
+  .number-leaving {
+    animation-name: number-gone;
+    animation-duration: 0s;
+  }
+
+  .number-arriving {
+    animation-name: number-pop;
+  }
+}
+
+@keyframes number-gone {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes number-pop {
+  40% {
+    transform: scale(1.18);
+  }
+}
+
+// Retype
+.number-caret {
+  align-self: center;
+  width: 0.06em;
+  height: 1em;
+  margin-left: 0.04em;
+  background: var(--tint);
+}
+
+// Up or down; the triangle is clipped out of a plain box
+.number-arrow {
+  display: inline-block;
+  width: 0.36em;
+  height: 0.3em;
+  margin-left: 0.3em;
+  background: var(--tint);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+
+  &[data-way="down"] {
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+}

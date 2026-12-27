@@ -1,0 +1,128 @@
+// NumberMeter (see numbers/NumberMeter.tsx). The width on the element sets the size of the round ones.
+.number-meter {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 96px;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  text {
+    fill: var(--label-secondary);
+    font-size: 9px;
+    font-weight: 500;
+    text-anchor: middle;
+  }
+}
+
+.meter-track,
+.meter-fill {
+  stroke-width: 8;
+}
+
+.meter-track {
+  stroke: var(--fill);
+}
+
+.meter-fill {
+  stroke: var(--tint);
+  transition: stroke-dashoffset calc(var(--motion, 0.2s) * 3) var(--motion-ease, ease-out);
+}
+
+.number-meter-ring .meter-fill,
+.number-meter-countdown .meter-fill {
+  transform: rotate(-90deg);
+  transform-origin: 50px 50px;
+}
+
+// The app sends a new value every second, the ring fills the gaps
+.number-meter-countdown .meter-fill {
+  transition: stroke-dashoffset min(1s, calc(var(--motion, 0.2s) * 100)) linear;
+}
+
+.meter-middle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.15em;
+}
+
+.meter-tick {
+  stroke: var(--label-secondary);
+  stroke-width: 1.2;
+}
+
+.meter-hand {
+  stroke: var(--label);
+  stroke-width: 3;
+  transform-origin: 50px 50px;
+  transition: transform calc(var(--motion, 0.2s) * 3) var(--motion-ease, ease-out);
+}
+
+.meter-hub {
+  fill: var(--tint);
+}
+
+.meter-case {
+  stroke: var(--label);
+  stroke-width: 4;
+}
+
+.meter-mark {
+  fill: var(--tint);
+  stroke: var(--tint);
+  stroke-width: 2;
+}
+
+.meter-dial {
+  transform-origin: 50px 50px;
+  transition: transform calc(var(--motion, 0.2s) * 3) var(--motion-ease-in-out, ease-in-out);
+
+  > circle {
+    fill: var(--label);
+  }
+
+  > .meter-knob {
+    fill: var(--bg-card);
+    opacity: 0.25;
+  }
+
+  > text {
+    fill: var(--bg-card);
+    font-size: 11px;
+
+    &[data-on="true"] {
+      font-weight: 800;
+    }
+  }
+}
+
+.number-meter-progress {
+  align-items: stretch;
+  width: 160px;
+  text-align: right;
+}
+
+.number-meter-ruler {
+  width: 160px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter-fill,
+  .meter-hand,
+  .meter-dial {
+    transition: none;
+  }
+}

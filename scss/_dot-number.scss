@@ -1,0 +1,39 @@
+// DotNumber (see numbers/DotNumber.tsx): one drawing per character, as high as a line of text
+.dot-number {
+  position: relative;
+  display: inline-flex;
+  gap: 0.16em;
+  vertical-align: middle;
+
+  svg {
+    width: auto;
+    height: 1em;
+    overflow: visible;
+    fill: currentColor;
+  }
+
+  [data-lit] {
+    transition: opacity calc(var(--motion, 0.2s) * 1.5) var(--motion-ease, ease-out);
+  }
+
+  [data-lit="false"] {
+    opacity: 0.1;
+  }
+}
+
+.dot-number-segments svg {
+  fill: var(--tint);
+}
+
+.dot-number-particles circle {
+  transition:
+    transform calc(var(--motion, 0.2s) * 3) var(--motion-ease-in-out, ease-in-out),
+    opacity var(--motion, 0.2s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot-number [data-lit],
+  .dot-number circle {
+    transition: none;
+  }
+}

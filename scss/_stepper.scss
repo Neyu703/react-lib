@@ -1,0 +1,95 @@
+// Number field between minus and plus (see Stepper.tsx)
+.stepper {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-control, 9px);
+  background: var(--bg-card);
+  color: var(--label);
+
+  button,
+  input {
+    min-height: var(--tap-target, 44px);
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--tap-target, 44px);
+    padding: 0;
+    cursor: pointer;
+    transition: background var(--motion, 0.2s);
+
+    &:active:not(:disabled) {
+      background: var(--fill-hover);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  svg {
+    width: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+  }
+
+  input {
+    width: 4.5ch;
+    min-width: 0;
+    padding: 0;
+    border-inline: 1px solid var(--separator);
+    box-sizing: content-box;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  // Inside, because the rounded frame cuts off everything beyond it
+  :focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: -2px;
+  }
+}
+
+@media (hover: hover) {
+  .stepper button:hover:not(:disabled, :active) {
+    background: var(--fill);
+  }
+}
+
+@each $way, $from in ("up": 40%, "down": -40%) {
+  @each $turn in (0, 1) {
+    @keyframes stepper-#{$way}-#{$turn} {
+      from {
+        translate: 0 $from;
+        opacity: 0.2;
+      }
+    }
+
+    .stepper input[data-moved="#{$way}-#{$turn}"] {
+      animation: stepper-#{$way}-#{$turn} var(--motion, 0.2s) var(--motion-ease, ease-out);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepper input[data-moved] {
+    animation: none;
+  }
+}

@@ -53,3 +53,5 @@ export * from './core/index.js';
 export * from './core/createAppStore.js';
 export { EffectImage } from './EffectImage.js';
 export { MODIFIER_EFFECTS, RARITY_TIERS, shades } from './effects/presets.js';
+export * from './numbers/index.js';
+export { Stepper } from './Stepper.js';

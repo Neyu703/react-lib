@@ -1,0 +1,178 @@
+// NumberObject and Scoreboard (see numbers/NumberObject.tsx). Sized by the font size around them.
+.number-object {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2em;
+  vertical-align: middle;
+
+  svg {
+    display: block;
+    height: 1.6em;
+    overflow: visible;
+  }
+}
+
+.number-object-dice {
+  rect {
+    fill: var(--label);
+  }
+
+  circle {
+    fill: var(--bg-card);
+
+    &:not([data-lit="true"]) {
+      opacity: 0;
+    }
+  }
+
+  svg {
+    animation: number-dice-roll calc(var(--motion, 0.2s) * 2.5) var(--motion-ease, ease-out);
+  }
+}
+
+@keyframes number-dice-roll {
+  from {
+    transform: translateY(-30%) rotate(-180deg);
+  }
+}
+
+.number-object-abacus {
+  path {
+    fill: none;
+    stroke: var(--label);
+    stroke-width: 1.5;
+  }
+
+  rect {
+    fill: var(--label);
+    opacity: 0.25;
+    transition:
+      transform calc(var(--motion, 0.2s) * 2) var(--motion-ease, ease-out),
+      opacity calc(var(--motion, 0.2s) * 2);
+
+    &[data-lit="true"] {
+      fill: var(--tint);
+      opacity: 1;
+    }
+  }
+}
+
+.number-object-tally {
+  svg {
+    height: 1em;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--label);
+    stroke-dasharray: 1;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+    animation: number-tally-draw calc(var(--motion, 0.2s) * 1.5) var(--motion-ease, ease-out);
+
+    &[data-lit="true"] {
+      stroke: var(--tint);
+    }
+  }
+}
+
+@keyframes number-tally-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.number-object-calendar {
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--separator);
+  border-radius: 0.2em;
+  background: var(--bg-card);
+
+  .number-visual {
+    gap: 0;
+    padding: 0 0.3em;
+  }
+
+  .number-flip {
+    width: 1ch;
+    color: var(--label);
+  }
+
+  .number-flip-top,
+  .number-flip-bottom {
+    border-radius: 0;
+    background: var(--bg-card);
+  }
+
+  .number-flip-top {
+    clip-path: inset(0 0 50%);
+  }
+
+  .number-flip-bottom {
+    clip-path: inset(50% 0 0);
+  }
+}
+
+.number-object-head {
+  align-self: stretch;
+  min-height: 0.4em;
+  padding: 0 0.5em;
+  background: var(--tint);
+  color: var(--on-tint);
+  font-size: max(0.4em, 12px);
+  font-weight: 600;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.number-object-elevator .animated-number {
+  flex-direction: row-reverse;
+  padding: 0.15em 0.4em;
+  border-radius: 0.2em;
+  background: var(--label);
+  color: var(--bg-card);
+
+  .number-arrow {
+    margin: 0 0.3em 0 0;
+    background: currentColor;
+  }
+}
+
+.scoreboard {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.25em;
+  line-height: 1.5em;
+
+  > [data-leading] {
+    display: grid;
+    justify-items: center;
+    padding-bottom: 0.12em;
+    border-bottom: 0.08em solid transparent;
+  }
+
+  > [data-leading="true"] {
+    border-color: var(--tint);
+  }
+
+  small {
+    color: var(--label-secondary);
+    font-size: max(0.4em, 12px);
+    font-weight: 400;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .number-object-dice svg,
+  .number-object-tally path {
+    animation: none;
+  }
+
+  .number-object-abacus rect {
+    transition: none;
+  }
+}

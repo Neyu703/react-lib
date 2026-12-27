@@ -1,0 +1,285 @@
+// Key figures built on AnimatedNumber (see numbers/figures.tsx and numbers/charts.tsx)
+@use "animated-number" as number;
+
+.price-drop {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3em;
+
+  del {
+    color: var(--label-secondary);
+    font-size: 0.75em;
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) left 55% / 100% 0.08em no-repeat;
+    animation: number-strike calc(var(--motion, 0.2s) * 2) var(--motion-ease, ease-out);
+  }
+}
+
+.price-drop-now {
+  color: var(--tint);
+  font-weight: 700;
+}
+
+@keyframes number-strike {
+  from {
+    background-size: 0 0.08em;
+  }
+}
+
+.delta-badge {
+  display: inline-grid;
+  justify-items: center;
+  gap: 0.15em;
+
+  .number-line {
+    display: none;
+  }
+}
+
+.delta-badge-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0 0.6em;
+  border-radius: 1em;
+  background: var(--fill);
+  color: var(--label);
+  font-size: max(0.5em, 12px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.6;
+  @include number.number-motion(number-badge-in, 1.5);
+
+  &[data-tone="ok"] {
+    background: var(--green-soft);
+    color: var(--green);
+  }
+
+  &[data-tone="fail"] {
+    background: var(--red-soft);
+    color: var(--red);
+  }
+
+  .number-arrow {
+    width: 0.6em;
+    height: 0.5em;
+    margin: 0;
+    background: currentColor;
+  }
+}
+
+@keyframes number-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+.rating {
+  position: relative;
+  display: inline-grid;
+  justify-items: center;
+
+  .number-line {
+    display: none;
+  }
+}
+
+.rating-stars {
+  position: relative;
+  display: block;
+
+  svg {
+    display: block;
+    height: 0.8em;
+    fill: var(--label-tertiary);
+  }
+
+  > span {
+    position: absolute;
+    inset: 0;
+    transition: clip-path calc(var(--motion, 0.2s) * 4) var(--motion-ease, ease-out);
+
+    svg {
+      fill: var(--tint);
+    }
+  }
+}
+
+.like-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: var(--tap-target, 44px);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control, 9px);
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--motion, 0.2s);
+
+  svg {
+    width: 1.2em;
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    transition: fill var(--motion, 0.2s);
+  }
+
+  &[aria-pressed="true"] svg {
+    fill: var(--red);
+    stroke: var(--red);
+    @include number.number-motion(number-pop, 1.5);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 2px;
+  }
+
+  &:active:not(:disabled) {
+    background: var(--fill-hover);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+@media (hover: hover) {
+  .like-button:hover:not(:disabled, :active) {
+    background: var(--fill);
+  }
+}
+
+.count-badge {
+  position: relative;
+  display: inline-flex;
+}
+
+.count-badge-count {
+  position: absolute;
+  top: -8px;
+  left: calc(100% - 10px);
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--red);
+  box-shadow: 0 0 0 2px var(--bg-card);
+  color: var(--on-tint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  @include number.number-motion(number-badge-in, 1.5);
+}
+
+.sparkline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  max-width: 100%;
+  font-weight: 600;
+
+  svg {
+    width: 6em;
+    min-width: 0; // the line gives way, the number stays readable
+    overflow: visible;
+  }
+
+  circle {
+    fill: var(--tint);
+    transition: transform var(--motion, 0.2s) var(--motion-ease, ease-out);
+  }
+}
+
+.sparkline-line {
+  fill: none;
+  stroke: var(--label);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.sparkline-area {
+  fill: var(--fill);
+}
+
+.bar-labels {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column-reverse;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .animated-number {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    font-size: 12px;
+    font-weight: 600;
+    transform: translateX(-50%);
+  }
+
+  .number-line {
+    display: none;
+  }
+}
+
+.bar-labels-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--label-secondary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The room above the bars belongs to the number of the highest one
+.bar-labels-plot {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 96px;
+  padding-top: 20px;
+  border-bottom: 1px solid var(--separator);
+}
+
+.bar-labels-bar {
+  position: relative;
+  width: 100%;
+  background: var(--label-secondary);
+  transition: height calc(var(--motion, 0.2s) * 4) var(--motion-ease, ease-out);
+}
+
+[data-highlight="true"] .bar-labels-bar {
+  background: var(--tint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-drop del {
+    animation: none;
+  }
+
+  .rating-stars > span,
+  .bar-labels-bar,
+  .sparkline circle {
+    transition: none;
+  }
+}

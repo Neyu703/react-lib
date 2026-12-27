@@ -9,6 +9,7 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 | Bereich | Exporte |
 |---|---|
 | Aktionen und Anzeige | `Button`, `IconButton` (+ `CheckIcon` … `WrenchIcon`), `DeleteButton` (zweiter Klick löscht), `StatusPill`, `Switch`, `InfoTip`, `WizardSteps`, `RichText`, `CopyButton`, `Spinner`, `ProgressBar`, `Skeleton`/`SkeletonGrid`/`SkeletonLines`/`Ghost`/`Loading` → [Aktionen](#aktionen-und-anzeige), [Ladezustände](#ladezustände) |
+| Zahlen | `AnimatedNumber` (12 Arten, sich zu ändern), `DotNumber` (Punktmatrix, 7 Segmente, Partikel), `NumberMeter` (Fortschritt, Ring, Tacho, Countdown, Stoppuhr, Drehknopf, Lineal), `NumberObject` (Würfel, Abakus, Strichliste, Kalenderblatt, Aufzug), `Scoreboard`, `PriceDrop`, `DeltaBadge`, `Rating`, `LikeButton`, `CountBadge`, `Sparkline`, `BarLabels`, `Stepper` (Eingabe mit − und +) → [Zahlen](#zahlen) |
 | Layout und Navigation | `Sidebar`, `Collapsible`, `Tabs` (Modul) → [Aktionen](#aktionen-und-anzeige), [Tabs](#tabs-und-auswahl-speichern) |
 | Eingabe und Auswahl | `SearchField`, `Select`, `Segmented`, `PreviewSelect`, `Float` (schwebendes Label), `ColorField` (Modul) → [Auswahl](#auswahl-suche-und-feldbeschriftung), [Farbauswahl](#farbauswahl) |
 | Datum und Zeit | `DateField`, `WeekField`, `TimeField`, `CalendarPopover`, `Wheel`; Helfer `formatDate`, `formatShort`, `nextMonday`, `weeksBetween`, `firstOfMonth`, `firstOfQuarter`, `isoWeekOf`, `mondayOf`, `addDays`, `toIso`/`parseIso`, `MONTH_NAMES`, `WEEKDAY_NAMES` → [Datum](#datum-kalenderwoche-und-uhrzeit) |
@@ -130,6 +131,31 @@ export function Actions({ save, reload }: { save: () => void; reload: () => void
   );
 }
 ```
+
+### Zahlen
+
+Alle Bausteine richten sich nach der Schriftgröße drumherum, schreiben deutsch (`locale`, `format` wie bei `Intl.NumberFormat`) und nehmen ihre Farben aus den Tokens. Vorleseprogramme bekommen sofort den Endwert. Ohne Bewegung (`data-motion="off"` oder „Bewegung reduzieren“) springt jede Zahl direkt ans Ziel.
+
+```tsx
+<AnimatedNumber value={2480} variant="roll" format={{ style: "currency", currency: "EUR" }} />
+<AnimatedNumber value={12480} variant="big" from={0} caption="Follower" />
+<NumberMeter variant="gauge" label="Tempo" value={120} max={160} />
+<DeltaBadge value={1284} delta={0.12} />
+<CountBadge count={3} label="3 neue Nachrichten"><BellIcon /></CountBadge>
+<Stepper label="Menge" value={amount} onChange={setAmount} min={0} />
+```
+
+| Baustein | Varianten und Besonderheiten |
+|---|---|
+| `AnimatedNumber` | `variant`: `count`, `big`, `odometer`, `flip`, `slot`, `roll` (Vorgabe), `scramble`, `blur`, `push`, `pop`, `retype`, `stagger`. `from` lässt die Zahl beim Erscheinen von dort loslaufen, `caption` steht darunter |
+| `DotNumber` | `dots`, `segments`, `particles`; kann nur Ziffern, Minus, Punkt und Komma |
+| `NumberMeter` | `ring` (Vorgabe) und `progress` zeigen Prozent, `gauge`, `dial` und `ruler` den Wert. `countdown` (Restsekunden) und `stopwatch` (vergangene Sekunden) ticken nicht selbst, das macht die App, z. B. mit `useNow` |
+| `NumberObject` | `dice` (1–6), `abacus` (0–99), `tally` (0–100), `calendar` (`caption` = Monat), `elevator`; Werte darüber hinaus werden gekappt |
+| `PriceDrop` | `before` wird nur durchgestrichen gezeigt, wenn `value` darunter liegt |
+| `DeltaBadge` | `delta` als Anteil (0.12 = 12 %); `good="down"`, wenn weniger besser ist |
+| `Rating`, `LikeButton`, `CountBadge` | Sterne füllen sich anteilig; `count` enthält den eigenen Like (passt zu `useOptimistic`); ab `max` steht „99+“, bei 0 verschwindet der Zähler |
+| `Sparkline`, `BarLabels` | kleine Verläufe und Balken mit Zahl; für echte Diagramme mit Achsen nicht gedacht |
+| `Stepper` | meldet Getipptes bei Enter oder beim Verlassen, Pfeiltasten und Knöpfe sofort; begrenzt auf `min`/`max` |
 
 ### Pixelbild-Effekte
 
