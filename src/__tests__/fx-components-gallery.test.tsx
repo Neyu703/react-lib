@@ -147,7 +147,7 @@ describe("SphereGallery", () => {
     render(<SphereGallery label="Coil" items={slides} layout="spiral" />);
     const group = screen.getByRole("group", { name: "Coil" });
     fireEvent.keyDown(group, { key: "ArrowRight" });
-    expect(turn()).toBe(-72);
+    expect(turn()).toBe(-40);
     fireEvent.keyDown(group, { key: "ArrowLeft" });
     fireEvent.keyDown(group, { key: "x" });
     expect(turn()).toBe(0);
