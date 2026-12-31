@@ -64,3 +64,17 @@
 .fx-folder .face {
   font-size: 1rem;
 }
+
+.menu-room {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 300px;
+}
+
+.sliders {
+  gap: 36px;
+  width: 100%;
+  padding-top: 24px;
+}

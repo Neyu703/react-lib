@@ -63,6 +63,53 @@ function DockDemo() {
   );
 }
 
+const places: fx.NavEntry[] = ["Start", "Projekte", "Team", "Kontakt"].map((label) => ({ id: label, label }));
+const entries: fx.MenuEntry[] = [
+  ["Start", "Übersicht", "#3f6fe0"],
+  ["Projekte", "Alle Repos", "#c23f86"],
+  ["Team", "Wer macht was", "#b06d00"],
+  ["Kontakt", "Schreib uns", "#1d8a5c"],
+].map(([label, detail, tone]) => ({ id: label!, label: label!, detail, tone, onSelect: () => undefined }));
+
+function NavDemo() {
+  const [active, setActive] = useState("Start");
+  return (
+    <div className="column">
+      {(["pill", "goo", "line"] as const).map((variant) => (
+        <fx.GlidingNav key={variant} label={variant} variant={variant} entries={places} active={active} onSelect={setActive} />
+      ))}
+    </div>
+  );
+}
+
+function ArcDemo() {
+  const [value, setValue] = useState("React");
+  return <fx.OptionArc label="Sprache" options={cards.map((card) => ({ id: card.id, label: card.label }))} value={value} onChange={setValue} />;
+}
+
+function SliderDemo() {
+  const [value, setValue] = useState(40);
+  return (
+    <div className="column sliders">
+      <fx.ElasticSlider label="Lautstärke" value={value} onChange={setValue} start="−" end="+" />
+      <fx.ElasticSlider label="Flüssig" value={value} onChange={setValue} variant="liquid" />
+      <fx.ArcSlider label="Temperatur" value={value} onChange={setValue} format={(n) => `${n}°`} />
+    </div>
+  );
+}
+
+function ListDemo() {
+  const [selected, setSelected] = useState<string>();
+  return (
+    <fx.AnimatedList
+      label="Einträge"
+      entries={Array.from({ length: 14 }, (_, at) => ({ id: `e${at}`, content: `Eintrag ${at + 1}` }))}
+      selected={selected}
+      onSelect={setSelected}
+    />
+  );
+}
+
 export const components: Group = {
   title: "Komponenten",
   blocks: [
@@ -160,6 +207,20 @@ export const components: Group = {
     { name: "DriftWall", note: "Spalten ziehen gegeneinander.", render: () => <fx.DriftWall label="Wand" items={many} /> },
     { name: "DriftWall tilted", note: "Gekippt wie fliegende Poster.", render: () => <fx.DriftWall label="Poster" items={many} tilted /> },
     { name: "Masonry", note: "Verschieden hohe Kacheln.", render: () => <fx.Masonry items={uneven} columnWidth={90} /> },
+    { name: "GlidingNav", note: "pill, goo, line: der Marker wandert.", render: () => <NavDemo /> },
+    ...(["stagger", "bubble", "cards"] as const).map((variant) => ({
+      name: `RevealMenu ${variant}`,
+      note: "Der Knopf öffnet und schließt, Escape und Außenklick auch.",
+      render: () => (
+        <div className="menu-room">
+          <fx.RevealMenu label="Menü" entries={entries} variant={variant} />
+        </div>
+      ),
+    })),
+    { name: "FlowingMenu", note: "Band kommt von der Seite, von der du kommst.", render: () => <fx.FlowingMenu label="Seiten" entries={entries} /> },
+    { name: "OptionArc", note: "Ziehen, Mausrad, Pfeiltasten.", render: () => <ArcDemo /> },
+    { name: "Regler", note: "Elastisch, flüssig, gebogen.", render: () => <SliderDemo /> },
+    { name: "AnimatedList", note: "Zeilen wachsen beim Scrollen herein.", render: () => <ListDemo /> },
     {
       name: "ScrollStack",
       note: "Beim Scrollen stapeln sie sich.",
