@@ -68,3 +68,4 @@ export { CoverGlow, type CoverGlowProps } from './CoverGlow.js';
 export { morphDialog } from './morphDialog.js';
 export { useInputQueue, type InputQueueOptions, type QueuedInput } from './useInputQueue.js';
 export { GlassSurface, type GlassSurfaceProps } from './GlassSurface.js';
+export * from './fx/index.js';

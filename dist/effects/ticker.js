@@ -5,7 +5,7 @@ const listeners = new Set();
 let timer;
 let frame = 0;
 /** The system setting, or `data-motion="off"` on <html> like everywhere else in the lib. */
-const reducedMotion = () => document.documentElement.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const reducedMotion = () => document.documentElement.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Draws once right away and then on every step, all images from one timer. */
 export const animate = (listener) => {
     listener(frame);
