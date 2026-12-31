@@ -18,6 +18,8 @@ export type SwipeRowProps = {
 const START_PX = 10;
 /** A flick faster than this (px per ms) opens or closes regardless of the distance. */
 const FLING = 0.4;
+/** How much of the pull beyond the actions still moves the row (rubber band). */
+const STRETCH = 0.3;
 
 /** A list row whose actions slide in from the end: it follows the finger and snaps open or shut.
  *  The same actions open with the button at the end of the row; Escape closes them. */
@@ -51,7 +53,8 @@ export function SwipeRow({ actions, children, toggleLabel = "Aktionen", classNam
     }
     origin.last = event.clientX;
     origin.time = event.timeStamp;
-    setDrag(Math.min(width(), Math.max(0, origin.from + dx)));
+    const pulled = Math.max(0, origin.from + dx);
+    setDrag(pulled > width() ? width() + (pulled - width()) * STRETCH : pulled);
   };
 
   const finish = (event: ReactPointerEvent<HTMLDivElement>): void => {
@@ -82,7 +85,8 @@ export function SwipeRow({ actions, children, toggleLabel = "Aktionen", classNam
         onPointerMove={onPointerMove}
         onPointerUp={finish}
         onPointerCancel={finish}
-        style={drag === null ? undefined : { translate: `calc(${-drag}px * var(--swipe-sign, 1))` }}
+        // the row gives way from the end, its start and the text stay where they are
+        style={drag === null ? undefined : { marginInlineEnd: drag }}
       >
         <div className="swipe-row-body">{children}</div>
         <button

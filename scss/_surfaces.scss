@@ -4,6 +4,21 @@
   @include glass;
 }
 
+// GlassSurface with refraction: thinner body, so the bent backdrop shows
+.glass.glass-lens {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.03) 40%, transparent 65%, rgb(255 255 255 / 0.12)),
+    color-mix(in srgb, var(--bg-card) 30%, transparent);
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background: var(--bg-card);
+    backdrop-filter: none !important; // over the inline filter
+  }
+}
+
+.glass-filter {
+  position: absolute;
+}
+
 .clip-reveal {
   @include clip-reveal;
 }

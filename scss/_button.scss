@@ -196,3 +196,25 @@
   background-size: var(--button-progress, 0%) 100%;
   transition: background-size var(--motion, 0.22s) linear;
 }
+
+// Start and cancel share one place; only the current one is visible (and part of the name)
+.button-swap {
+  display: inline-grid;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  > :last-child,
+  .button-cancellable & > :first-child {
+    visibility: hidden;
+  }
+
+  .button-cancellable & > :last-child {
+    visibility: visible;
+  }
+}
+
+.button.button-progress.button-cancellable {
+  cursor: pointer;
+}
