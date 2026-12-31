@@ -26,7 +26,7 @@ export function BorderBeam({ children, variant = "beam", duration = 4, width = 2
       {electric && (
         <>
           <ElectricFilter id={id} duration={duration} />
-          <span className="fx-arc" aria-hidden="true" style={{ filter: `url(#${id})` }} />
+          <span className="fx-beam-arc" aria-hidden="true" style={{ filter: `url(#${id})` }} />
         </>
       )}
     </div>

@@ -5053,7 +5053,7 @@ label.float > .select {
   opacity: 0.35;
 }
 
-.fx-arc {
+.fx-beam-arc {
   position: absolute;
   inset: 0;
   border: var(--fx-width, 2px) solid var(--fx-accent);
@@ -5141,10 +5141,10 @@ label.float > .select {
   object-fit: cover;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   pointer-events: none;
-  animation: fx-drop 1.1s var(--fx-ease) forwards;
+  animation: fx-splash-drop 1.1s var(--fx-ease) forwards;
 }
 
-@keyframes fx-drop {
+@keyframes fx-splash-drop {
   from {
     opacity: 0;
     scale: 0.5;
