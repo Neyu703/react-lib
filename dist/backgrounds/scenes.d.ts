@@ -1,5 +1,5 @@
 /** Original fragment shaders. Every scene gets the same uniforms and three colours. */
-export type SceneId = "horizon" | "aurora" | "starfield" | "contour" | "silk" | "shards" | "fibres";
+export type SceneId = "horizon" | "aurora" | "starfield" | "contour" | "silk" | "shards" | "fibres" | "rain" | "tunnel" | "lava" | "circuit" | "crystal" | "deepsea" | "galaxy" | "ripples";
 /** Ground, accent and second accent as `#rrggbb`. */
 export type SceneColors = readonly [base: string, accent: string, secondary: string];
 export type Scene = {
