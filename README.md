@@ -21,11 +21,12 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 | Store | `createAppStore`, `createAppHooks`, `configureReactLib`, `createReactLibReducers`, `REACT_LIB_STATE_KEY` |
 | Mehrsprachigkeit | `createI18n`, `LanguageSwitcher` → [i18n](#mehrsprachigkeit-i18n) |
 | Stile | `base.css`/`styles.css` oder SCSS `scss/base`, `scss/styles`, `scss/mixins` (`title`, `body`, `card`, `tile`, `ellipsis`, `flex-row` …), Tokens als CSS-Variablen → [Stile](#stile) |
+| Hintergründe | `ShaderBackground`, `SCENES`, `sceneOf`, `sceneOfDay` aus `@neyu703/react-lib/backgrounds` → [Hintergründe](#animierte-hintergründe) |
 | Nachrichten | `MessageComposer`, `MessageText`, `GiphyMessage`, `GiphyPicker` aus `@neyu703/react-lib/messages` (+ `messages.css`) |
 | Tests | `renderWithStore`, `renderHookWithStore`, `createTestStore`, `resetReactLib`, `fakeAuthApi`, `FakeEventSource`, `installDomStubs` aus `@neyu703/react-lib/testing` → [Tests](#tests) |
 | Konfiguration | `tsconfig.base.json` zum Erweitern |
 
-**Einbindung:** Apps ziehen einen Tag, der neueste ist `github:Neyu703/react-lib#v0.13.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Während der Entwicklung geht auch ein lokaler `file:`-Pfad (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar).
+**Einbindung:** Apps ziehen einen Tag, der neueste ist `github:Neyu703/react-lib#v0.14.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Während der Entwicklung geht auch ein lokaler `file:`-Pfad (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar).
 
 ## Schnellstart
 
@@ -39,7 +40,7 @@ pnpm build
 pnpm test
 ```
 
-Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.13.0"`.
+Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.14.0"`.
 
 Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Nach Änderungen an den Nachrichtenbausteinen `pnpm build:messages` ausführen und die Frontend-Abhängigkeiten neu installieren.
 
@@ -66,7 +67,7 @@ Voraussetzung ist ein React-19-Frontend mit pnpm und einem Browser-Build für ES
 Im Frontend-Verzeichnis installieren. Das GitHub-Repository ist öffentlich.
 
 ```powershell
-pnpm add "github:Neyu703/react-lib#v0.13.0"
+pnpm add "github:Neyu703/react-lib#v0.14.0"
 ```
 
 Dieses Beispiel kann als `App.tsx` in einer vorhandenen React-App gerendert werden. Die Eingabe führt ihren Wert in der App.
@@ -669,6 +670,18 @@ Alle Funktionen sind ohne App-Texte: Bezeichnungen kommen als Props oder Paramet
 - Stile: `@use "@neyu703/react-lib/scss/mixins" as *;` liefert `ellipsis` und `flex-row($gap)`.
 - `createAppStore(reducers, { preloadedState? })` legt den Store mit der Lib unter `REACT_LIB_STATE_KEY` an. `createAppHooks<AppStore<typeof reducers>>()` liefert `useAppDispatch` und `useAppSelector` mit den Typen der App. Typen: `AppStore<R>`, `AppDispatch<R>`, `AppRootState<R>`.
 - `tsconfig.base.json` (Export `@neyu703/react-lib/tsconfig.base.json`): die neun Compiler-Optionen, die alle fünf App-tsconfigs gleich haben. Die App ergänzt `noUncheckedIndexedAccess` selbst, wo sie es will, und `extends` darauf.
+
+## Animierte Hintergründe
+
+`<ShaderBackground scene="aurora" />` aus `@neyu703/react-lib/backgrounds` füllt den Elternbereich mit einem eigenen WebGL2-Shader, ohne weitere Abhängigkeit. Szenen: `horizon`, `aurora`, `starfield`, `contour`, `silk`, `shards`, `fibres` (`SCENES` liefert `id`, `label`, `colors`). `sceneOfDay(new Date())` wechselt täglich durch.
+
+Props: `colors` (Grund, Akzent, zweiter Akzent als `#rrggbb`), `speed` (1), `fps` (30), `renderScale` (0.75, höchstens 2 Mio. Pixel), `paused`, `interactive` (Maus, an), `className`, `onError`. Er nimmt keine Klicks an, ruht bei verstecktem Tab und außerhalb des Bildschirms und steht bei `prefers-reduced-motion` still. Ohne WebGL2 bleibt die Fläche leer.
+
+```tsx
+<div style={{ position: "fixed", inset: 0, zIndex: -1 }}>
+  <ShaderBackground scene={sceneOfDay(new Date()).id} />
+</div>
+```
 
 ## Tests
 
