@@ -1,7 +1,8 @@
 import type { ComponentPropsWithRef, CSSProperties, MouseEvent } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "danger" | "danger-outline";
-export type ButtonSize = "small" | "normal" | "big";
+import type { ButtonSize, ButtonVariant } from "./shared/contracts.js";
+
+export type { ButtonSize, ButtonVariant };
 /** `attention`: the button has work to do (warning outline, pulsing dot); `ready`: it can be pressed right away (green dot). */
 export type ButtonBadge = "attention" | "ready";
 
@@ -24,7 +25,7 @@ type Props = {
 /** A loading button must neither call its handler nor submit a form. */
 const swallow = (event: MouseEvent): void => event.preventDefault();
 
-/** A text button. `primary` for the main action, `danger` (solid) or `danger-outline` for destructive ones; `aria-pressed` makes it a toggle; `type` defaults to "button". */
+/** A text button. `primary` for the main action, `danger` (solid) or `danger-outline` for destructive ones, `plain` for text without a surface; `aria-pressed` makes it a toggle; `type` defaults to "button". */
 export function Button({
   variant = "secondary",
   size = "normal",

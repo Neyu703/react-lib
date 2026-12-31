@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { reactLibHandlers } from "../../core/host.js";
 import { effectiveMode, findPalette, paintPalette, paletteColors } from "./paint.js";
-import { PALETTES, type Palette, type ThemeMode } from "./palettes.js";
+import { PALETTES, type Palette, type ThemeMode } from "../../shared/palettes.js";
 import { useSystemDark } from "./useSystemDark.js";
 
 /** Which palette colours the swatch shows: background, surface, accent, ok. */

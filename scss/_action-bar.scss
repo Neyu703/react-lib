@@ -1,0 +1,62 @@
+@use "mixins" as *;
+
+.action-bar {
+  display: flex;
+  padding: 4px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card, 12px);
+  background: var(--bg-card);
+
+  .action-bar-action {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--radius-control, 8px);
+    background: transparent;
+    color: var(--tint);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease;
+
+    &:active:not(:disabled) {
+      background: var(--fill-hover);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tint);
+      outline-offset: -2px;
+    }
+  }
+
+  @media (hover: hover) {
+    .action-bar-action:hover:where(:not(:disabled, :active)) {
+      background: var(--fill);
+    }
+  }
+}
+
+.action-bar-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.action-bar-text {
+  max-width: 100%;
+
+  @include ellipsis;
+}

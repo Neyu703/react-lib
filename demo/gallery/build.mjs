@@ -19,7 +19,9 @@ const result = await build({
   write: false,
   format: "iife",
   jsx: "automatic",
-  define: { "process.env.NODE_ENV": '"production"', __API__: JSON.stringify(apiOf(here("../../dist"))) },
+  alias: { "react-native": "react-native-web" },
+  resolveExtensions: [".web.js", ".tsx", ".ts", ".js", ".json"],
+  define: { global: "globalThis", "process.env.NODE_ENV": '"production"', __API__: JSON.stringify(apiOf(here("../../dist"))), __NATIVE_API__: JSON.stringify(apiOf(here("../../dist/native"))) },
 });
 const script = result.outputFiles[0].text.replaceAll("</script", "<\\/script");
 // The effect demo styles every button on its page; here that must stay inside the stages' plain demo buttons,

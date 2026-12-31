@@ -1,4 +1,4 @@
-import { PALETTES, PALETTE_TOKENS, } from "./palettes.js";
+import { PALETTES, PALETTE_TOKENS, } from "../../shared/palettes.js";
 export const MODE_ORDER = ["auto", "light", "dark"];
 export const DARK_QUERY = "(prefers-color-scheme: dark)";
 /** The palette with this id; an unknown id gives the first palette. */

@@ -1,6 +1,6 @@
 @use "button-states" as *;
 
-// Text button. Variants: secondary (default), primary, danger (solid), danger-outline; sizes: small, big;
+// Text button. Variants: secondary (default), primary, plain, danger (solid), danger-outline; sizes: small, big;
 // badges: attention (warning outline plus pulsing dot: "this has work to do"), ready (green dot: "press it right away").
 // Toggled with aria-pressed="true". Look and hover sit at zero specificity (see _button-states.scss).
 .button {
@@ -40,6 +40,19 @@
   --button-color: var(--on-tint);
   --button-bg-hover: color-mix(in srgb, var(--tint) 88%, var(--label));
   --button-bg-active: color-mix(in srgb, var(--tint) 76%, var(--label));
+}
+
+:where(.button-plain) {
+  --button-bg: transparent;
+  --button-border: transparent;
+  --button-color: var(--tint);
+  --button-bg-hover: var(--fill);
+  --button-bg-active: var(--fill-hover);
+}
+
+// Less padding, so that its text lines up with what is around it
+.button.button-plain {
+  padding-inline: 8px;
 }
 
 :where(.button-danger) {

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // No DOM: the shared part is checked here too, so it cannot lean on the browser.
+    "lib": ["ES2022"],
+    "types": ["react"]
+  },
+  "include": ["src/native", "src/shared"],
+  "exclude": ["src/**/__tests__"]
+}

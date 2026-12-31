@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { paintPalette } from "./paint.js";
-import type { Palette, ThemeMode } from "./palettes.js";
+import type { Palette, ThemeMode } from "../../shared/palettes.js";
 import { subscribeToSystemTheme } from "./useSystemDark.js";
 
 /** Paints the chosen palette and mode, again whenever they or the system theme change. */

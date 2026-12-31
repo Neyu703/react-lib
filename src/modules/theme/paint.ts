@@ -5,7 +5,7 @@ import {
   type PaletteColors,
   type ResolvedMode,
   type ThemeMode,
-} from "./palettes.js";
+} from "../../shared/palettes.js";
 
 export const MODE_ORDER: readonly ThemeMode[] = ["auto", "light", "dark"];
 export const DARK_QUERY = "(prefers-color-scheme: dark)";

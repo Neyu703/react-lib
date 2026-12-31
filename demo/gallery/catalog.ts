@@ -1,6 +1,6 @@
 // Every export of the lib outside src/fx, grouped for the gallery. src/__tests__/gallery.test.ts fails when one is
 // missing here; the effects of src/fx are picked up from their own indexes.
-export type Module = "" | "/messages" | "/backgrounds" | "/i18n" | "/testing";
+export type Module = "" | "/native" | "/native/palettes" | "/messages" | "/backgrounds" | "/i18n" | "/testing";
 
 export type Entry = { id: string; note: string; names: string[]; module: Module };
 
@@ -20,6 +20,9 @@ export const CATALOG: Category[] = [
       entry("Button", "Textknopf mit Varianten, Größen, Laden und Fortschritt.", "Button"),
       entry("IconButton", "Knopf mit Symbol; label ist Name und Tooltip.", "IconButton"),
       entry("Icons", "Die Symbole einzeln für eigene Darstellung.", "CheckIcon CloseIcon EditIcon ExitIcon GridIcon PanelIcon PlusIcon RefreshIcon ServerIcon SlidersIcon SwapIcon TerminalIcon TrashIcon WrenchIcon"),
+      entry("Chip", "Etwas Gewähltes, ein Druck nimmt es weg.", "Chip"),
+      entry("ActionBar", "Gleich breite Aktionen, Symbol über Text.", "ActionBar"),
+      entry("ExternalLink", "Öffnet eine Seite außerhalb der App.", "ExternalLink"),
       entry("DeleteButton", "Löscht erst beim zweiten Klick.", "DeleteButton"),
       entry("HoldButton", "Gedrückt halten zum Bestätigen.", "HoldButton"),
       entry("CopyButton", "Kopiert Text in die Zwischenablage.", "CopyButton copyText"),
@@ -60,6 +63,7 @@ export const CATALOG: Category[] = [
       entry("Collapsible", "Einklappbare Karte.", "Collapsible"),
       entry("WizardSteps", "Schrittanzeige.", "WizardSteps"),
       entry("SwipeRow", "Zeile mit Aktionen per Wischen.", "SwipeRow"),
+      entry("List", "Einstellungen in Gruppen: Zeilen, Werte, Schalter.", "ListGroup ListRow SwitchRow"),
       entry("StackList", "Sortierbare Liste, mehrere Zeilen ziehen als Stapel.", "StackList moveBlock shiftBlock"),
     ],
   },
@@ -85,6 +89,8 @@ export const CATALOG: Category[] = [
     title: "Dialoge und Rückmeldung",
     entries: [
       entry("Modal", "Dialog mit Titel, Inhalt und Aktionen.", "Modal DialogFrame dialogsModule saveDialogBox dialogBoxesLoaded dialogBoxesReset dialogBoxSaved dialogClosed dialogLimitSet dialogOpened morphDialog"),
+      entry("Sheet", "Dialog, auf dem Handy als Blatt von unten.", "Sheet"),
+      entry("UndoBar", "Zurückholen statt vorher nachfragen.", "UndoBar"),
       entry("ConfirmView", "Ja-oder-Nein-Rückfrage.", "ConfirmView confirmModule"),
       entry("Notice", "Eine Meldung mit Tonart.", "Notice"),
       entry("Toasts", "Kurzmeldungen und Banner aus dem Store.", "ToastStack BannerStack showToast dismissToast showBanner dismissBanner feedbackModule"),
@@ -119,6 +125,15 @@ export const CATALOG: Category[] = [
       entry("Store", "Den Lib-Store in die App hängen.", "createAppStore createAppHooks createReactLibReducers reactLibReducer REACT_LIB_STATE_KEY ALL_REACT_LIB_MODULES selectReactLib useReactLibDispatch useReactLibSelector useReactLibStore useReactLibThunk configureReactLib reactLibHandlers"),
       entry("HTTP", "JSON-Client lokaler Programme.", "createApiClient ApiError errorMessage readLaunchToken DEFAULT_API_TEXTS"),
       entry("Server-Verbindung", "Merkt, ob der lokale Server noch lebt.", "useServerLifeline reportWindowClosed"),
+    ],
+  },
+  {
+    title: "Nur React Native",
+    entries: [
+      entry("NativeUi", "Farben, Icons und Abstände der App an die Bausteine geben.", "configureNativeUi useNativeUi nativeStyles", "/native"),
+      entry("Field", "Rahmen eines Textfelds, der den Fokusring mit seinen Knöpfen teilt.", "Field", "/native"),
+      entry("Bewegung", "Druckgefühl, Ein- und Ausblenden, weniger Bewegung.", "withFeedback withTint usePresence useReducedMotion", "/native"),
+      entry("nativeColors", "Eine Palette der Lib als Farben für Native.", "nativeColors", "/native/palettes"),
     ],
   },
   {

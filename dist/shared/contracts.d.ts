@@ -1,0 +1,151 @@
+import type { ReactNode } from "react";
+export type ButtonVariant = "primary" | "secondary" | "danger" | "danger-outline" | "plain";
+export type ButtonSize = "small" | "normal" | "big";
+export interface ButtonContract {
+    /** `primary` for the one main action, `plain` for text without a surface, `danger` for destructive ones. */
+    variant?: ButtonVariant;
+    size?: ButtonSize;
+    disabled?: boolean;
+    /** Shows a spinner and swallows presses. */
+    loading?: boolean;
+    onClick?: () => void;
+    children?: ReactNode;
+    "aria-label"?: string;
+}
+export interface SearchFieldContract {
+    id: string;
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+    /** Hint inside the empty field; defaults to `label`. */
+    placeholder?: string;
+    /** Name of the button that empties the field. */
+    clearLabel?: string;
+}
+export interface EmptyStateContract {
+    /** What is missing, e.g. "Noch keine Einträge". */
+    title: string;
+    /** Why it is empty or what happens next. */
+    children?: ReactNode;
+    icon?: ReactNode;
+    /** The next step, usually one `Button`. */
+    action?: ReactNode;
+    /** Level of the title in the page outline. */
+    level?: 2 | 3 | 4;
+}
+/** Tone of a message: `error` and `warning` are announced at once, `info` and `ok` politely. */
+export type FeedbackKind = "info" | "ok" | "warning" | "error";
+export interface FeedbackAction {
+    label: string;
+    onClick: () => void;
+}
+export interface NoticeContract {
+    tone: FeedbackKind;
+    children: ReactNode;
+    /** Optional button next to the text, e.g. "Erneut versuchen". */
+    action?: FeedbackAction;
+    /** Shows a close button when given; the app decides what dismissing does. */
+    onDismiss?: () => void;
+    dismissLabel?: string;
+}
+export interface ProgressBarContract {
+    /** Percent done, 0 to 100 (values outside are clamped). Leave out for an indeterminate bar. */
+    value?: number;
+    /** Accessible name of the bar; the app says what is progressing. */
+    label: string;
+}
+export interface SegmentedContract<T extends string = string> {
+    label: string;
+    /** [value, text, tooltip?] */
+    options: readonly (readonly [value: T, text: string, hint?: string])[];
+    value: T;
+    onPick: (value: T) => void;
+    id: string;
+}
+export interface SelectContract<T extends string = string> {
+    id: string;
+    label: string;
+    value: T;
+    onChange: (value: T) => void;
+    /** [value, text, disabled?] */
+    options: readonly (readonly [value: T, text: string, disabled?: boolean])[];
+    disabled?: boolean;
+}
+export interface SwitchContract {
+    checked: boolean;
+    onChange: (on: boolean) => void;
+    id?: string;
+    disabled?: boolean;
+    children: ReactNode;
+}
+export interface ChipContract {
+    /** What is filtered or picked. */
+    children: string;
+    onRemove: () => void;
+    /** Says what the press does, e.g. "Filter Audio entfernen". */
+    removeLabel: string;
+}
+export interface ExternalLinkContract {
+    href: string;
+    children: string;
+}
+export interface UndoBarContract {
+    /** What just happened, e.g. "3 Einträge entfernt". */
+    children: ReactNode;
+    onUndo: () => void;
+    undoLabel?: string;
+}
+export interface BarAction {
+    /** Unique within the bar. */
+    id: string;
+    label: string;
+    icon: ReactNode;
+    onClick: () => void;
+    disabled?: boolean;
+}
+export interface ActionBarContract {
+    /** Accessible name of the bar. */
+    label: string;
+    actions: readonly BarAction[];
+    /** Locks all actions, e.g. while nothing is picked. */
+    disabled?: boolean;
+}
+export interface SheetContract {
+    open: boolean;
+    onClose: () => void;
+    title: string;
+    closeLabel?: string;
+    /** For content that scrolls by itself, such as a long list; otherwise the sheet fits its content. */
+    tall?: boolean;
+    children?: ReactNode;
+}
+export interface ListGroupContract {
+    title?: string;
+    /** Small print below the group. */
+    footer?: string;
+    /** `ListRow`, `SwitchRow` or own rows. */
+    children: ReactNode;
+}
+export interface ListRowContract {
+    label: string;
+    /** What is currently chosen, shown at the end of the row. */
+    value?: string;
+    icon?: ReactNode;
+    /** Fill of the small tile behind the icon. */
+    iconColor?: string;
+    /** Without it the row only shows something. */
+    onClick?: () => void;
+    disabled?: boolean;
+    /** Marks the row whose page is open next to the list. */
+    current?: boolean;
+    /** `page` opens one, `chosen` and `unchosen` make it one of several values; an action like "Abmelden" gets nothing. */
+    trailing?: "page" | "chosen" | "unchosen";
+}
+export interface SwitchRowContract {
+    label: string;
+    checked: boolean;
+    onChange: (on: boolean) => void;
+    icon?: ReactNode;
+    iconColor?: string;
+    disabled?: boolean;
+}

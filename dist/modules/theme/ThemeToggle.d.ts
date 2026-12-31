@@ -1,4 +1,4 @@
-import type { ThemeMode } from "./palettes.js";
+import type { ThemeMode } from "../../shared/palettes.js";
 export interface ThemeToggleProps {
     mode: ThemeMode;
     /** The stored palette; goes to `saveTheme` together with the new mode. */

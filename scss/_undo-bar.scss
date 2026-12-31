@@ -1,0 +1,16 @@
+.undo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px 4px 16px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card, 12px);
+  background: var(--bg-card);
+  color: var(--label);
+
+  > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

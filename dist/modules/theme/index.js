@@ -6,6 +6,6 @@ export const themeModule = {
 };
 export { PaletteSelect, ThemeToggle };
 export { effectiveMode, findPalette, nextMode, paintPalette, paletteColors } from "./paint.js";
-export { PALETTES, PALETTE_TOKENS } from "./palettes.js";
+export { PALETTES, PALETTE_TOKENS } from "../../shared/palettes.js";
 export { subscribeToSystemTheme, useSystemDark } from "./useSystemDark.js";
 export { useThemePaint } from "./useThemePaint.js";

@@ -13,6 +13,8 @@ Jedes Python-Programm hat dieselbe Struktur: **React + Redux Toolkit + TypeScrip
 
 ```
 src/
+  shared/               für React und React Native: Props, Standardtexte, Paletten; ohne DOM und ohne React Native
+  native/               Darstellung für React Native, Einstiege . (Bedingung react-native), ./native und ./native/*
   *.tsx, use*.ts        Komponenten, Hooks und Helfer ohne eigenen Store-Zustand
   core/                 REACT_LIB_STATE_KEY, reactLibReducer, createReactLibReducers, createAppStore, configureReactLib, http/
   modules/<name>/       activity, adminConsole, auth, colorField, confirm, dialogs, feedback, jobs, portalTheme, tabs, theme, updater
@@ -27,6 +29,8 @@ scss/                   _tokens, _reset, base.scss, styles.scss (alle Komponente
 demo/                   gallery/ (Übersicht aller Exporte), effects/ (Effekt-Blöcke, in die Galerie eingebunden)
 dist/                   gebautes JS/d.ts/CSS, gehört zu jedem Release-Commit (Git-Tag wird direkt installiert)
 ```
+
+Plattformen: `shared` importiert nie aus `native` oder dem Web-Teil, die beiden kennen einander nicht (`moduleBoundaries.test.ts`). `tsconfig.json` baut Web und `shared`, `tsconfig.native.json` baut `native` und prüft `shared` ohne DOM-Typen. Das native Aussehen liegt in einem kleinen Speicher außerhalb von React (`configureNativeUi`), wie `configureReactLib`, nicht in einem Context.
 
 Modulgrenzen: Module importieren sich nicht gegenseitig außer über `index.ts` (Test `moduleBoundaries.test.ts` prüft das). `core` kennt Module nur über deren `index.ts` (nur Typen).
 
