@@ -14,6 +14,8 @@ export type RenderSettings = {
     variant: number;
     /** Whether the pointer moves the scene. */
     interactive: boolean;
+    /** Picture some scenes draw over, from the same origin or served with CORS. */
+    image?: string | undefined;
 };
 export type Renderer = {
     update(settings: RenderSettings): void;
