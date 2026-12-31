@@ -4,7 +4,7 @@ Stand pro Zeile: abgedeckt, teilweise oder offen. Ein Baustein deckt selten auf 
 
 ## Exporte
 
-`SlideConfirm` (schieben zum Bestätigen), `UndoButton` (Aktion mit Rücknahmefrist), `SendButton` (`plane`/`fold`/`sling`), `ToggleBurst` (Herz, Glocke, Stern), `FlipCard`, `Checkbox`, `RadioGroup`, `GlideList`, `Slider` (ein oder zwei Griffe), `ScrubField`, `CodeInput`, `Rating`, `SecretField`; dazu `Switch variant="squish"` und `Segmented variant="rubber"`.
+`SlideConfirm` (schieben zum Bestätigen), `UndoButton` (Aktion mit Rücknahmefrist), `SendButton` (`plane`/`fold`/`sling`), `ToggleBurst` (Herz, Glocke, Stern), `FlipCard`, `Checkbox`, `RadioGroup`, `GlideList`, `Slider` (ein oder zwei Griffe), `ScrubField`, `CodeInput`, `Rating`, `SecretField`; `LatticeLoader`, `StatusMark`, `CometDial`, `SloshGauge`, `SignalOrb`, `ContextMeter`, `ActivityRibbon`, `ThoughtLine`; dazu `Switch variant="squish"` und `Segmented variant="rubber"`.
 
 ## Zuordnung
 
@@ -20,3 +20,4 @@ Stand:
 
 - Knöpfe (#83): **abgedeckt.** HoldButton = `HoldButton`, FuseButton = `UndoButton`, FlyingButton/SlingButton/FoldSend = `SendButton`, SlideCommit = `SlideConfirm`, BellToggle/PulseHeart = `ToggleBurst`, FlipCard = `FlipCard`. Alles selbst geschrieben.
 - Schalter, Auswahl, Regler (#84): **abgedeckt.** SquishSwitch = `Switch` squish, RubberSegment = `Segmented` rubber, JellyRadio = `RadioGroup`, SpringCheck = `Checkbox`, GlideSelect = `GlideList`, WakeSlider/TrimRange = `Slider`, TimeWheel = vorhandenes `Wheel`/`TimeField` (zusammengelegt), ScrubField = `ScrubField`, CodeSlots = `CodeInput`, PeekRating = `Rating`, KeyReveal = `SecretField`.
+- Anzeigen und Lader (#85): **abgedeckt.** Je Effekt ein gleichnamiger oder sinngleicher Baustein: LatticeLoader, StatusMark, CometDial, SloshGauge, SignalOrb, ContextMeter, ActivityRibbon, ThoughtLine.
