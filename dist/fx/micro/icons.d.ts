@@ -8,3 +8,4 @@ export declare const Turn: () => import("react").JSX.Element;
 export declare const Heart: () => import("react").JSX.Element;
 export declare const Bell: () => import("react").JSX.Element;
 export declare const Star: () => import("react").JSX.Element;
+export declare const Chevron: () => import("react").JSX.Element;

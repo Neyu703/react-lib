@@ -21,9 +21,9 @@ export function UndoButton({ onCommit, children, undoLabel = "Rückgängig", del
 
   useEffect(() => {
     if (!armed) return undefined;
-    const end = Date.now() + delayMs;
+    const end = performance.now() + delayMs;
     const tick = setInterval(() => {
-      const rest = end - Date.now();
+      const rest = end - performance.now();
       if (rest > 0) return setLeft(Math.ceil(rest / 1000));
       clearInterval(tick);
       setLeft(null);

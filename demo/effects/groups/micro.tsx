@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Checkbox, CodeInput, FlipCard, GlideList, RadioGroup, Rating, ScrubField, SecretField, Slider, SendButton, SlideConfirm, ToggleBurst, UndoButton } from "../../../src/fx/index.js";
+import { ActivityRibbon, CometDial, ContextMeter, LatticeLoader, SignalOrb, SloshGauge, StatusMark, ThoughtLine, Checkbox, CodeInput, FlipCard, GlideList, RadioGroup, Rating, ScrubField, SecretField, Slider, SendButton, SlideConfirm, ToggleBurst, UndoButton } from "../../../src/fx/index.js";
 import { Segmented } from "../../../src/Segmented.js";
 import { Switch } from "../../../src/Switch.js";
 import type { Group } from "../block.js";
@@ -90,6 +90,46 @@ function Fields() {
   );
 }
 
+const STATES = ["idle", "busy", "success", "warning", "error"] as const;
+const ORB = ["idle", "listening", "thinking", "speaking"] as const;
+const THOUGHTS = ["Liest die Frage", "Durchsucht 14 Dateien", "Vergleicht zwei Ansätze"];
+
+function Gauges() {
+  const [step, setStep] = useState(1);
+  const [share, setShare] = useState(0.4);
+  return (
+    <div className="column">
+      <div className="row" style={{ alignItems: "center" }}>
+        <LatticeLoader />
+        <LatticeLoader pattern="ripple" side={5} />
+        <StatusMark status={STATES[step % STATES.length]!} />
+        <CometDial label="Export" value={share} />
+        <CometDial label="Verbinden" size={72} />
+        <SloshGauge label="Speicher" value={share} tone={share > 0.8 ? "red" : "tint"} />
+      </div>
+      <button type="button" onClick={() => (setStep(step + 1), setShare((share + 0.3) % 1.2))}>
+        Weiter
+      </button>
+    </div>
+  );
+}
+
+function Assistant() {
+  const [at, setAt] = useState(0);
+  const [thinking, setThinking] = useState(true);
+  return (
+    <div className="column" style={{ inlineSize: "100%", gridTemplateColumns: "minmax(0, 1fr)" }}>
+      <SignalOrb state={ORB[at % ORB.length]!} level={0.6} />
+      <button type="button" onClick={() => (setAt(at + 1), setThinking(!thinking))}>
+        {ORB[at % ORB.length]}
+      </button>
+      <ThoughtLine steps={THOUGHTS} thinking={thinking} />
+      <ContextMeter label="Kontext" capacity={200000} parts={[{ label: "System", value: 12000 }, { label: "Dateien", value: 64000 }, { label: "Chat", value: 31000 }]} />
+      <ActivityRibbon label="Commits" points={Array.from({ length: 28 }, (_, day) => ({ label: `Tag ${day + 1}`, value: (day * 7 + 3) % 11 }))} />
+    </div>
+  );
+}
+
 export const micro: Group = {
   title: "Micro",
   blocks: [
@@ -125,5 +165,7 @@ export const micro: Group = {
     { name: "Auswahl", note: "GlideList und Rating: erst sehen, dann wählen.", render: () => <Choices /> },
     { name: "Regler", note: "Slider mit einem oder zwei Griffen, ScrubField zum Ziehen.", render: () => <Numbers /> },
     { name: "Eingaben", note: "CodeInput (richtig ist 123456) und SecretField.", render: () => <Fields /> },
+    { name: "Anzeigen", note: "LatticeLoader, StatusMark, CometDial, SloshGauge.", render: () => <Gauges /> },
+    { name: "Assistent", note: "SignalOrb, ThoughtLine, ContextMeter, ActivityRibbon.", render: () => <Assistant /> },
   ],
 };
