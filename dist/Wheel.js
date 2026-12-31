@@ -1,6 +1,6 @@
 import { jsx as _jsx } from "react/jsx-runtime";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { pad } from "./dates.js";
+import { pad } from "./shared/dates.js";
 import { motionMs } from "./useFlip.js";
 const ITEM_HEIGHT = 36;
 const COPIES = 5; // the list is repeated so the wheel can spin endlessly; it re-centres on the middle copy after each stop

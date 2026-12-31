@@ -1,17 +1,8 @@
-import type { ReactNode } from "react";
+import type { StatusPillContract } from "./shared/contracts.js";
 
-export type StatusTone = "ok" | "warn" | "fail" | "neutral";
-
-type Props = {
-  tone: StatusTone;
-  /** Announce changes to screen readers (role="status"). */
-  live?: boolean;
-  className?: string;
-  children: ReactNode;
-};
 
 /** A small coloured pill for a state (ok, warning, failure, neutral). */
-export function StatusPill({ tone, live, className, children }: Props) {
+export function StatusPill({ tone, live, className, children }: StatusPillContract & { className?: string }) {
   return (
     <span
       role={live ? "status" : undefined}

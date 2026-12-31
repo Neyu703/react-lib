@@ -1,24 +1,9 @@
 import type { ReactNode } from "react";
+import type { StatTileContract } from "./shared/contracts.js";
+import { STAT_ARROWS } from "./shared/defaults.js";
 
-export type StatChange = {
-  /** Readable without the arrow, e.g. "12 % mehr als im Vormonat". */
-  text: string;
-  direction: "up" | "down" | "same";
-  /** Whether the change is good news; without it the text stays neutral. */
-  good?: boolean;
-};
-
-export type StatTileProps = {
-  label: string;
-  value: ReactNode;
-  unit?: string;
-  change?: StatChange;
-  /** Below the number, e.g. a `Sparkline`. */
-  children?: ReactNode;
-  className?: string;
-};
-
-const ARROWS: Record<StatChange["direction"], string> = { up: "▲", down: "▼", same: "●" };
+export type { StatChange } from "./shared/contracts.js";
+export type StatTileProps = StatTileContract & { className?: string };
 
 /** One key figure with its label and, if wanted, how it changed. */
 export function StatTile({ label, value, unit, change, children, className }: StatTileProps) {
@@ -31,7 +16,7 @@ export function StatTile({ label, value, unit, change, children, className }: St
       </span>
       {change ? (
         <span className="stat-tile-change" data-good={change.good}>
-          <span aria-hidden="true">{ARROWS[change.direction]}</span> {change.text}
+          <span aria-hidden="true">{STAT_ARROWS[change.direction]}</span> {change.text}
         </span>
       ) : null}
       {children}

@@ -1,17 +1,11 @@
-import type { MouseEvent, ReactNode } from "react";
+import type { MouseEvent } from "react";
+import type { CollapsibleContract } from "./shared/contracts.js";
+import { FOLD } from "./shared/defaults.js";
 
-type Props = {
-  collapsed: boolean;
-  onToggle: () => void;
-  /** Shown beside the arrow while the card is collapsed. */
-  title: ReactNode;
-  id?: string;
+type Props = CollapsibleContract & {
   className?: string;
-  /** Name of the arrow button. */
-  toggleLabel?: string;
   onMouseOver?: (event: MouseEvent) => void;
   onMouseOut?: (event: MouseEvent) => void;
-  children: ReactNode;
 };
 
 /**
@@ -24,7 +18,7 @@ export function Collapsible({
   title,
   id,
   className,
-  toggleLabel = "Ein- oder ausklappen",
+  toggleLabel = FOLD,
   onMouseOver,
   onMouseOut,
   children,

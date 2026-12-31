@@ -2,8 +2,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useRef, useState } from "react";
 import { BulkBar } from "./BulkBar.js";
 import { SelectionCheckbox } from "./SelectionCheckbox.js";
-import { selectionState, toggleSelected } from "./selection.js";
-import { moveBlock, shiftBlock } from "./stackOrder.js";
+import { selectionState, toggleSelected } from "./shared/selection.js";
+import { moveBlock, shiftBlock } from "./shared/stackOrder.js";
 import { useFlip } from "./useFlip.js";
 const TEXTS = {
     select: (label) => `${label} wählen`,

@@ -1,12 +1,8 @@
-type Props = {
-  /** Accessible name of the spinner; German default like the rest of the lib. */
-  label?: string;
-  /** Small variant for inline use next to text. */
-  small?: boolean;
-};
+import type { SpinnerContract } from "./shared/contracts.js";
+import { LOADING } from "./shared/defaults.js";
 
 /** A rotating ring that says it is busy. Motion follows `--motion`, so the app's motion settings apply. */
-export function Spinner({ label = "Lädt …", small = false }: Props) {
+export function Spinner({ label = LOADING, small = false }: SpinnerContract) {
   return (
     <span
       role="status"

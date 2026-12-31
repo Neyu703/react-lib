@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { CLEAR_SEARCH, CLOSE, UNDO } from "../shared/defaults.js";
+import { CLEAR_SEARCH, CLEAR_SELECTION, CLOSE, FOLD, LESS, LOADING, MORE, UNDO } from "../shared/defaults.js";
 import { FallbackIcon } from "./FallbackIcon.js";
 /** The palette "Blue" in dark, until the app sets its own. Spelled out, so that no app ships palettes it does not use. */
 const STARTING_COLORS = {
@@ -26,7 +26,16 @@ let ui = {
     colors: STARTING_COLORS,
     Icon: FallbackIcon,
     bottomInset: 0,
-    texts: { close: CLOSE, clearSearch: CLEAR_SEARCH, undo: UNDO },
+    texts: {
+        close: CLOSE,
+        clearSearch: CLEAR_SEARCH,
+        undo: UNDO,
+        loading: LOADING,
+        less: LESS,
+        more: MORE,
+        fold: FOLD,
+        clearSelection: CLEAR_SELECTION,
+    },
 };
 const listeners = new Set();
 const subscribe = (listener) => {
@@ -37,8 +46,8 @@ const subscribe = (listener) => {
 };
 const currentUi = () => ui;
 /** Hands the app's look to all native parts, at the start and again whenever it changes. Names left out keep their value. */
-export function configureNativeUi(next) {
-    ui = { ...ui, ...next };
+export function configureNativeUi({ texts, ...next }) {
+    ui = { ...ui, ...next, texts: { ...ui.texts, ...texts } };
     listeners.forEach((listener) => listener());
 }
 /** The look the app has set with `configureNativeUi`, for own parts that belong with the lib's. */

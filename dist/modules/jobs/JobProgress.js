@@ -2,7 +2,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import { useEffect, useRef } from "react";
 import { DialogFrame, Modal } from "../dialogs/index.js";
 import { reactLibHandlers } from "../../core/host.js";
-import { formatDuration } from "../../format.js";
+import { formatDuration } from "../../shared/format.js";
 import { JobSteps } from "./JobSteps.js";
 import { jobAutoCloseSet, jobViewCleared } from "./slice.js";
 import { useReactLibDispatch, useReactLibSelector } from "../../core/hooks.js";

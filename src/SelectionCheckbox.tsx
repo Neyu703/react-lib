@@ -1,14 +1,7 @@
 import { useEffect, useRef } from "react";
+import type { SelectionCheckboxContract } from "./shared/contracts.js";
 
-export type SelectionCheckboxProps = {
-  /** Accessible name, e.g. "Zeile Berlin wählen". */
-  label: string;
-  checked: boolean;
-  /** Some, but not all, rows are picked. */
-  indeterminate?: boolean;
-  onChange: (on: boolean) => void;
-  disabled?: boolean;
-};
+export type SelectionCheckboxProps = SelectionCheckboxContract;
 
 /** A row or header checkbox with a large hit area; the whole cell around the box is clickable. */
 export function SelectionCheckbox({ label, checked, indeterminate = false, onChange, disabled }: SelectionCheckboxProps) {

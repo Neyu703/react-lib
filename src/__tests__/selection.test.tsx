@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { BulkBar } from "../BulkBar.js";
-import { selectionState, toggleAllSelected, toggleSelected } from "../selection.js";
+import { selectionState, toggleAllSelected, toggleSelected } from "../shared/selection.js";
 import { SelectionCheckbox } from "../SelectionCheckbox.js";
 
 describe("selection helpers", () => {

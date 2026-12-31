@@ -1,30 +1,10 @@
-import { type KeyboardEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef } from "react";
+import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
+import type { StepperContract } from "./shared/contracts.js";
+import { LESS, MORE } from "./shared/defaults.js";
+import { useStepper } from "./shared/useStepper.js";
 
-export type StepperProps = {
-  /** Accessible name of the value. */
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
-  /** Text shown (and read out) instead of the bare number. */
-  format?: (value: number) => string;
-  decreaseLabel?: string;
-  increaseLabel?: string;
-};
-
-/** Holding a button waits this long before it repeats, then gets faster down to the minimum interval. */
-export const STEPPER_DELAY_MS = 400;
-const FIRST_INTERVAL_MS = 120;
-const MIN_INTERVAL_MS = 40;
-const ACCELERATION = 0.85;
-
-/** Cuts the float noise of repeated decimal steps (0.1 + 0.2). */
-const round = (value: number): number => Number(value.toFixed(10));
+export { STEPPER_DELAY_MS } from "./shared/useStepper.js";
+export type StepperProps = StepperContract & { className?: string };
 
 /** Plus and minus around a value. A press counts at once, holding repeats and speeds up; letting go or sliding off stops.
  *  The value itself is a spinbutton: arrows, page keys, Home and End. */
@@ -39,29 +19,10 @@ export function Stepper({
   id,
   className,
   format = String,
-  decreaseLabel = "Weniger",
-  increaseLabel = "Mehr",
+  decreaseLabel = LESS,
+  increaseLabel = MORE,
 }: StepperProps) {
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const latest = useRef(value);
-  latest.current = value;
-
-  const stop = useCallback((): void => clearTimeout(timer.current), []);
-  useEffect(() => stop, [stop]);
-
-  const set = (next: number): boolean => {
-    const clamped = Math.min(max, Math.max(min, round(next)));
-    if (clamped === latest.current) return false;
-    latest.current = clamped;
-    onChange(clamped);
-    return true;
-  };
-
-  const repeat = (direction: number, wait: number, interval: number): void => {
-    timer.current = setTimeout(() => {
-      if (set(latest.current + direction * step)) repeat(direction, interval, Math.max(MIN_INTERVAL_MS, interval * ACCELERATION));
-    }, wait);
-  };
+  const { set, move, repeat, stop } = useStepper({ value, onChange, min, max, step });
 
   const button = (direction: -1 | 1, name: string, atLimit: boolean) => (
     <button
@@ -77,7 +38,7 @@ export function Stepper({
         // touch captures the pointer by default, which would swallow pointerleave
         event.currentTarget.releasePointerCapture(event.pointerId);
         stop();
-        if (set(latest.current + direction * step)) repeat(direction, STEPPER_DELAY_MS, FIRST_INTERVAL_MS);
+        if (move(direction)) repeat(direction);
       }}
       onPointerUp={stop}
       onPointerLeave={stop}
@@ -86,7 +47,7 @@ export function Stepper({
       onContextMenu={(event) => event.preventDefault()}
       // keyboard and assistive technology click without a pointer (detail 0)
       onClick={(event) => {
-        if (!disabled && event.detail === 0) set(latest.current + direction * step);
+        if (!disabled && event.detail === 0) move(direction);
       }}
     >
       <span aria-hidden="true">{direction < 0 ? "−" : "+"}</span>

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import type { LoadingContract } from "./shared/contracts.js";
 type Size = number | string;
 /**
  * One placeholder block: put it wherever content will appear. Size it like the content it stands for (`width`,
@@ -34,13 +35,7 @@ export declare function SkeletonGrid({ rows, columns, cellHeight, }: {
  *       <Table data={data!} />
  *     </Loading>
  */
-export declare function Loading({ loading, fallback, label, children, }: {
-    loading: boolean;
-    fallback?: ReactNode;
-    /** What a screen reader says while it is busy. */
-    label?: string;
-    children?: ReactNode;
-}): import("react").JSX.Element;
+export declare function Loading({ loading, fallback, label, children, }: LoadingContract): import("react").JSX.Element;
 /**
  * A placeholder that takes exactly the space of the real thing, so nothing moves when the answer arrives: render the
  * real component with dummy data inside `Ghost`. Its content keeps its size and layout but is invisible and inert;

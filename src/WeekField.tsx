@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isoWeekOf, mondayOfIsoWeek } from "./dates.js";
+import { isoWeekOf, mondayOfIsoWeek } from "./shared/dates.js";
 import { CALENDAR_ROOM, CalendarPopover } from "./CalendarPopover.js";
 import { CalendarToggleButton } from "./CalendarToggleButton.js";
 import { useDismiss } from "./useDismiss.js";

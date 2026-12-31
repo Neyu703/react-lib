@@ -9,7 +9,7 @@ import {
   WEEKDAY_NAMES,
   WEEKDAY_SHORT,
   weeksBetween,
-} from "../dates.js";
+} from "../shared/dates.js";
 
 describe("German date names", () => {
   it("lists months from January and weekdays from Sonntag, with Monday-first short labels", () => {

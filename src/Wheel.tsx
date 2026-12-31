@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { pad } from "./dates.js";
+import { pad } from "./shared/dates.js";
 import { motionMs } from "./useFlip.js";
 
 const ITEM_HEIGHT = 36;

@@ -1,6 +1,6 @@
 import { useSyncExternalStore, type ComponentType } from "react";
 
-import { CLEAR_SEARCH, CLOSE, UNDO } from "../shared/defaults.js";
+import { CLEAR_SEARCH, CLEAR_SELECTION, CLOSE, FOLD, LESS, LOADING, MORE, UNDO } from "../shared/defaults.js";
 import { FallbackIcon } from "./FallbackIcon.js";
 
 /** Every colour the native parts paint with; the names follow the tokens of the web styles. */
@@ -52,6 +52,13 @@ export interface NativeTexts {
   close: string;
   clearSearch: string;
   undo: string;
+  loading: string;
+  /** The buttons of a `Stepper`. */
+  less: string;
+  more: string;
+  /** The title row of a `Collapsible` without a plain text. */
+  fold: string;
+  clearSelection: string;
 }
 
 export interface NativeUi {
@@ -90,7 +97,16 @@ let ui: NativeUi = {
   colors: STARTING_COLORS,
   Icon: FallbackIcon,
   bottomInset: 0,
-  texts: { close: CLOSE, clearSearch: CLEAR_SEARCH, undo: UNDO },
+  texts: {
+    close: CLOSE,
+    clearSearch: CLEAR_SEARCH,
+    undo: UNDO,
+    loading: LOADING,
+    less: LESS,
+    more: MORE,
+    fold: FOLD,
+    clearSelection: CLEAR_SELECTION,
+  },
 };
 const listeners = new Set<() => void>();
 
@@ -104,8 +120,8 @@ const subscribe = (listener: () => void): (() => void) => {
 const currentUi = (): NativeUi => ui;
 
 /** Hands the app's look to all native parts, at the start and again whenever it changes. Names left out keep their value. */
-export function configureNativeUi(next: Partial<NativeUi>): void {
-  ui = { ...ui, ...next };
+export function configureNativeUi({ texts, ...next }: Partial<Omit<NativeUi, "texts">> & { texts?: Partial<NativeTexts> }): void {
+  ui = { ...ui, ...next, texts: { ...ui.texts, ...texts } };
   listeners.forEach((listener) => listener());
 }
 

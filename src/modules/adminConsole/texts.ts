@@ -1,4 +1,4 @@
-import { durationText } from "../../format.js";
+import { durationText } from "../../shared/format.js";
 import type { AdminBuildClass, AdminTexts } from "./types.js";
 
 /** The prefix only once: some servers already send their connection errors with it. */

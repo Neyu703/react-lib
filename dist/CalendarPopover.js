@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useRef, useState } from "react";
-import { addDays, isoWeekOf, MONTH_NAMES, mondayOf, pad, parseIso, toIso, WEEKDAY_SHORT } from "./dates.js";
+import { addDays, isoWeekOf, MONTH_NAMES, mondayOf, pad, parseIso, toIso, WEEKDAY_SHORT } from "./shared/dates.js";
 import { useFocusScope } from "./useFocusScope.js";
 /** Height the open calendar needs below its top edge: 333px (six weeks) plus an 8px margin. */
 export const CALENDAR_ROOM = 341;

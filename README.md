@@ -16,8 +16,8 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 
 | Plattform | Exporte |
 |---|---|
-| **React und React Native** | `ActionBar`, `Button`, `Chip`, `EmptyState`, `ExternalLink`, `IconButton`, `ListGroup`, `ListRow`, `Notice`, `ProgressBar`, `SearchField`, `Segmented`, `Select`, `Sheet`, `Switch`, `SwitchRow`, `UndoBar` |
-| **nur React Native** | `Field`, `configureNativeUi`, `useNativeUi`, `nativeStyles`, `withFeedback`, `withTint`, `usePresence`, `useReducedMotion`, `nativeColors` → [React Native](#react-native) |
+| **React und React Native** | `ActionBar`, `BulkBar`, `Button`, `Chip`, `Collapsible`, `EmptyState`, `ExternalLink`, `IconButton`, `ListGroup`, `ListRow`, `Loading`, `Notice`, `NumberField`, `ProgressBar`, `SearchField`, `Segmented`, `Select`, `SelectionCheckbox`, `Sheet`, `Skeleton`, `SkeletonGrid`, `SkeletonLines`, `Spinner`, `StatGrid`, `StatTile`, `StatusPill`, `Stepper`, `Switch`, `SwitchRow`, `UndoBar`; Hooks und Helfer: `useInputBuffer`, `useInputQueue`, `useInterval`, `useNow`, `selectionState`, `toggleSelected`, `toggleAllSelected`, `moveBlock`, `shiftBlock`, `parseNumber`, `formatDuration`, `durationText`, `GERMAN_DURATION_UNITS`, `addDays`, `firstOfMonth`, `firstOfQuarter`, `formatDate`, `formatShort`, `isoWeekOf`, `MONTH_NAMES`, `mondayOf`, `mondayOfIsoWeek`, `nextMonday`, `pad`, `parseIso`, `toIso`, `WEEKDAY_NAMES`, `WEEKDAY_SHORT`, `weeksBetween` |
+| **nur React Native** | `Field`, `Fold`, `configureNativeUi`, `useNativeUi`, `nativeStyles`, `withFeedback`, `withTint`, `usePresence`, `useReducedMotion`, `nativeColors` → [React Native](#react-native) |
 | **nur React** | alles Übrige |
 
 | Bereich | Exporte |
@@ -125,7 +125,7 @@ Bausteine für beide Plattformen heißen gleich und nehmen dieselben Props. Daru
 
 | Bereich im Code | Inhalt | Darf importieren |
 |---|---|---|
-| `src/shared` | Props (`contracts.ts`), Standardtexte, Paletten | nur React |
+| `src/shared` | Props (`contracts.ts`), Standardtexte, Paletten, Hooks und Helfer ohne Oberfläche | nur React |
 | `src/native` | Darstellung mit React Native | `shared`, React Native |
 | übriges `src` | Darstellung mit HTML und SCSS, Redux-Module | `shared`, Web-Pakete |
 
@@ -156,10 +156,11 @@ export function Screen({ bottomInset, save }: { bottomInset: number; save: () =>
 
 - **Icons:** `icon` nimmt einen Namen aus den Icons der App oder ein eigenes Element. Die Lib selbst fragt nach `clear`, `close`, `search`, `expand`, `open`, `check`, `info`, `ok`, `warning` und `error`. Geprüfte Namen: `declare module "@neyu703/react-lib/native" { interface IconNames extends Record<MeineIcons, true> {} }`.
 - **`bottomInset`** hält ein `Sheet` von der Systemleiste frei, meist aus `react-native-safe-area-context`.
-- **`texts`** (`close`, `clearSearch`, `undo`) übersetzt die eigenen Wörter der Teile an einer Stelle; vorbelegt ist Deutsch. Ein Prop wie `closeLabel` geht vor.
+- **`texts`** (`close`, `clearSearch`, `undo`, `loading`, `less`, `more`, `fold`, `clearSelection`) übersetzt die eigenen Wörter der Teile an einer Stelle; vorbelegt ist Deutsch. Ein Prop wie `closeLabel` geht vor, nicht genannte Wörter bleiben, wie sie sind.
 - **Nur nativ:** `scale` an `Button`, `Select`, `Segmented` und `ProgressBar` für eine vom Nutzer gewählte Größe, `style` an `Button` und `IconButton`, `tinted` an `IconButton`.
-- **Nur im Web:** `className`, `ref`, die nativen HTML-Props sowie `badge`, `done`, `progress` und `onCancel` am `Button`.
-- **Eigene Teile im selben Look:** `nativeStyles((colors) => StyleSheet.create({ … }))` baut einen Hook mit gemeinsamem Zwischenspeicher, `useNativeUi()` liefert Farben und Icon-Komponente. `withFeedback(style)` und `withTint(style, aktiv)` geben einem `Pressable` das Druckgefühl der Lib, `usePresence(offen)` hält Inhalte bis zum Ende der Schließbewegung im Baum, `useReducedMotion()` folgt der Systemeinstellung.
+- **Anders als im Web:** `Collapsible` zeigt den Titel immer, die ganze Titelzeile klappt. `Stepper` zählt beim Loslassen, damit Scrollen nichts verstellt.
+- **Nur im Web:** `step` am `NumberField` (Pfeiltasten), `Ghost`, `className`, `ref`, die nativen HTML-Props sowie `badge`, `done`, `progress` und `onCancel` am `Button`.
+- **Eigene Teile im selben Look:** `nativeStyles((colors) => StyleSheet.create({ … }))` baut einen Hook mit gemeinsamem Zwischenspeicher, `useNativeUi()` liefert Farben und Icon-Komponente. `withFeedback(style)` und `withTint(style, aktiv)` geben einem `Pressable` das Druckgefühl der Lib, `Fold` klappt Inhalt auf und zu, ohne dass etwas springt, `usePresence(offen)` hält Inhalte bis zum Ende der Schließbewegung im Baum, `useReducedMotion()` folgt der Systemeinstellung.
 - **Tests:** Jest mit `jest-expo` löst den Einstieg von selbst auf. `@neyu703` muss in `transformIgnorePatterns` ausgenommen sein, weil die Lib ESM ist.
 
 ## Komponenten ohne Redux
