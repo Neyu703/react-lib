@@ -5631,6 +5631,8 @@ label.float > .select {
   }
 }
 .fx-spotlight {
+  --fx-x: 50%;
+  --fx-y: 0;
   position: relative;
   isolation: isolate;
   padding: var(--gutter, 16px);
@@ -5638,63 +5640,1683 @@ label.float > .select {
   background: var(--bg-card, Canvas);
   box-shadow: var(--shadow-card, none);
   transform: perspective(800px) rotateX(var(--fx-tilt-x, 0deg)) rotateY(var(--fx-tilt-y, 0deg));
-  transition: transform 0.2s ease-out;
+  transition: transform var(--fx-slow) var(--fx-spring), box-shadow var(--fx-fast);
 }
-.fx-spotlight::before {
+.fx-spotlight[data-tilting] {
+  transition: transform 0.1s ease-out, box-shadow var(--fx-fast);
+  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--fx-accent) 55%, transparent);
+}
+.fx-spotlight::before, .fx-spotlight::after {
   content: "";
   position: absolute;
-  z-index: -1;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(240px circle at var(--fx-x, 50%) var(--fx-y, 0), color-mix(in srgb, var(--fx-accent) 22%, transparent), transparent 70%);
   opacity: 0;
-  transition: opacity 0.25s;
+  transition: opacity var(--fx-mid);
   pointer-events: none;
 }
-.fx-spotlight:is(:hover, :focus-within)::before {
+.fx-spotlight::before {
+  z-index: -1;
+  background: radial-gradient(240px circle at var(--fx-x) var(--fx-y), color-mix(in srgb, var(--fx-accent) 22%, transparent), transparent 70%);
+}
+.fx-spotlight:is(:hover, :focus-within)::before, .fx-spotlight:is(:hover, :focus-within)::after, .fx-card-grid:hover .fx-spotlight.fx-card-border::after {
   opacity: 1;
 }
 
+.fx-card-border::after {
+  padding: 1.5px;
+  background: radial-gradient(220px circle at var(--fx-x) var(--fx-y), var(--fx-accent), transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.fx-card-holo {
+  overflow: hidden;
+}
+.fx-card-holo::after {
+  background: radial-gradient(160px circle at var(--fx-x) var(--fx-y), rgba(255, 255, 255, 0.7), transparent 70%), repeating-linear-gradient(115deg, #ff5f8f 0, #ffd36b 8%, #6bffb0 16%, #5fc8ff 24%, #b47bff 32%, #ff5f8f 40%);
+  background-size: 100% 100%, 250% 250%;
+  background-position: 0 0, calc(var(--fx-px, 0.5) * 100%) calc(var(--fx-py, 0.5) * 100%);
+  mix-blend-mode: color;
+  filter: saturate(1.4);
+}
+.fx-card-holo:is(:hover, :focus-within)::after {
+  opacity: 0.45;
+}
+
+.fx-card-glare {
+  overflow: hidden;
+}
+.fx-card-glare::after {
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, #fff 35%, transparent) 48%, color-mix(in srgb, #fff 8%, transparent) 55%, transparent 65%);
+  background-size: 300% 100%;
+  background-position: calc(100% - var(--fx-px, 0) * 100%) 0;
+}
+
+@property --fx-wave {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.fx-card-pixel::before {
+  background: conic-gradient(from 90deg at 3px 3px, transparent 90deg, color-mix(in srgb, var(--fx-accent) 24%, transparent) 0) 0 0/9px 9px;
+  mask: radial-gradient(circle at var(--fx-x) var(--fx-y), #000 calc(var(--fx-wave) * 0.4), transparent var(--fx-wave));
+  transition: opacity var(--fx-mid), --fx-wave var(--fx-slow) var(--fx-ease);
+}
+.fx-card-pixel:is(:hover, :focus-within)::before {
+  --fx-wave: 320px;
+}
+
+.fx-card-grid {
+  display: grid;
+  grid-auto-rows: minmax(110px, auto);
+  grid-auto-flow: dense;
+  gap: 10px;
+  position: relative;
+  isolation: isolate;
+}
+.fx-card-grid > .fx-wide {
+  grid-column: span 2;
+}
+.fx-card-grid > .fx-tall {
+  grid-row: span 2;
+}
+@media (width < 480px) {
+  .fx-card-grid > .fx-wide {
+    grid-column: auto;
+  }
+}
+
+.fx-monochrome .fx-spotlight {
+  --fx-x: -999px;
+  --fx-y: -999px;
+}
+.fx-monochrome .fx-spotlight::after {
+  z-index: 1;
+  padding: 0;
+  background: none;
+  backdrop-filter: grayscale(1) brightness(0.85);
+  mask: radial-gradient(circle at var(--fx-x) var(--fx-y), transparent 90px, #000 200px);
+  opacity: 1;
+}
+
+.fx-decay {
+  position: relative;
+  touch-action: pan-y;
+}
+.fx-decay > svg {
+  position: absolute;
+}
+
+.fx-specular {
+  --fx-angle: 320deg;
+  position: relative;
+  min-height: var(--tap-target, 44px);
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-card, Canvas);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: scale var(--fx-fast) var(--fx-spring), box-shadow var(--fx-fast);
+}
+.fx-specular::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from calc(var(--fx-angle) - 60deg), var(--separator, #888) 0deg, var(--fx-accent) 60deg, var(--separator, #888) 120deg, var(--separator, #888) 180deg, var(--fx-accent) 240deg, var(--separator, #888) 300deg);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.fx-specular:hover:enabled {
+  box-shadow: 0 6px 24px -8px var(--fx-accent);
+}
+.fx-specular:active:enabled {
+  scale: 0.95;
+}
+.fx-specular:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 3px;
+}
+.fx-specular:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .fx-dock {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: center;
   gap: 8px;
-  padding: 8px 14px;
   max-width: 100%;
+  padding: 8px 14px;
+}
+.fx-dock::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--fx-grow, 0px));
   border: 1px solid var(--separator, currentcolor);
   border-radius: 18px;
   background: var(--bg-bar, Canvas);
+  backdrop-filter: blur(14px);
+  transition: inset 0.15s ease-out;
 }
 .fx-dock button {
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--tap-target, 44px);
   height: var(--tap-target, 44px);
+  padding: 0;
   border: 0;
-  border-radius: 12px;
-  background: var(--fill, transparent);
+  background: none;
   color: inherit;
+  font-size: 1.25rem;
   cursor: pointer;
-  scale: var(--fx-zoom, 1);
-  transform-origin: bottom;
-  transition: scale 0.12s ease-out, background 0.2s;
-}
-.fx-dock button:hover {
-  background: var(--fill-hover, transparent);
+  translate: var(--fx-shift, 0) 0;
+  transition: translate 0.15s ease-out;
 }
 .fx-dock button:focus-visible {
+  outline: none;
+}
+.fx-dock button:focus-visible .fx-dock-icon {
   outline: 2px solid var(--fx-accent);
   outline-offset: 2px;
+}
+.fx-dock button:hover .fx-dock-icon {
+  background-color: var(--fill-hover, transparent);
+}
+.fx-dock button:active .fx-dock-icon {
+  translate: 0 3px;
 }
 .fx-dock button[aria-current=page] {
   color: var(--fx-accent);
 }
+.fx-dock button[aria-current=page]::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+.fx-dock button:is(:hover, :focus-visible) .fx-dock-label {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+.fx-dock-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background-color: var(--fill, transparent);
+  scale: var(--fx-zoom, 1);
+  transform-origin: bottom;
+  transition: scale 0.15s ease-out, translate var(--fx-fast) var(--fx-spring), background-color var(--fx-fast);
+}
+
+.fx-dock-label {
+  position: absolute;
+  bottom: calc(var(--fx-zoom, 1) * 100% + 10px);
+  left: 50%;
+  padding: 3px 9px;
+  border: 1px solid var(--separator, currentcolor);
+  border-radius: 8px;
+  background: var(--bg-card, Canvas);
+  color: var(--label, CanvasText);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% 4px;
+  pointer-events: none;
+  transition: opacity var(--fx-fast), translate var(--fx-fast) var(--fx-spring);
+}
+
+.fx-dock-glass button[aria-current=page],
+.fx-dock-glass button {
+  color: #fff;
+}
+.fx-dock-glass .fx-dock-icon {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background-color: color-mix(in srgb, var(--fx-tone, var(--fx-accent)) 30%, transparent);
+  box-shadow: inset 0 1px 6px rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(6px);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.fx-dock-glass .fx-dock-icon::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(140deg, var(--fx-tone, var(--fx-accent)), color-mix(in srgb, var(--fx-tone, var(--fx-accent)) 55%, #000));
+  rotate: 10deg;
+  transform-origin: bottom right;
+  transition: rotate var(--fx-fast) var(--fx-spring);
+}
+.fx-dock-glass button:is(:hover, :focus-visible) .fx-dock-icon::before {
+  rotate: 22deg;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .fx-spotlight,
-  .fx-dock button {
+  .fx-spotlight::before,
+  .fx-specular,
+  .fx-dock::before,
+  .fx-dock button,
+  .fx-dock-icon,
+  .fx-dock-icon::before,
+  .fx-dock-label {
+    transition: none;
+  }
+}
+.fx-stack {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+
+.fx-stack-cards {
+  display: grid;
+  width: var(--fx-card-width, 220px);
+  height: var(--fx-card-height, 150px);
+  perspective: 900px;
+}
+
+.fx-stack-card {
+  grid-area: 1/1;
+  overflow: hidden;
+  border-radius: var(--radius-card, 12px);
+  background: var(--bg-card, Canvas);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.45);
+  touch-action: pan-y;
+  user-select: none;
+  transition: translate var(--fx-mid) var(--fx-spring), rotate var(--fx-mid) var(--fx-spring), scale var(--fx-mid) var(--fx-spring), filter var(--fx-mid);
+}
+.fx-stack-card[aria-hidden=false] {
+  cursor: grab;
+}
+.fx-stack-card[data-dragging] {
+  cursor: grabbing;
+  translate: var(--fx-dx) var(--fx-dy);
+  rotate: calc(var(--fx-dx) / 1px * 0.08deg);
+  transition: none;
+}
+
+.fx-stack-pile .fx-stack-card {
+  rotate: var(--fx-tilt);
+  scale: calc(1 - min(var(--fx-depth), 4) * 0.035);
+  filter: brightness(calc(1 - min(var(--fx-depth), 4) * 0.08));
+}
+.fx-stack-pile .fx-stack-card[aria-hidden=false]:not([data-dragging]) {
+  rotate: 0deg;
+}
+.fx-stack-pile .fx-stack-card.fx-thrown {
+  animation: fx-throw var(--fx-slow) var(--fx-ease);
+}
+
+@keyframes fx-throw {
+  0% {
+    z-index: 100;
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+  45% {
+    z-index: 100;
+    translate: calc(var(--fx-side) * 90%) -6%;
+    rotate: calc(var(--fx-side) * 14deg);
+    scale: 1;
+  }
+  46% {
+    z-index: 0;
+  }
+}
+.fx-stack-swap .fx-stack-card {
+  translate: calc(var(--fx-depth) * 18px) calc(var(--fx-depth) * -14px);
+  scale: calc(1 - var(--fx-depth) * 0.04);
+  filter: brightness(calc(1 - var(--fx-depth) * 0.1));
+}
+.fx-stack-swap .fx-stack-card[data-dragging] {
+  translate: var(--fx-dx) var(--fx-dy);
+}
+.fx-stack-swap .fx-stack-card.fx-thrown {
+  animation: fx-drop var(--fx-slow) var(--fx-ease);
+}
+
+.fx-stack-swap .fx-stack-cards {
+  margin: 60px 70px 0 0;
+}
+
+@keyframes fx-drop {
+  0% {
+    z-index: 100;
+    translate: 0 0;
+    scale: 1;
+    filter: none;
+  }
+  45% {
+    z-index: 100;
+    translate: 0 85%;
+    scale: 1;
+    filter: none;
+  }
+  46% {
+    z-index: 0;
+  }
+}
+.fx-stack-next,
+.fx-folder-front {
+  min-height: var(--tap-target, 44px);
+  border: 0;
+  border-radius: var(--radius-control, 9px);
+  font: inherit;
+  cursor: pointer;
+}
+.fx-stack-next:focus-visible,
+.fx-folder-front:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+.fx-stack-next {
+  position: relative;
+  padding: 0 16px;
+  background: var(--fill, ButtonFace);
+  color: inherit;
+}
+
+.fx-fan {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 30px 30px 20px;
+  list-style: none;
+}
+.fx-fan li {
+  width: 100px;
+  height: 140px;
+  margin-inline: -18px;
+  translate: calc(var(--fx-push) * 18px) calc(var(--fx-at) * var(--fx-at) * 6px);
+  rotate: var(--fx-turn);
+  scale: 0;
+  transition: translate var(--fx-mid) var(--fx-spring), rotate var(--fx-mid) var(--fx-spring), scale var(--fx-slow) var(--fx-spring) var(--fx-delay);
+}
+.fx-fan li[data-active] {
+  z-index: 1;
+  translate: 0 -18px;
+}
+.fx-fan.fx-in li {
+  scale: 1;
+}
+.fx-fan.fx-in li[data-active] {
+  scale: 1.12;
+  transition-delay: 0s;
+}
+.fx-fan button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--bg-card, Canvas);
+  border-radius: var(--radius-card, 12px);
+  background: var(--bg-card, Canvas);
+  color: inherit;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+}
+.fx-fan button:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+@media (width < 480px) {
+  .fx-fan li {
+    width: 72px;
+    height: 104px;
+    margin-inline: -14px;
+  }
+}
+
+.fx-scroll-stack {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fx-scroll-stack > li {
+  position: sticky;
+}
+.fx-scroll-stack > li > div {
+  box-shadow: 0 -8px 24px -14px rgba(0, 0, 0, 0.45);
+  border-radius: var(--radius-card, 12px);
+  transform-origin: top;
+}
+@supports (animation-timeline: view()) {
+  .fx-scroll-stack > li {
+    view-timeline: --fx-card block;
+  }
+  .fx-scroll-stack > li:not(:last-child) > div {
+    animation: fx-recede linear both;
+    animation-timeline: --fx-card;
+    animation-range: exit-crossing 0% exit-crossing 100%;
+  }
+}
+
+@keyframes fx-recede {
+  to {
+    scale: 0.88;
+    filter: brightness(0.7);
+  }
+}
+.fx-folder {
+  position: relative;
+  width: 200px;
+  margin-top: 90px;
+  perspective: 800px;
+}
+.fx-folder::before {
+  content: "";
+  position: absolute;
+  inset: -12px 0 0;
+  border-radius: 6px 14px 14px;
+  background: color-mix(in srgb, var(--fx-accent) 70%, #000);
+  clip-path: polygon(0 0, 40% 0, 48% 12px, 100% 12px, 100% 100%, 0 100%);
+}
+
+.fx-folder-papers {
+  position: absolute;
+  inset: 0 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fx-folder-papers li {
+  position: absolute;
+  inset: 6px 8px 30px;
+  translate: 0 0;
+  transition: translate var(--fx-mid) var(--fx-spring), rotate var(--fx-mid) var(--fx-spring), scale var(--fx-mid) var(--fx-spring);
+}
+.fx-folder-papers button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--bg-card, Canvas);
+  border-radius: 8px;
+  background: var(--bg-card, Canvas);
+  cursor: pointer;
+}
+.fx-folder-papers button:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+.fx-folder-front {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  height: 110px;
+  padding: 14px;
+  border-radius: 8px 8px 14px 14px;
+  background: var(--fx-accent);
+  color: var(--on-tint, #fff);
+  font-weight: 600;
+  transform-origin: bottom;
+  transition: transform var(--fx-mid) var(--fx-spring);
+}
+
+.fx-folder:hover .fx-folder-front {
+  transform: rotateX(-14deg);
+}
+
+.fx-folder:hover .fx-folder-papers li {
+  translate: 0 -14px;
+}
+
+.fx-folder.fx-open .fx-folder-front {
+  transform: rotateX(-34deg);
+}
+.fx-folder.fx-open li:nth-child(1) {
+  translate: -62% -72px;
+  rotate: -12deg;
+}
+.fx-folder.fx-open li:nth-child(2) {
+  translate: 0 -92px;
+  scale: 1.05;
+}
+.fx-folder.fx-open li:nth-child(3) {
+  translate: 62% -72px;
+  rotate: 12deg;
+}
+.fx-folder.fx-open li:hover,
+.fx-folder.fx-open li:focus-within {
+  z-index: 1;
+  scale: 1.15;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-stack-card,
+  .fx-fan li,
+  .fx-folder-papers li,
+  .fx-folder-front {
+    transition: none;
+  }
+  .fx-stack-card.fx-stack-card.fx-thrown,
+  .fx-scroll-stack > li > div {
+    animation: none;
+  }
+  .fx-fan li {
+    scale: 1;
+  }
+}
+.fx-carousel {
+  --fx-w: min(var(--fx-slide-width, 220px), 70cqi);
+  --fx-h: var(--fx-slide-height, 150px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.fx-carousel-view {
+  position: relative;
+  overflow: hidden;
+  padding-block: 20px;
+  border-radius: var(--radius-card, 12px);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  perspective: 900px;
+}
+.fx-carousel-view:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: -2px;
+}
+
+.fx-dragging .fx-carousel-view {
+  cursor: grabbing;
+}
+
+.fx-carousel-track {
+  display: grid;
+  justify-content: center;
+  height: var(--fx-h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+}
+
+.fx-slide {
+  grid-area: 1/1;
+  width: var(--fx-w);
+  height: var(--fx-h);
+  overflow: hidden;
+  border-radius: var(--radius-card, 12px);
+  cursor: pointer;
+  transition: transform var(--fx-slow) var(--fx-ease), opacity var(--fx-mid), filter var(--fx-mid), clip-path var(--fx-slow) var(--fx-ease);
+}
+.fx-slide[aria-current] {
+  cursor: inherit;
+}
+
+.fx-slide-content {
+  width: 100%;
+  height: 100%;
+}
+
+.fx-jump,
+.fx-dragging .fx-slide,
+.fx-dragging .fx-carousel-track {
+  transition: none;
+}
+
+.fx-carousel-slide .fx-slide {
+  transform: translateX(calc(var(--fx-o) * (100% + 14px))) scale(calc(1 - min(var(--fx-abs), 1) * 0.08));
+  opacity: calc(2 - var(--fx-abs));
+}
+
+.fx-carousel-depth,
+.fx-carousel-arc {
+  --fx-w: min(var(--fx-slide-width, 190px), 55cqi);
+}
+
+.fx-carousel-depth .fx-slide {
+  z-index: calc(100 - round(var(--fx-abs), 1));
+  transform: translateX(calc(var(--fx-o) * 62%)) translateZ(calc(var(--fx-abs) * -130px)) rotateY(calc(clamp(-1, var(--fx-o), 1) * -38deg));
+  opacity: calc(3 - var(--fx-abs));
+  filter: brightness(calc(1 - min(var(--fx-abs), 2) * 0.22));
+}
+
+.fx-carousel-arc .fx-slide {
+  transform-origin: 50% 450%;
+  transform: rotate(calc(var(--fx-o) * 20deg));
+  opacity: calc(3 - var(--fx-abs));
+  filter: brightness(calc(1 - min(var(--fx-abs), 2) * 0.18));
+}
+
+.fx-carousel-ring {
+  --fx-w: min(var(--fx-slide-width, 160px), 45cqi);
+  --fx-radius-ring: calc(var(--fx-w) / 2 / tan(180deg / max(var(--fx-count), 3)) + 24px);
+}
+.fx-carousel-ring .fx-carousel-track {
+  --fx-radius-ring: calc(var(--fx-w) / 2 / tan(180deg / max(var(--fx-count), 3)) + 24px);
+  transform: translateZ(calc(-1 * var(--fx-radius-ring))) rotateY(calc(var(--fx-turn) * -360deg / var(--fx-count)));
+  transition: transform var(--fx-slow) var(--fx-ease);
+}
+.fx-carousel-ring.fx-dragging .fx-carousel-track {
+  transition: none;
+}
+.fx-carousel-ring .fx-slide {
+  transform: rotateY(calc(var(--fx-at) * 360deg / var(--fx-count))) translateZ(var(--fx-radius-ring));
+  filter: brightness(calc(1 - min(var(--fx-abs), 2) * 0.25));
+  backface-visibility: hidden;
+}
+
+.fx-carousel-morph {
+  --fx-w: min(var(--fx-slide-width, 320px), 100cqi);
+}
+.fx-carousel-morph .fx-slide {
+  clip-path: circle(0% at 50% 50%);
+  transform: scale(1.15);
+  filter: blur(8px);
+  opacity: 0;
+}
+.fx-carousel-morph .fx-slide[aria-current] {
+  z-index: 1;
+  clip-path: circle(75% at 50% 50%);
+  transform: none;
+  filter: none;
+  opacity: 1;
+}
+
+.fx-carousel-accordion .fx-carousel-track {
+  display: flex;
+  justify-content: stretch;
+  gap: 6px;
+}
+.fx-carousel-accordion .fx-slide {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 24px;
+  transition: flex-grow var(--fx-slow) var(--fx-ease), filter var(--fx-mid);
+  filter: saturate(0.5) brightness(0.8);
+}
+.fx-carousel-accordion .fx-slide[aria-current] {
+  flex-grow: 6;
+  filter: none;
+}
+@media (hover: hover) {
+  .fx-carousel-accordion .fx-slide:hover {
+    filter: none;
+  }
+}
+
+.fx-carousel-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.fx-carousel-controls > button {
+  width: var(--tap-target, 44px);
+  height: var(--tap-target, 44px);
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill, ButtonFace);
+  color: inherit;
+  font-size: 1.4rem;
+  cursor: pointer;
+  transition: scale var(--fx-mid) var(--fx-spring), background var(--fx-fast);
+}
+.fx-carousel-controls > button:hover:enabled {
+  background: var(--fill-hover, ButtonFace);
+}
+.fx-carousel-controls > button:active:enabled {
+  scale: 0.88;
+}
+.fx-carousel-controls > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.fx-carousel-controls button:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+.fx-carousel-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.fx-dot {
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.fx-dot::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 4px;
+  background: var(--label-tertiary, GrayText);
+  transition: width var(--fx-mid) var(--fx-spring), background var(--fx-mid);
+}
+.fx-dot[aria-current]::before {
+  width: 20px;
+  background: var(--fx-accent);
+}
+
+.fx-sphere {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--fx-sphere-height, 300px);
+  overflow: hidden;
+  perspective: 1100px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  container-type: inline-size;
+}
+.fx-sphere:active {
+  cursor: grabbing;
+}
+.fx-sphere ul {
+  --fx-radius-ball: min(230px, 40cqi);
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(-1 * var(--fx-radius-ball))) rotateY(var(--fx-turn, 0deg));
+}
+.fx-sphere li {
+  grid-area: 1/1;
+  width: 26cqi;
+  max-width: 110px;
+  aspect-ratio: 4/3;
+  transform: translateY(var(--fx-lift)) rotateY(var(--fx-at-turn)) rotateX(var(--fx-at-tilt)) translateZ(var(--fx-radius-ball));
+}
+.fx-sphere button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill, ButtonFace);
+  color: inherit;
+  cursor: pointer;
+  backface-visibility: hidden;
+  transition: scale var(--fx-mid) var(--fx-spring);
+}
+.fx-sphere button:hover, .fx-sphere button:focus-visible {
+  scale: 1.12;
+}
+.fx-sphere button:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+.fx-drift {
+  height: var(--fx-drift-height, 300px);
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-card, 12px);
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  perspective: 700px;
+}
+
+.fx-drift-plane {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.fx-drift-tilted .fx-drift-plane {
+  transform: rotateX(24deg) rotateZ(-9deg) scale(1.3);
+}
+
+.fx-drift-lane {
+  animation: fx-drift var(--fx-duration) linear infinite;
+}
+.fx-drift-lane ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 10px;
+  list-style: none;
+}
+.fx-drift-lane li {
+  height: 110px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.fx-drift-lane:nth-child(even) {
+  animation-direction: reverse;
+}
+
+.fx-drift:is(:hover, :focus-within) .fx-drift-lane {
+  animation-play-state: paused;
+}
+
+@keyframes fx-drift {
+  to {
+    translate: 0 -50%;
+  }
+}
+.fx-masonry {
+  column-gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fx-masonry li {
+  break-inside: avoid;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  opacity: 0;
+  translate: 0 24px;
+  scale: 0.96;
+  transition: opacity var(--fx-mid), translate var(--fx-slow) var(--fx-ease), scale var(--fx-slow) var(--fx-ease);
+  transition-delay: var(--fx-delay);
+}
+.fx-masonry.fx-in li {
+  opacity: 1;
+  translate: none;
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-slide,
+  .fx-carousel-ring .fx-carousel-track,
+  .fx-dot::before,
+  .fx-masonry li,
+  .fx-sphere button {
+    transition: none;
+  }
+  .fx-masonry li {
+    opacity: 1;
+    translate: none;
+    scale: 1;
+  }
+  .fx-drift {
+    overflow-y: auto;
+    mask-image: none;
+  }
+  .fx-drift [aria-hidden=true] {
+    display: none;
+  }
+  .fx-drift-lane {
+    animation: none;
+  }
+}
+.fx-arc:focus-visible, .fx-flow button:focus-visible, .fx-menu-panel button:focus-visible, .fx-menu-toggle:focus-visible, .fx-nav button:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+.fx-nav {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 26px;
+  background: var(--fill, ButtonFace);
+}
+.fx-nav button {
+  min-height: var(--tap-target, 44px);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: color var(--fx-mid), translate var(--fx-mid) var(--fx-spring);
+}
+.fx-nav button:hover {
+  color: var(--fx-accent);
+}
+.fx-nav button[aria-current] {
+  color: var(--on-tint, #fff);
+  font-weight: 600;
+}
+
+.fx-nav-marker {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--fx-accent);
+  transition: translate var(--fx-mid) var(--fx-spring), width var(--fx-mid) var(--fx-spring), height var(--fx-mid) var(--fx-ease);
+}
+
+.fx-nav-goo .fx-nav-marker {
+  transition: translate var(--fx-mid) var(--fx-ease), width var(--fx-slow) var(--fx-spring), height var(--fx-slow) var(--fx-spring);
+}
+
+.fx-nav-bubbles {
+  position: absolute;
+  inset: 50%;
+}
+.fx-nav-bubbles i {
+  --fx-turn: 0deg;
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: var(--fx-accent);
+  animation: fx-bubble var(--fx-slow) var(--fx-ease) forwards;
+}
+.fx-nav-bubbles i:nth-child(1) {
+  --fx-turn: 25deg;
+}
+.fx-nav-bubbles i:nth-child(2) {
+  --fx-turn: 85deg;
+}
+.fx-nav-bubbles i:nth-child(3) {
+  --fx-turn: 145deg;
+}
+.fx-nav-bubbles i:nth-child(4) {
+  --fx-turn: 205deg;
+}
+.fx-nav-bubbles i:nth-child(5) {
+  --fx-turn: 265deg;
+}
+.fx-nav-bubbles i:nth-child(6) {
+  --fx-turn: 325deg;
+}
+
+@keyframes fx-bubble {
+  from {
+    transform: rotate(var(--fx-turn)) translateY(-10px);
+  }
+  to {
+    transform: rotate(var(--fx-turn)) translateY(-38px) scale(0);
+  }
+}
+.fx-nav-line {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border-radius: 0;
+  border-left: 1px solid var(--separator, currentcolor);
+  background: none;
+}
+.fx-nav-line button {
+  min-height: 36px;
+  border-radius: var(--radius-control, 9px);
+}
+.fx-nav-line button[aria-current] {
+  color: var(--fx-accent);
+  translate: 6px 0;
+}
+.fx-nav-line .fx-nav-marker {
+  width: 3px !important;
+  margin-left: -2px;
+  translate: none;
+  border-radius: 2px;
+}
+
+.fx-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.fx-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-target, 44px);
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill, ButtonFace);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: scale var(--fx-mid) var(--fx-spring);
+}
+.fx-menu-toggle:active {
+  scale: 0.94;
+}
+.fx-menu-icon {
+  position: relative;
+  width: 16px;
+  height: 12px;
+}
+.fx-menu-icon i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: currentcolor;
+  transition: translate var(--fx-mid) var(--fx-spring), rotate var(--fx-mid) var(--fx-spring);
+}
+.fx-menu-icon i:first-child {
+  top: 2px;
+}
+.fx-menu-icon i:last-child {
+  bottom: 2px;
+}
+.fx-open .fx-menu-icon i:first-child {
+  translate: 0 3px;
+  rotate: 45deg;
+}
+.fx-open .fx-menu-icon i:last-child {
+  translate: 0 -3px;
+  rotate: -45deg;
+}
+
+.fx-menu-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  gap: 6px;
+  width: max-content;
+  max-width: min(92vw, 520px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  visibility: hidden;
+  transition: visibility 0s var(--fx-mid);
+}
+.fx-menu-panel li {
+  opacity: 0;
+  transition: opacity var(--fx-fast), translate var(--fx-mid) var(--fx-ease), rotate var(--fx-mid) var(--fx-ease), scale var(--fx-mid) var(--fx-ease);
+}
+.fx-menu-panel button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--tap-target, 44px);
+  padding: 8px 20px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fx-menu-panel button small {
+  opacity: 0.8;
+  font-size: 0.8rem;
+}
+
+.fx-menu.fx-open .fx-menu-panel {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.fx-menu.fx-open .fx-menu-panel li {
+  opacity: 1;
+  translate: none;
+  rotate: none;
+  scale: none;
+  transition-delay: calc(var(--fx-at) * 45ms);
+}
+
+.fx-menu-stagger .fx-menu-panel {
+  gap: 0;
+  min-width: 220px;
+  padding: 8px 0;
+  border: 1px solid var(--separator, currentcolor);
+  border-radius: 16px;
+  background: var(--bg-card, Canvas);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.fx-menu-stagger li {
+  translate: 0 24px;
+  rotate: 6deg;
+}
+.fx-menu-stagger .fx-menu-panel button {
+  font-size: 1.35rem;
+  font-weight: 700;
+  transition: color var(--fx-fast), translate var(--fx-mid) var(--fx-spring);
+}
+.fx-menu-stagger .fx-menu-panel button:hover, .fx-menu-stagger .fx-menu-panel button:focus-visible {
+  color: var(--fx-accent);
+  translate: 8px 0;
+}
+
+.fx-menu-bubble .fx-menu-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: min(92vw, 320px);
+}
+.fx-menu-bubble li {
+  scale: 0;
+  transition-timing-function: var(--fx-spring);
+}
+.fx-menu-bubble li:nth-child(odd) {
+  rotate: -8deg;
+}
+.fx-menu-bubble li:nth-child(even) {
+  rotate: 8deg;
+}
+.fx-menu-bubble .fx-menu-panel li {
+  transition-timing-function: var(--fx-spring);
+}
+.fx-menu-bubble .fx-menu-panel button {
+  border-radius: 999px;
+  background: var(--fx-tone, var(--fx-accent));
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+  transition: scale var(--fx-mid) var(--fx-spring);
+}
+.fx-menu-bubble .fx-menu-panel button:hover {
+  scale: 1.1;
+}
+
+.fx-menu-cards .fx-menu-panel {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(92vw, 340px);
+}
+.fx-menu-cards li {
+  translate: 0 -18px;
+  scale: 0.92;
+}
+.fx-menu-cards .fx-menu-panel button {
+  align-content: space-between;
+  height: 100%;
+  min-height: 96px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--fx-tone, var(--fx-accent));
+  color: #fff;
+  font-weight: 700;
+  transition: translate var(--fx-mid) var(--fx-spring);
+}
+.fx-menu-cards .fx-menu-panel button:hover {
+  translate: 0 -4px;
+}
+
+.fx-flow {
+  width: 100%;
+}
+.fx-flow ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fx-flow button {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  overflow: hidden;
+  border: 0;
+  border-top: 1px solid var(--separator, currentcolor);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.fx-flow button:focus-visible {
+  outline-offset: -2px;
+}
+.fx-flow li:last-child button {
+  border-bottom: 1px solid var(--separator, currentcolor);
+}
+
+.fx-flow-band {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--fx-tone, var(--fx-accent));
+  color: #fff;
+  white-space: nowrap;
+  translate: 0 calc(var(--fx-from, 1) * 101%);
+  transition: translate var(--fx-mid) var(--fx-ease);
+}
+.fx-flow-band > span {
+  display: flex;
+  gap: 24px;
+  padding-left: 24px;
+  animation: fx-flow 14s linear infinite;
+}
+
+.fx-flow button:is(:hover, :focus-visible) .fx-flow-band {
+  translate: 0 0;
+}
+
+@keyframes fx-flow {
+  to {
+    translate: -50% 0;
+  }
+}
+.fx-arc {
+  display: grid;
+  align-content: center;
+  width: 220px;
+  height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-card, 12px);
+  list-style: none;
+  mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.fx-arc li {
+  grid-area: 1/1;
+  padding: 6px 16px;
+  font-size: 1.1rem;
+  transform-origin: -140px 50%;
+  transform: rotate(calc(var(--fx-o) * 14deg));
+  opacity: calc(1 - var(--fx-abs) * 0.24);
+  cursor: pointer;
+  transition: transform var(--fx-mid) var(--fx-spring), opacity var(--fx-mid), color var(--fx-mid), scale var(--fx-mid) var(--fx-spring);
+}
+.fx-arc li[aria-selected=true] {
+  color: var(--fx-accent);
+  font-weight: 700;
+  scale: 1.15;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-nav button,
+  .fx-nav-marker,
+  .fx-menu-toggle,
+  .fx-menu-icon i,
+  .fx-menu-panel,
+  .fx-menu-panel li,
+  .fx-menu-panel button,
+  .fx-flow-band,
+  .fx-arc li {
+    transition: none !important;
+  }
+  .fx-nav-bubbles {
+    display: none;
+  }
+  .fx-flow-band > span {
+    animation: none;
+  }
+}
+.fx-slider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: var(--fx-slider-width, 280px);
+  max-width: 100%;
+}
+.fx-slider[data-disabled] {
+  opacity: 0.5;
+}
+
+.fx-slider-start,
+.fx-slider-end {
+  transition: translate var(--fx-mid) var(--fx-spring);
+}
+[data-pull=start] > .fx-slider-start.fx-slider-start, [data-pull=end] > .fx-slider-start.fx-slider-end,
+[data-pull=start] > .fx-slider-end.fx-slider-start,
+[data-pull=end] > .fx-slider-end.fx-slider-end {
+  translate: var(--fx-pull) 0;
+  transition: none;
+}
+
+.fx-slider-body {
+  --fx-knob: 22px;
+  --fx-x: calc(var(--fx-knob) / 2 + var(--fx-value) * (100% - var(--fx-knob)));
+  position: relative;
+  flex: 1;
+  height: var(--tap-target, 44px);
+}
+.fx-slider-body input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.fx-slider-body input:disabled {
+  cursor: default;
+}
+.fx-slider-body input::-webkit-slider-thumb {
+  width: var(--fx-knob);
+}
+.fx-slider-body input::-moz-range-thumb {
+  width: var(--fx-knob);
+}
+.fx-slider-body output {
+  position: absolute;
+  bottom: 100%;
+  left: var(--fx-x);
+  translate: -50% 6px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--fill, ButtonFace);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  scale: 0.7;
+  pointer-events: none;
+  transition: opacity var(--fx-fast), scale var(--fx-mid) var(--fx-spring);
+}
+.fx-slider-body:is(:hover, :focus-within) output {
+  opacity: 1;
+  scale: 1;
+}
+
+.fx-slider-track {
+  position: absolute;
+  top: calc(50% - 4px);
+  right: 0;
+  left: 0;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--fill, ButtonFace);
+  transform-origin: right;
+  transition: scale var(--fx-mid) var(--fx-spring), height var(--fx-mid) var(--fx-spring);
+}
+[data-pull=start] .fx-slider-track {
+  scale: calc(1 - var(--fx-pull) / 260px) 0.72;
+  transition: none;
+}
+[data-pull=end] .fx-slider-track {
+  transform-origin: left;
+  scale: calc(1 + var(--fx-pull) / 260px) 0.72;
+  transition: none;
+}
+
+.fx-slider-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fx-x);
+  background: var(--fx-accent);
+}
+
+.fx-slider-knobs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fx-slider-knobs i {
+  position: absolute;
+  top: calc(50% - var(--fx-knob) / 2);
+  left: calc(var(--fx-x) - var(--fx-knob) / 2);
+  width: var(--fx-knob);
+  height: var(--fx-knob);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: scale var(--fx-mid) var(--fx-spring);
+}
+
+.fx-slider-body input:active ~ *,
+.fx-slider-body:has(input:active) .fx-slider-knobs i {
+  scale: 1.2;
+}
+
+.fx-slider-body:has(input:focus-visible) .fx-slider-knobs i {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+.fx-slider-liquid .fx-slider-knobs i {
+  background: var(--fx-accent);
+  box-shadow: none;
+}
+.fx-slider-liquid .fx-slider-knobs i + i {
+  scale: 0.72;
+  transition: left var(--fx-slow) var(--fx-ease);
+}
+.fx-slider-liquid .fx-slider-knobs {
+  filter: drop-shadow(0 3px 6px color-mix(in srgb, var(--fx-accent) 60%, transparent));
+}
+.fx-slider-liquid .fx-slider-body:has(input:active) .fx-slider-knobs i:first-child {
+  scale: 1.35 1.15;
+}
+
+.fx-arc-slider {
+  width: var(--fx-slider-width, 200px);
+  max-width: 100%;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.fx-arc-slider path {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.fx-arc-slider .fx-arc-track {
+  stroke: var(--fill, rgba(136, 136, 136, 0.2666666667));
+}
+.fx-arc-slider .fx-arc-fill {
+  stroke: var(--fx-accent);
+  transition: stroke-dasharray var(--fx-fast) var(--fx-ease);
+}
+.fx-arc-slider .fx-arc-knob {
+  fill: #fff;
+  stroke: var(--fx-accent);
+  stroke-width: 3;
+  transition: r var(--fx-mid) var(--fx-spring);
+}
+.fx-arc-slider text {
+  fill: currentcolor;
+  font-size: 2.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.fx-arc-slider:hover .fx-arc-knob, .fx-arc-slider:active .fx-arc-knob {
+  r: 13px;
+}
+.fx-arc-slider:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  border-radius: var(--radius-card, 12px);
+}
+.fx-arc-slider[aria-disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.fx-list {
+  width: 100%;
+  max-width: 320px;
+  height: var(--fx-list-height, 240px);
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border-radius: var(--radius-card, 12px);
+  list-style: none;
+}
+.fx-list:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+.fx-list li {
+  min-height: var(--tap-target, 44px);
+  margin-bottom: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control, 9px);
+  background: var(--fill, ButtonFace);
+  cursor: pointer;
+  opacity: 0;
+  scale: 0.8;
+  transition: opacity var(--fx-mid) var(--fx-delay), scale var(--fx-mid) var(--fx-spring) var(--fx-delay), background var(--fx-fast), translate var(--fx-mid) var(--fx-spring);
+}
+.fx-list li.fx-in {
+  opacity: 1;
+  scale: 1;
+}
+.fx-list li[data-active] {
+  background: color-mix(in srgb, var(--fx-accent) 18%, transparent);
+  translate: 4px 0;
+}
+.fx-list li[aria-selected=true] {
+  background: var(--fx-accent);
+  color: var(--on-tint, #fff);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-slider-start,
+  .fx-slider-end,
+  .fx-slider-track,
+  .fx-slider-knobs i,
+  .fx-slider output,
+  .fx-arc-fill,
+  .fx-arc-knob,
+  .fx-list li {
+    transition: none !important;
+  }
+  .fx-list li {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.fx-model {
+  width: 100%;
+  height: var(--fx-model-height, 240px);
+}
+.fx-model canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-card, 12px);
+  color: var(--fx-accent);
+  cursor: grab;
+  touch-action: none;
+}
+.fx-model canvas:active {
+  cursor: grabbing;
+}
+.fx-model canvas:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: -2px;
+}
+
+.fx-lanyard {
+  display: grid;
+  justify-items: center;
+  width: 200px;
+  min-height: 300px;
+  align-content: start;
+}
+.fx-lanyard path {
+  fill: none;
+  stroke: var(--fx-accent);
+  stroke-width: 10;
+}
+.fx-lanyard svg {
+  overflow: visible;
+}
+
+.fx-lanyard-badge {
+  margin-top: -8px;
+  position: relative;
+  width: 140px;
+  min-height: 180px;
+  padding: 28px 12px 12px;
+  border-radius: 16px;
+  background: var(--bg-card, Canvas);
+  box-shadow: 0 18px 36px -16px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--separator, rgba(136, 136, 136, 0.2666666667));
+  text-align: center;
+  transform-origin: top center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.fx-lanyard-badge::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--fill, rgba(136, 136, 136, 0.2666666667));
+}
+.fx-lanyard-badge:active {
+  cursor: grabbing;
+}
+.fx-lanyard-badge:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 3px;
+}
+
+.fx-lens-area {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card, 12px);
+  touch-action: none;
+}
+
+.fx-lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity var(--fx-mid);
+  pointer-events: none;
+}
+.fx-lens > * {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 2px 14px rgba(255, 255, 255, 0.35), 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+}
+.fx-lens-area:hover .fx-lens {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-lens {
     transition: none;
   }
 }
