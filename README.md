@@ -9,7 +9,7 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 | Bereich | Exporte |
 |---|---|
 | Aktionen und Anzeige | `Button`, `IconButton` (+ `CheckIcon` … `WrenchIcon`), `DeleteButton` (zweiter Klick löscht), `StatusPill`, `Switch`, `InfoTip`, `WizardSteps`, `RichText`, `CopyButton`, `Spinner`, `ProgressBar`, `Skeleton`/`SkeletonGrid`/`SkeletonLines`/`Ghost`/`Loading` → [Aktionen](#aktionen-und-anzeige), [Ladezustände](#ladezustände) |
-| Layout und Navigation | `Sidebar`, `Collapsible`, `Tabs` (Modul) → [Aktionen](#aktionen-und-anzeige), [Tabs](#tabs-und-auswahl-speichern) |
+| Layout und Navigation | `Sidebar`, `Collapsible`, `Tabs` (Modul, auch als Ordner-Reiter), `ContextSubmenu`, SCSS `clip-reveal` → [Aktionen](#aktionen-und-anzeige), [Tabs](#tabs-und-auswahl-speichern) |
 | Eingabe und Auswahl | `SearchField`, `Stepper`, `SelectionCheckbox`/`BulkBar` (+ `selectionState`, `toggleSelected`, `toggleAllSelected`), `Select`, `Segmented`, `PreviewSelect`, `Float` (schwebendes Label), `ColorField` (Modul) → [Auswahl](#auswahl-suche-und-feldbeschriftung), [Farbauswahl](#farbauswahl) |
 | Datum und Zeit | `DateField`, `WeekField`, `TimeField`, `CalendarPopover`, `Wheel`; Helfer `formatDate`, `formatShort`, `nextMonday`, `weeksBetween`, `firstOfMonth`, `firstOfQuarter`, `isoWeekOf`, `mondayOf`, `addDays`, `toIso`/`parseIso`, `MONTH_NAMES`, `WEEKDAY_NAMES` → [Datum](#datum-kalenderwoche-und-uhrzeit) |
 | Pixelbild-Effekte | `EffectImage`, `RARITY_TIERS` (20 Seltenheiten), `MODIFIER_EFFECTS` (12 Muster), `shades` → [Pixelbild-Effekte](#pixelbild-effekte) |
@@ -269,6 +269,15 @@ export function StoreList({ busy, stores }: { busy: boolean; stores: string[] })
 | `BulkBar` | Leiste mit Anzahl und Aktionen (`children`), erscheint ab `count > 0` und sagt die Anzahl an. |
 | `selectionState(ids, selected)` | `checked`, `indeterminate` und `picked` für die Kopf-Checkbox. Sammelaktionen nehmen `picked`, so trifft nichts Unsichtbares. Dazu `toggleSelected` und `toggleAllSelected`. |
 | `useInputBuffer(run, blocked, { windowMs })` | Merkt während `blocked` die letzte Eingabe und holt sie einmal nach (Standard: höchstens 500 ms alt). Nie für doppeltes Absenden oder Folgenschweres. |
+
+### Ordner-Reiter, gleitende Markierung, Untermenü und Aufdecken
+
+| Baustein | Einsatz und Vertrag |
+|---|---|
+| `<Tabs variant="folder">` | Der aktive Reiter fließt mit 1-px-Kante ins Panel; dem Inhalt darunter die Klasse `tabs-panel` geben. Nur waagerecht. |
+| `<Tabs slide>` | Die Markierung gleitet mit Position und Breite zum aktiven Reiter, bei „Bewegung reduzieren“ springt sie. Nur waagerecht. |
+| `ContextSubmenu` | Eintrag mit zweitem Menü im `ContextMenu`: `label`, `children`, `disabled`. Öffnet per Zeiger, Klick, Touch und Pfeil rechts, bleibt offen, solange der Zeiger darauf zuläuft. |
+| `.clip-reveal` / `@include clip-reveal($inset, $radius)` | Ein Bild in voller Breite öffnet sich beim Hineinscrollen per `clip-path`; der Text darunter springt nicht. Ohne Scroll-Animationen ist es einfach offen. |
 
 ## Redux und App-Handler
 

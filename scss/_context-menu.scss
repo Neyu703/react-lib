@@ -80,3 +80,36 @@
     min-height: 44px;
   }
 }
+
+.context-submenu {
+  position: relative;
+}
+
+.context-menu .context-submenu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  &::after {
+    content: "›";
+  }
+
+  &[aria-expanded="true"] {
+    background: var(--fill-hover);
+    color: var(--label);
+  }
+}
+
+// inside the parent menu, beside its entry; flipped when the window ends
+.context-menu.context-submenu-menu {
+  position: absolute;
+  top: -7px;
+  left: 100%;
+
+  &[data-flip] {
+    right: 100%;
+    left: auto;
+    transform-origin: top right;
+  }
+}
