@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 export type RevealProps = {
     children: ReactNode;
     /** Where the content comes from. */
-    from?: "below" | "left" | "right" | "scale" | "blur";
+    from?: "below" | "left" | "right" | "scale" | "blur" | "halftone" | "wipe";
     /** Delay in milliseconds. */
     delay?: number;
     className?: string;
