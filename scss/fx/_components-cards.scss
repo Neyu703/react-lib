@@ -1,0 +1,385 @@
+// SpotlightCard, CardGrid, DecayCard, SpecularButton and Dock
+
+.fx-spotlight {
+  --fx-x: 50%;
+  --fx-y: 0;
+
+  position: relative;
+  isolation: isolate;
+  padding: var(--gutter, 16px);
+  border-radius: var(--radius-card, 12px);
+  background: var(--bg-card, Canvas);
+  box-shadow: var(--shadow-card, none);
+  transform: perspective(800px) rotateX(var(--fx-tilt-x, 0deg)) rotateY(var(--fx-tilt-y, 0deg));
+  // Back to flat with a little overshoot, but close behind the pointer while leaning
+  transition:
+    transform var(--fx-slow) var(--fx-spring),
+    box-shadow var(--fx-fast);
+
+  &[data-tilting] {
+    transition:
+      transform 0.1s ease-out,
+      box-shadow var(--fx-fast);
+    box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--fx-accent) 55%, transparent);
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity var(--fx-mid);
+    pointer-events: none;
+  }
+
+  &::before {
+    z-index: -1;
+    background: radial-gradient(
+      240px circle at var(--fx-x) var(--fx-y),
+      color-mix(in srgb, var(--fx-accent) 22%, transparent),
+      transparent 70%
+    );
+  }
+
+  &:is(:hover, :focus-within)::before,
+  &:is(:hover, :focus-within)::after,
+  .fx-card-grid:hover &.fx-card-border::after {
+    opacity: 1;
+  }
+}
+
+// A lit rim: the gradient is only visible on the 1.5px frame
+.fx-card-border::after {
+  padding: 1.5px;
+  background: radial-gradient(220px circle at var(--fx-x) var(--fx-y), var(--fx-accent), transparent 70%);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.fx-card-holo {
+  overflow: hidden;
+
+  &::after {
+    background:
+      radial-gradient(160px circle at var(--fx-x) var(--fx-y), rgb(255 255 255 / 70%), transparent 70%),
+      repeating-linear-gradient(115deg, #ff5f8f 0, #ffd36b 8%, #6bffb0 16%, #5fc8ff 24%, #b47bff 32%, #ff5f8f 40%);
+    background-size:
+      100% 100%,
+      250% 250%;
+    background-position:
+      0 0,
+      calc(var(--fx-px, 0.5) * 100%) calc(var(--fx-py, 0.5) * 100%);
+    mix-blend-mode: color;
+    filter: saturate(1.4);
+  }
+
+  &:is(:hover, :focus-within)::after {
+    opacity: 0.45;
+  }
+}
+
+.fx-card-glare {
+  overflow: hidden;
+
+  &::after {
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      color-mix(in srgb, #fff 35%, transparent) 48%,
+      color-mix(in srgb, #fff 8%, transparent) 55%,
+      transparent 65%
+    );
+    background-size: 300% 100%;
+    background-position: calc(100% - var(--fx-px, 0) * 100%) 0;
+  }
+}
+
+// Pixels light up in a ring that grows out from the pointer
+@property --fx-wave {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.fx-card-pixel {
+  &::before {
+    background:
+      conic-gradient(from 90deg at 3px 3px, transparent 90deg, color-mix(in srgb, var(--fx-accent) 24%, transparent) 0) 0 0 /
+      9px 9px;
+    mask: radial-gradient(circle at var(--fx-x) var(--fx-y), #000 calc(var(--fx-wave) * 0.4), transparent var(--fx-wave));
+    transition:
+      opacity var(--fx-mid),
+      --fx-wave var(--fx-slow) var(--fx-ease);
+  }
+
+  &:is(:hover, :focus-within)::before {
+    --fx-wave: 320px;
+  }
+}
+
+.fx-card-grid {
+  display: grid;
+  grid-auto-rows: minmax(110px, auto);
+  grid-auto-flow: dense;
+  gap: 10px;
+  position: relative;
+  isolation: isolate;
+
+  > .fx-wide {
+    grid-column: span 2;
+  }
+
+  > .fx-tall {
+    grid-row: span 2;
+  }
+
+  // One column on a narrow screen: a second track would push out of the grid
+  @media (width < 480px) {
+    > .fx-wide {
+      grid-column: auto;
+    }
+  }
+}
+
+// Grey everywhere except under the light. Per card, so the gaps and empty tracks stay untouched.
+.fx-monochrome .fx-spotlight {
+  --fx-x: -999px;
+  --fx-y: -999px;
+
+  &::after {
+    z-index: 1;
+    padding: 0;
+    background: none;
+    backdrop-filter: grayscale(1) brightness(0.85);
+    mask: radial-gradient(circle at var(--fx-x) var(--fx-y), transparent 90px, #000 200px);
+    opacity: 1;
+  }
+}
+
+.fx-decay {
+  position: relative;
+  touch-action: pan-y;
+
+  > svg {
+    position: absolute;
+  }
+}
+
+.fx-specular {
+  --fx-angle: 320deg;
+
+  position: relative;
+  min-height: var(--tap-target, 44px);
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-card, Canvas);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    scale var(--fx-fast) var(--fx-spring),
+    box-shadow var(--fx-fast);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from calc(var(--fx-angle) - 60deg),
+      var(--separator, #888) 0deg,
+      var(--fx-accent) 60deg,
+      var(--separator, #888) 120deg,
+      var(--separator, #888) 180deg,
+      var(--fx-accent) 240deg,
+      var(--separator, #888) 300deg
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  &:hover:enabled {
+    box-shadow: 0 6px 24px -8px var(--fx-accent);
+  }
+
+  &:active:enabled {
+    scale: 0.95;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fx-accent);
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.fx-dock {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px 14px;
+
+  // The bar is a layer of its own, so it can widen with the items without moving them
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(-1 * var(--fx-grow, 0px));
+    border: 1px solid var(--separator, currentcolor);
+    border-radius: 18px;
+    background: var(--bg-bar, Canvas);
+    backdrop-filter: blur(14px);
+    transition: inset 0.15s ease-out;
+  }
+
+  button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--tap-target, 44px);
+    height: var(--tap-target, 44px);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 1.25rem;
+    cursor: pointer;
+    translate: var(--fx-shift, 0) 0;
+    transition: translate 0.15s ease-out;
+
+    &:focus-visible {
+      outline: none;
+
+      .fx-dock-icon {
+        outline: 2px solid var(--fx-accent);
+        outline-offset: 2px;
+      }
+    }
+
+    &:hover .fx-dock-icon {
+      background-color: var(--fill-hover, transparent);
+    }
+
+    &:active .fx-dock-icon {
+      translate: 0 3px;
+    }
+
+    &[aria-current="page"] {
+      color: var(--fx-accent);
+
+      &::after {
+        content: "";
+        position: absolute;
+        bottom: -5px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: currentcolor;
+      }
+    }
+
+    &:is(:hover, :focus-visible) .fx-dock-label {
+      opacity: 1;
+      translate: -50% 0;
+    }
+  }
+}
+
+.fx-dock-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background-color: var(--fill, transparent);
+  scale: var(--fx-zoom, 1);
+  transform-origin: bottom;
+  transition:
+    scale 0.15s ease-out,
+    translate var(--fx-fast) var(--fx-spring),
+    background-color var(--fx-fast);
+}
+
+.fx-dock-label {
+  position: absolute;
+  bottom: calc(var(--fx-zoom, 1) * 100% + 10px);
+  left: 50%;
+  padding: 3px 9px;
+  border: 1px solid var(--separator, currentcolor);
+  border-radius: 8px;
+  background: var(--bg-card, Canvas);
+  color: var(--label, CanvasText);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% 4px;
+  pointer-events: none;
+  transition:
+    opacity var(--fx-fast),
+    translate var(--fx-fast) var(--fx-spring);
+}
+
+.fx-dock-glass {
+  button[aria-current="page"],
+  button {
+    color: #fff;
+  }
+
+  .fx-dock-icon {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgb(255 255 255 / 45%);
+    background-color: color-mix(in srgb, var(--fx-tone, var(--fx-accent)) 30%, transparent);
+    box-shadow: inset 0 1px 6px rgb(255 255 255 / 35%);
+    backdrop-filter: blur(6px);
+    text-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+
+    // The coloured tile peeks out from behind the pane and swings further on hover
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(140deg, var(--fx-tone, var(--fx-accent)), color-mix(in srgb, var(--fx-tone, var(--fx-accent)) 55%, #000));
+      rotate: 10deg;
+      transform-origin: bottom right;
+      transition: rotate var(--fx-fast) var(--fx-spring);
+    }
+  }
+
+  button:is(:hover, :focus-visible) .fx-dock-icon::before {
+    rotate: 22deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-spotlight,
+  .fx-spotlight::before,
+  .fx-specular,
+  .fx-dock::before,
+  .fx-dock button,
+  .fx-dock-icon,
+  .fx-dock-icon::before,
+  .fx-dock-label {
+    transition: none;
+  }
+}

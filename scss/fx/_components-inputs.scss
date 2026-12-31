@@ -1,0 +1,279 @@
+// ElasticSlider, ArcSlider and AnimatedList
+
+.fx-slider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: var(--fx-slider-width, 280px);
+  max-width: 100%;
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+}
+
+.fx-slider-start,
+.fx-slider-end {
+  transition: translate var(--fx-mid) var(--fx-spring);
+
+  [data-pull="start"] > &.fx-slider-start,
+  [data-pull="end"] > &.fx-slider-end {
+    translate: var(--fx-pull) 0;
+    transition: none;
+  }
+}
+
+.fx-slider-body {
+  --fx-knob: 22px;
+  --fx-x: calc(var(--fx-knob) / 2 + var(--fx-value) * (100% - var(--fx-knob)));
+
+  position: relative;
+  flex: 1;
+  height: var(--tap-target, 44px);
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+    }
+
+    // The invisible thumb matches the drawn knob, so both sit on the same spot
+    &::-webkit-slider-thumb {
+      width: var(--fx-knob);
+    }
+
+    &::-moz-range-thumb {
+      width: var(--fx-knob);
+    }
+  }
+
+  output {
+    position: absolute;
+    bottom: 100%;
+    left: var(--fx-x);
+    translate: -50% 6px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: var(--fill, ButtonFace);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    scale: 0.7;
+    pointer-events: none;
+    transition:
+      opacity var(--fx-fast),
+      scale var(--fx-mid) var(--fx-spring);
+  }
+
+  &:is(:hover, :focus-within) output {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.fx-slider-track {
+  position: absolute;
+  top: calc(50% - 4px);
+  right: 0;
+  left: 0;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--fill, ButtonFace);
+  transform-origin: right;
+  transition: scale var(--fx-mid) var(--fx-spring), height var(--fx-mid) var(--fx-spring);
+
+  // Pulled past an end: the track grows towards the pointer and gets thinner
+  [data-pull="start"] & {
+    scale: calc(1 - var(--fx-pull) / 260px) 0.72;
+    transition: none;
+  }
+
+  [data-pull="end"] & {
+    transform-origin: left;
+    scale: calc(1 + var(--fx-pull) / 260px) 0.72;
+    transition: none;
+  }
+}
+
+.fx-slider-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fx-x);
+  background: var(--fx-accent);
+}
+
+.fx-slider-knobs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    top: calc(50% - var(--fx-knob) / 2);
+    left: calc(var(--fx-x) - var(--fx-knob) / 2);
+    width: var(--fx-knob);
+    height: var(--fx-knob);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+    transition: scale var(--fx-mid) var(--fx-spring);
+  }
+}
+
+.fx-slider-body input:active ~ *,
+.fx-slider-body:has(input:active) .fx-slider-knobs i {
+  scale: 1.2;
+}
+
+.fx-slider-body:has(input:focus-visible) .fx-slider-knobs i {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+// Two drops, one of them late: the blur and contrast melt them into one liquid shape
+.fx-slider-liquid {
+  .fx-slider-knobs i {
+    background: var(--fx-accent);
+    box-shadow: none;
+  }
+
+  .fx-slider-knobs i + i {
+    scale: 0.72;
+    transition: left var(--fx-slow) var(--fx-ease);
+  }
+
+  .fx-slider-knobs {
+    filter: drop-shadow(0 3px 6px color-mix(in srgb, var(--fx-accent) 60%, transparent));
+  }
+
+  .fx-slider-body:has(input:active) .fx-slider-knobs i:first-child {
+    scale: 1.35 1.15;
+  }
+}
+
+.fx-arc-slider {
+  width: var(--fx-slider-width, 200px);
+  max-width: 100%;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+
+  path {
+    fill: none;
+    stroke-width: 12;
+    stroke-linecap: round;
+  }
+
+  .fx-arc-track {
+    stroke: var(--fill, #8884);
+  }
+
+  .fx-arc-fill {
+    stroke: var(--fx-accent);
+    transition: stroke-dasharray var(--fx-fast) var(--fx-ease);
+  }
+
+  .fx-arc-knob {
+    fill: #fff;
+    stroke: var(--fx-accent);
+    stroke-width: 3;
+    transition: r var(--fx-mid) var(--fx-spring);
+  }
+
+  text {
+    fill: currentcolor;
+    font-size: 2.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+
+  &:hover .fx-arc-knob,
+  &:active .fx-arc-knob {
+    r: 13px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fx-accent);
+    border-radius: var(--radius-card, 12px);
+  }
+
+  &[aria-disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.fx-list {
+  width: 100%;
+  max-width: 320px;
+  height: var(--fx-list-height, 240px);
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border-radius: var(--radius-card, 12px);
+  list-style: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--fx-accent);
+    outline-offset: 2px;
+  }
+
+  li {
+    min-height: var(--tap-target, 44px);
+    margin-bottom: 6px;
+    padding: 12px 14px;
+    border-radius: var(--radius-control, 9px);
+    background: var(--fill, ButtonFace);
+    cursor: pointer;
+    opacity: 0;
+    scale: 0.8;
+    transition:
+      opacity var(--fx-mid) var(--fx-delay),
+      scale var(--fx-mid) var(--fx-spring) var(--fx-delay),
+      background var(--fx-fast),
+      translate var(--fx-mid) var(--fx-spring);
+
+    &.fx-in {
+      opacity: 1;
+      scale: 1;
+    }
+
+    &[data-active] {
+      background: color-mix(in srgb, var(--fx-accent) 18%, transparent);
+      translate: 4px 0;
+    }
+
+    &[aria-selected="true"] {
+      background: var(--fx-accent);
+      color: var(--on-tint, #fff);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-slider-start,
+  .fx-slider-end,
+  .fx-slider-track,
+  .fx-slider-knobs i,
+  .fx-slider output,
+  .fx-arc-fill,
+  .fx-arc-knob,
+  .fx-list li {
+    transition: none !important;
+  }
+
+  .fx-list li {
+    opacity: 1;
+    scale: 1;
+  }
+}
