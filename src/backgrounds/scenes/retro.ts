@@ -81,6 +81,12 @@ float threshold(vec2 a) {
   return bayer(a * 0.25) * 0.0625 + bayer(a * 0.5) * 0.25 + bayer(a);
 }
 
+// The ring running out from one press.
+float wave(vec3 click, vec2 p, float aspect) {
+  float d = length(p - click.xy * vec2(aspect, 1.0));
+  return exp(-pow((d - click.z * 0.8) * 14.0, 2.0)) * exp(-click.z * 1.4) * 1.2;
+}
+
 void main() {
   int look = int(uVariant);
   float aspect = uResolution.x / uResolution.y;
@@ -96,7 +102,8 @@ void main() {
     value = smoothstep(0.3, 0.85, value + 0.18 * exp(-d * d * 14.0));
     color = mix(color, duo(p.y + value * 0.5 - 0.3), step(threshold(cell), value) * 0.55);
   } else {
-    value = smoothstep(0.35, 0.8, value) + 0.6 * exp(-pow((d - fract(uTime * 0.35) * 1.4) * 14.0, 2.0)) * exp(-d * 2.0);
+    value = smoothstep(0.35, 0.8, value) + 0.6 * exp(-pow((d - fract(uTime * 0.35) * 1.4) * 14.0, 2.0)) * exp(-d * 2.0)
+      + wave(uClick0, p, aspect) + wave(uClick1, p, aspect) + wave(uClick2, p, aspect) + wave(uClick3, p, aspect);
     float on = step(threshold(cell), value);
     float twinkle = 0.6 + 0.4 * sin(uTime * 2.0 + hash(cell) * 30.0);
     vec2 f = fract(gl_FragCoord.xy / size);
@@ -149,14 +156,15 @@ void main() {
       float n = float(i);
       float side = i < 4 ? -1.0 : 1.0;
       float lane = side * (0.16 + 0.13 * mod(n, 4.0));
-      float run = fract(depth * 0.11 + uTime * (side < 0.0 ? 0.55 : -0.3) * (0.7 + hash(vec2(n, 1.0))) + hash(vec2(n, 2.0)));
-      float trail = pow(side < 0.0 ? 1.0 - run : run, 5.0);
+      float run = fract(depth * 0.11 + uTravel * (side < 0.0 ? 0.55 : -0.3) * (0.7 + hash(vec2(n, 1.0))) + hash(vec2(n, 2.0)));
+      float head = side < 0.0 ? 1.0 - run : run;
+      float trail = pow(head, 5.0 - uPress * 3.5) * smoothstep(1.0, 0.9, head);
       float d = abs(x - lane) / depth;
-      color += (side < 0.0 ? uAccent : uSecondary) * trail * (0.0065 / (d + 0.0032)) * fade;
+      color += (side < 0.0 ? uAccent : uSecondary) * trail * (0.0065 / (d + 0.0032)) * fade * (1.0 + uPress * 0.6);
     }
     float edge = min(abs(x - 0.66), abs(x + 0.66));
     color += duo(0.7) * stroke(edge / depth, 0.0016) * fade * 0.45;
-    color += vec3(1.0) * stroke(x / depth, 0.0018) * step(0.5, fract(depth * 0.9 + uTime * 2.2)) * fade * 0.2;
+    color += vec3(1.0) * stroke(x / depth, 0.0018) * step(0.5, fract(depth * 0.9 + uTravel * 2.2)) * fade * 0.2;
   } else {
     vec2 cell = floor(p * 60.0);
     color += vec3(step(0.985, hash(cell))) * smoothstep(0.3, 0.1, length(fract(p * 60.0) - 0.5)) * 0.4;
