@@ -10,11 +10,11 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 |---|---|
 | Aktionen und Anzeige | `Button`, `IconButton` (+ `CheckIcon` … `WrenchIcon`), `DeleteButton` (zweiter Klick löscht), `StatusPill`, `Switch`, `InfoTip`, `WizardSteps`, `RichText`, `CopyButton`, `Spinner`, `ProgressBar`, `Skeleton`/`SkeletonGrid`/`SkeletonLines`/`Ghost`/`Loading` → [Aktionen](#aktionen-und-anzeige), [Ladezustände](#ladezustände) |
 | Layout und Navigation | `Sidebar`, `Collapsible`, `Tabs` (Modul) → [Aktionen](#aktionen-und-anzeige), [Tabs](#tabs-und-auswahl-speichern) |
-| Eingabe und Auswahl | `SearchField`, `Select`, `Segmented`, `PreviewSelect`, `Float` (schwebendes Label), `ColorField` (Modul) → [Auswahl](#auswahl-suche-und-feldbeschriftung), [Farbauswahl](#farbauswahl) |
+| Eingabe und Auswahl | `SearchField`, `Stepper`, `SelectionCheckbox`/`BulkBar` (+ `selectionState`, `toggleSelected`, `toggleAllSelected`), `Select`, `Segmented`, `PreviewSelect`, `Float` (schwebendes Label), `ColorField` (Modul) → [Auswahl](#auswahl-suche-und-feldbeschriftung), [Farbauswahl](#farbauswahl) |
 | Datum und Zeit | `DateField`, `WeekField`, `TimeField`, `CalendarPopover`, `Wheel`; Helfer `formatDate`, `formatShort`, `nextMonday`, `weeksBetween`, `firstOfMonth`, `firstOfQuarter`, `isoWeekOf`, `mondayOf`, `addDays`, `toIso`/`parseIso`, `MONTH_NAMES`, `WEEKDAY_NAMES` → [Datum](#datum-kalenderwoche-und-uhrzeit) |
 | Pixelbild-Effekte | `EffectImage`, `RARITY_TIERS` (20 Seltenheiten), `MODIFIER_EFFECTS` (12 Muster), `shades` → [Pixelbild-Effekte](#pixelbild-effekte) |
 | Overlays | `Float`, `ContextMenu`, `CalendarPopover`, `Modal`/`DialogFrame` (Modul `dialogs`), `ConfirmView` (Modul `confirm`) |
-| Hooks | `useDismiss` (Außenklick/Escape), `useFocusScope`, `useInterval`, `useNow`, `useShortcut` (`"Mod+S"`), `useStickToEnd`, `useStoredState` (+ `readStored`/`writeStored`, JSON in `localStorage`), `useFlip`, `useOptimistic`, `useSystemDark` (Modul `theme`), `useAuth`, `useServerLifeline` → [Hilfsfunktionen](#hilfsfunktionen-hooks-und-store) |
+| Hooks | `useDismiss` (Außenklick/Escape), `useFocusScope`, `useInterval`, `useNow`, `useShortcut` (`"Mod+S"`), `useStickToEnd`, `useStoredState` (+ `readStored`/`writeStored`, JSON in `localStorage`), `useFlip`, `useOptimistic`, `useInputBuffer`, `useSystemDark` (Modul `theme`), `useAuth`, `useServerLifeline` → [Hilfsfunktionen](#hilfsfunktionen-hooks-und-store) |
 | Helfer | `copyText`, `formatDuration`, `durationText`, `createApiClient`/`ApiError`/`readLaunchToken` (JSON-Client lokaler Programme), `errorMessage`, `blockNativeContextMenu`, `motionMs` |
 | Redux-Module (je mit Slice und Handler) | `auth` (Microsoft-Anmeldung, `LoginGate`), `dialogs`, `confirm`, `tabs`, `colorField`, `theme` (`PaletteSelect`, `ThemeToggle`, `PALETTES`), `portalTheme`, `jobs` (`JobProgress`, `JobSteps`), `updater` (`UpdateDialog`, `ChangelogDialog`), `feedback` (`BannerStack`, `ToastStack`, `Notice`), `activity` (`ActivityIndicator`), `adminConsole` → [Redux](#redux-und-app-handler), [Module](#module-einbinden) |
 | Store | `createAppStore`, `createAppHooks`, `configureReactLib`, `createReactLibReducers`, `REACT_LIB_STATE_KEY` |
@@ -259,6 +259,16 @@ export function StoreList({ busy, stores }: { busy: boolean; stores: string[] })
 | `.visually-hidden` | Klasse für Text, der nur Screenreader erreicht (Live-Regionen, Beschriftung reiner Icons). |
 
 `_tokens.scss` liefert die Bewegungs-Tokens `--motion` und `--motion-ease` (0.22s); eine App stellt sie mit `data-motion="soft"` langsamer oder mit `data-motion="off"` ab, die Systemeinstellung „Bewegung reduzieren“ gewinnt immer. Popover und feste modale Dialoge blenden beim Öffnen ein; die Lib beschleunigt nirgends (`--motion-ease-in` bleibt nur für Apps). Ohne Bewegung füllt ein `ProgressBar` ohne Wert die ganze Spur blass, bei „Bewegung reduzieren“ pulsieren er und der `Spinner`.
+
+### Stepper, Mehrfachauswahl und Eingabe-Puffer
+
+| Export | Einsatz und Vertrag |
+|---|---|
+| `Stepper` | Plus/Minus um einen Wert: `label`, `value`, `onChange`; `min`, `max`, `step`, `format`, `disabled` optional. Zählt beim Drücken, wiederholt nach 400 ms und wird schneller, Loslassen oder Wegrutschen stoppt. Der Wert ist ein Spinbutton (Pfeile, Bild auf/ab, Pos1, Ende). |
+| `SelectionCheckbox` | Zeilen- oder Kopf-Checkbox mit `label`, `checked`, `indeterminate`, `onChange`. |
+| `BulkBar` | Leiste mit Anzahl und Aktionen (`children`), erscheint ab `count > 0` und sagt die Anzahl an. |
+| `selectionState(ids, selected)` | `checked`, `indeterminate` und `picked` für die Kopf-Checkbox. Sammelaktionen nehmen `picked`, so trifft nichts Unsichtbares. Dazu `toggleSelected` und `toggleAllSelected`. |
+| `useInputBuffer(run, blocked, { windowMs })` | Merkt während `blocked` die letzte Eingabe und holt sie einmal nach (Standard: höchstens 500 ms alt). Nie für doppeltes Absenden oder Folgenschweres. |
 
 ## Redux und App-Handler
 
