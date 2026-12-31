@@ -12,7 +12,7 @@ Einbindung: Apps ziehen einen Git-Tag `github:Neyu703/react-lib#vX.Y.Z` oder wä
 
 Jeder Commit endet mit einem `Tags:`-Trailer (`Tags: <typ>, <bereich>, …`, siehe smart-commit). Erlaubte Bereiche, nach Gruppen:
 
-- **Komponenten:** `eingabe` (Select, DateField, TimeField, WeekField, SearchField, Wheel, Segmented, Switch), `knoepfe` (Button, IconButton, DeleteButton), `overlays` (Float, ContextMenu, CalendarPopover, InfoTip), `layout` (Sidebar, Collapsible, Skeleton, WizardSteps, StatusPill), `richtext` (RichText), `nachrichten` (messages/, Giphy, Composer)
+- **Komponenten:** `eingabe` (Select, DateField, TimeField, WeekField, SearchField, NumberField, FileDrop, Wheel, Segmented, Switch), `knoepfe` (Button, IconButton, DeleteButton), `overlays` (Float, ContextMenu, CalendarPopover, InfoTip), `layout` (Sidebar, Collapsible, Skeleton, WizardSteps, StatusPill, EmptyState, StatTile, Sparkline), `richtext` (RichText), `nachrichten` (messages/, Giphy, Composer)
 - **Module & Zustand:** `module` (modules/: auth, confirm, dialogs, jobs, tabs, updater, portalTheme, theme, adminConsole), `core` (createReducers, hooks, host, http), `i18n` (i18n/: createI18n, LanguageSwitcher), `bewegung` (useFlip, useOptimistic), `effekte` (EffectImage, effects/)
 - **Styles:** `tokens` (_tokens, _reset, base, Mixins), `styles` (Komponenten-SCSS)
 - **Sonstiges:** `release` (Version, dist, Tag), `tests`, `docs`

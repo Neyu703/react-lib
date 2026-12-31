@@ -1,0 +1,70 @@
+.number-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+
+  label {
+    font-size: 0.875rem;
+    color: var(--label-secondary);
+  }
+}
+
+.number-field-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-target);
+  padding: 0 12px;
+  border: 1px solid var(--label-secondary);
+  border-radius: var(--radius-control);
+  background: var(--bg-card);
+  transition: border-color var(--motion) var(--motion-ease);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--label);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:has(:disabled)) {
+      border-color: var(--label);
+    }
+  }
+
+  &:focus-within {
+    border-color: var(--tint);
+    outline: 2px solid var(--tint);
+    outline-offset: 1px;
+  }
+
+  &[data-invalid] {
+    border-color: var(--red);
+  }
+
+  &:has(:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.number-field-unit {
+  color: var(--label-secondary);
+}
+
+.number-field-error {
+  font-size: 0.8125rem;
+  color: var(--red);
+
+  &:empty {
+    display: none;
+  }
+}

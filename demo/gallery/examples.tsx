@@ -302,6 +302,20 @@ export const EXAMPLES: Record<string, () => ReactNode> = {
     </Live>
   ),
   Stepper: () => <Live start={3}>{(value, set) => <lib.Stepper label="Anzahl" value={value} min={0} max={10} onChange={set} />}</Live>,
+  NumberField: () => (
+    <Live<number | null> start={72.5}>
+      {(value, set) => <lib.NumberField label="Gewicht (30 bis 250)" value={value} onChange={set} min={30} max={250} step={0.5} unit="kg" />}
+    </Live>
+  ),
+  FileDrop: () => (
+    <Live start="Noch nichts gewählt">
+      {(value, set) => (
+        <div className="fill">
+          <lib.FileDrop label="CSV wählen oder hierher ziehen" accept=".csv" hint={value} onFiles={(files) => set(files.map((file) => file.name).join(", "))} />
+        </div>
+      )}
+    </Live>
+  ),
   Selection: () => <Picks />,
   ColorField: () => <Live start="#0067c0">{(value, set) => <lib.ColorField value={value} onChange={set} ariaLabel="Farbe" />}</Live>,
   DateField: () => <Live start="2026-12-31">{(value, set) => <lib.DateField value={value} onChange={set} />}</Live>,
@@ -368,6 +382,21 @@ export const EXAMPLES: Record<string, () => ReactNode> = {
     </p>
   ),
   RichText: () => <lib.RichText text={"**fett**, *kursiv*, `code`\n- eins\n- zwei"} />,
+  EmptyState: () => (
+    <lib.EmptyState title="Noch keine Einträge" icon={<lib.GridIcon />} action={<lib.Button variant="primary">Eintrag anlegen</lib.Button>}>
+      Sobald du etwas anlegst, steht es hier.
+    </lib.EmptyState>
+  ),
+  StatTile: () => (
+    <lib.StatGrid>
+      <lib.StatTile label="Builds" value={128} change={{ text: "12 mehr", direction: "up", good: true }} />
+      <lib.StatTile label="Dauer" value="4,2" unit="min" change={{ text: "0,3 min länger", direction: "up", good: false }}>
+        <lib.Sparkline label="Dauer" values={[3.1, 3.4, 3.2, 3.9, 4.2]} />
+      </lib.StatTile>
+      <lib.StatTile label="Fehler" value={0} change={{ text: "unverändert", direction: "same" }} />
+    </lib.StatGrid>
+  ),
+  Sparkline: () => <lib.Sparkline label="Zugriffe" values={[3, 5, 4, null, 8, 6, 9, 12]} />,
   Spinner: () => row([<lib.Spinner key="big" />, <lib.Spinner key="small" small />]),
   ProgressBar: () => (
     <div className="fill">

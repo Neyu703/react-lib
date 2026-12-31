@@ -1,0 +1,87 @@
+.file-drop {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}
+
+.file-drop-area {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  padding: 16px;
+  border: 1.5px dashed var(--label-secondary);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  color: var(--label);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--motion) var(--motion-ease),
+    border-color var(--motion) var(--motion-ease),
+    scale 100ms ease-out;
+
+  // the input stays focusable; the label around it is what one sees and presses
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not([data-locked]) {
+      background: var(--fill);
+    }
+  }
+
+  &:active:not([data-locked]) {
+    scale: 0.99;
+  }
+
+  &:focus-within:has(:focus-visible) {
+    outline: 2px solid var(--tint);
+    outline-offset: 2px;
+  }
+
+  &[data-over] {
+    border-color: var(--tint);
+    border-style: solid;
+    background: var(--tint-soft);
+  }
+
+  &:has([aria-invalid]) {
+    border-color: var(--red);
+  }
+
+  &[data-locked] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &[aria-busy] {
+    cursor: progress;
+  }
+}
+
+.file-drop-label {
+  overflow-wrap: anywhere;
+}
+
+.file-drop-hint,
+.file-drop-error {
+  font-size: 0.8125rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.file-drop-hint {
+  color: var(--label-secondary);
+}
+
+.file-drop-error {
+  color: var(--red);
+}

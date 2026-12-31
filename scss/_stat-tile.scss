@@ -1,0 +1,44 @@
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.stat-tile {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--radius-card);
+  background: var(--fill);
+}
+
+.stat-tile-label,
+.stat-tile-change {
+  font-size: 0.8125rem;
+  color: var(--label-secondary);
+}
+
+.stat-tile-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.stat-tile-unit {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--label-secondary);
+}
+
+.stat-tile-change[data-good="true"] {
+  color: var(--green);
+}
+
+.stat-tile-change[data-good="false"] {
+  color: var(--red);
+}
