@@ -677,9 +677,9 @@ Alle Funktionen sind ohne App-Texte: Bezeichnungen kommen als Props oder Paramet
 
 ## Animierte Hintergründe
 
-`<ShaderBackground scene="aurora" />` aus `@neyu703/react-lib/backgrounds` füllt den Elternbereich mit einem eigenen WebGL2-Shader, ohne weitere Abhängigkeit. Szenen: `horizon`, `aurora`, `starfield`, `contour`, `silk`, `shards`, `fibres`, `rain`, `tunnel`, `lava`, `circuit`, `crystal`, `deepsea`, `galaxy`, `ripples` (`SCENES` liefert `id`, `label`, `colors`). `sceneOfDay(new Date())` wechselt täglich durch.
+`<ShaderBackground scene="aurora" />` aus `@neyu703/react-lib/backgrounds` füllt den Elternbereich mit einem eigenen WebGL2-Shader, ohne weitere Abhängigkeit. Szenen: `horizon`, `aurora`, `starfield`, `contour`, `silk`, `shards`, `fibres`, `rain`, `tunnel`, `lava`, `circuit`, `crystal`, `deepsea`, `galaxy`, `ripples`, `mesh`, `veil`, `blinds`, `plasma`, `dots`, `grid`, `tiles`, `beams`, `pillar`, `lightning`, `radar`, `prism`, `particles`, `orb`, `bubbles`, `terminal`, `dither`, `crt`, `hyperspeed`, `swirl`, `heat`, `metal`, `ferro`, `ink`, `waves`, `patterns`, `spiral`, `needles`, `threads` (`SCENES` liefert `id`, `label`, `colors`, `variants`). Viele Szenen haben mehrere Looks, z. B. `<ShaderBackground scene="grid" variant="scan" />`. `sceneOfDay(new Date())` wechselt täglich durch.
 
-Props: `colors` (Grund, Akzent, zweiter Akzent als `#rrggbb`), `speed` (1), `fps` (30), `renderScale` (0.75, höchstens 2 Mio. Pixel), `paused`, `interactive` (Maus, an), `className`, `onError`. Er nimmt keine Klicks an, ruht bei verstecktem Tab und außerhalb des Bildschirms und steht bei `prefers-reduced-motion` still. Ohne WebGL2 bleibt die Fläche leer.
+Props: `colors` (Grund, Akzent, zweiter Akzent als `#rrggbb`), `speed` (1), `fps` (30), `renderScale` (0.75, höchstens 2 Mio. Pixel), `paused`, `intensity` (0 bis 1, wie stark sich die Szene vom Grund abhebt), `variant`, `interactive` (Maus, an), `className`, `onError`. Er nimmt keine Klicks an, ruht bei verstecktem Tab und außerhalb des Bildschirms und steht bei `prefers-reduced-motion` still. Ein heller Grund (erste Farbe) zeichnet die Szene als Tinte auf Papier. Ohne WebGL2 steht dort ein ruhiger Verlauf aus den Farben, ein verlorener Kontext wird neu aufgebaut.
 
 ```tsx
 <div style={{ position: "fixed", inset: 0, zIndex: -1 }}>

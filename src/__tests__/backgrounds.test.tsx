@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SCENES, sceneOf, sceneOfDay, ShaderBackground } from "../backgrounds/index.js";
-import { hexToRgb } from "../backgrounds/renderer.js";
+import { finish, hexToRgb } from "../backgrounds/renderer.js";
 
 function fakeGl(linked = true) {
   const lose = vi.fn();
@@ -98,17 +98,28 @@ afterEach(() => {
 });
 
 describe("scenes", () => {
-  it("offers fifteen scenes with three colours and unique ids", () => {
-    expect(new Set(SCENES.map((scene) => scene.id)).size).toBe(15);
-    for (const scene of SCENES) expect(scene.colors).toHaveLength(3);
+  it("offers 44 scenes with three colours, unique ids and unique looks", () => {
+    expect(new Set(SCENES.map((scene) => scene.id)).size).toBe(44);
+    for (const scene of SCENES) {
+      expect(scene.colors).toHaveLength(3);
+      expect(new Set(scene.variants).size).toBe(scene.variants?.length ?? 0);
+    }
     expect(sceneOf("silk").label).toBe("Seide");
   });
 
   it("changes the scene every day and repeats after all of them", () => {
     const day = (n: number) => sceneOfDay(new Date(2026, 0, n, 23, 59)).id;
     expect(day(1)).not.toBe(day(2));
-    expect(day(1)).toBe(day(16));
+    expect(day(1)).toBe(day(45));
     expect(sceneOfDay(new Date(2026, 0, 1, 0, 1)).id).toBe(day(1));
+  });
+
+  it("wraps every scene's main so intensity and paper work everywhere", () => {
+    for (const { fragment } of SCENES) {
+      const source = finish(fragment);
+      expect(source.match(/void main\(\)/g)).toHaveLength(1);
+      expect(source).toContain("void scene()");
+    }
   });
 
   it("reads hex colours and turns nonsense into black", () => {
@@ -199,11 +210,50 @@ describe("ShaderBackground", () => {
     expect(() => view.unmount()).not.toThrow();
   });
 
-  it("stays empty and reports why without WebGL2 or with a broken shader", () => {
+  it("passes the chosen look and intensity on, and clamps them", () => {
+    const view = render(<ShaderBackground scene="grid" />);
+    const { gl } = context!;
+    const value = (name: string) => last(gl.uniform1f, name)![1];
+    expect([value("uVariant"), value("uIntensity")]).toEqual([0, 1]);
+    view.rerender(<ShaderBackground scene="grid" variant="scan" intensity={4} />);
+    expect([value("uVariant"), value("uIntensity")]).toEqual([2, 1]);
+    view.rerender(<ShaderBackground scene="grid" variant="nope" intensity={-1} />);
+    expect([value("uVariant"), value("uIntensity")]).toEqual([0, 0]);
+  });
+
+  it("draws on black and hands over the paper colour for a light ground", () => {
+    const view = render(<ShaderBackground scene="dots" colors={["#ffffff", "#ff0000", "#0000ff"]} />);
+    const { gl } = context!;
+    expect(last(gl.uniform1f, "uLight")![1]).toBe(1);
+    expect(last(gl.uniform3f, "uBase")!.slice(1)).toEqual([0, 0, 0]);
+    expect(last(gl.uniform3f, "uPaper")!.slice(1)).toEqual([1, 1, 1]);
+    view.rerender(<ShaderBackground scene="dots" />);
+    expect(last(gl.uniform1f, "uLight")![1]).toBe(0);
+  });
+
+  it("waits out a lost context and builds itself again", () => {
+    const view = render(<ShaderBackground scene="orb" />);
+    const canvas = view.container.querySelector("canvas") as HTMLCanvasElement;
+    const { gl } = context!;
+    const lost = new Event("webglcontextlost", { cancelable: true });
+    canvas.dispatchEvent(lost);
+    expect(lost.defaultPrevented).toBe(true);
+    expect(frames.size).toBe(0);
+    const drawn = gl.drawArrays.mock.calls.length;
+    view.rerender(<ShaderBackground scene="orb" speed={2} />);
+    expect(gl.drawArrays.mock.calls.length).toBe(drawn);
+    canvas.dispatchEvent(new Event("webglcontextrestored"));
+    expect(gl.linkProgram).toHaveBeenCalledTimes(2);
+    expect(gl.drawArrays.mock.calls.length).toBeGreaterThan(drawn);
+    expect(frames.size).toBe(1);
+  });
+
+  it("shows a still gradient and reports why without WebGL2 or with a broken shader", () => {
     const onError = vi.fn();
     context = null;
     const view = render(<ShaderBackground scene="horizon" onError={onError} />);
     expect(view.container.querySelector("canvas")).toBeNull();
+    expect((view.container.firstChild as HTMLElement).getAttribute("style")).toContain("background");
     expect(onError.mock.calls[0]![0].message).toContain("WebGL2");
     context = fakeGl(false);
     view.rerender(<ShaderBackground scene="silk" onError={onError} />);
