@@ -66,3 +66,4 @@ export { moveBlock, shiftBlock } from './stackOrder.js';
 export { CoverGlow } from './CoverGlow.js';
 export { morphDialog } from './morphDialog.js';
 export { useInputQueue } from './useInputQueue.js';
+export { GlassSurface } from './GlassSurface.js';

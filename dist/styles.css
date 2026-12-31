@@ -2277,6 +2277,23 @@ dialog label:where(:not(.check-row)) {
   transition: background-size var(--motion, 0.22s) linear;
 }
 
+.button-swap {
+  display: inline-grid;
+}
+.button-swap > * {
+  grid-area: 1/1;
+}
+.button-swap > :last-child, .button-cancellable .button-swap > :first-child {
+  visibility: hidden;
+}
+.button-cancellable .button-swap > :last-child {
+  visibility: visible;
+}
+
+.button.button-progress.button-cancellable {
+  cursor: pointer;
+}
+
 :where(.date-field input, .time-field input, label.float input:not([type=checkbox], [type=radio]), .color-hex) {
   padding-inline: 10px;
   border: 1px solid var(--separator);
@@ -3756,18 +3773,20 @@ label.float > .select {
 .glass {
   background: var(--bg-card);
   color: var(--label);
-  border: 1px solid color-mix(in srgb, #fff 40%, var(--separator));
+  border: 1px solid color-mix(in srgb, #fff 45%, transparent);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(255, 255, 255, 0.35), inset 0 0 14px rgba(255, 255, 255, 0.22), 0 10px 30px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .glass {
-    background: color-mix(in srgb, var(--bg-card) 72%, transparent);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04) 38%, transparent 62%, rgba(255, 255, 255, 0.14)), color-mix(in srgb, var(--bg-card) 52%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.06);
+    backdrop-filter: blur(18px) saturate(190%) brightness(1.06);
   }
 }
 @media (prefers-color-scheme: dark) {
   .glass {
-    border-color: color-mix(in srgb, #fff 14%, transparent);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.22), inset -1px -1px 0 rgba(255, 255, 255, 0.08), inset 0 0 14px rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.45);
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -3776,6 +3795,20 @@ label.float > .select {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+.glass.glass-lens {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.03) 40%, transparent 65%, rgba(255, 255, 255, 0.12)), color-mix(in srgb, var(--bg-card) 30%, transparent);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass.glass-lens {
+    background: var(--bg-card);
+    backdrop-filter: none !important;
+  }
+}
+
+.glass-filter {
+  position: absolute;
 }
 
 @supports (animation-timeline: view()) {
@@ -3902,20 +3935,18 @@ label.float > .select {
 }
 
 .swipe-row {
-  --swipe-sign: 1;
+  --swipe-spring: linear(0, 0.36 8%, 0.77 17%, 1.04 27%, 1.13 35%, 1.09 44%, 1 56%, 0.97 66%, 1 82%, 1);
+  --swipe-time: calc(var(--motion, 0.22s) * 2.2);
   display: grid;
   overflow: hidden;
   background: var(--bg-card);
   color: var(--label);
 }
-.swipe-row:dir(rtl) {
-  --swipe-sign: -1;
-}
 .swipe-row > * {
   grid-area: 1/1;
 }
 .swipe-row[data-open] .swipe-row-content {
-  translate: calc(var(--swipe-width, 0px) * -1 * var(--swipe-sign));
+  margin-inline-end: var(--swipe-width, 0px);
 }
 
 .swipe-row-content {
@@ -3926,7 +3957,8 @@ label.float > .select {
   padding: 4px 4px 4px 12px;
   background: var(--bg-card);
   touch-action: pan-y;
-  transition: translate var(--motion, 0.22s) var(--motion-ease, ease-out);
+  min-width: 0;
+  transition: margin-inline-end var(--swipe-time) var(--swipe-spring);
 }
 
 .swipe-row[data-dragging] .swipe-row-content {
@@ -3937,6 +3969,9 @@ label.float > .select {
 .swipe-row-body {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .swipe-row-toggle {
@@ -3968,8 +4003,18 @@ label.float > .select {
 }
 .swipe-row:not([data-open], [data-dragging]) .swipe-row-actions {
   visibility: hidden;
+  transition: visibility 0s var(--swipe-time);
 }
 
+.swipe-row-action:first-child {
+  box-shadow: -48px 0 0 var(--tint);
+}
+.swipe-row-action:first-child[data-tone=danger] {
+  box-shadow: -48px 0 0 var(--red);
+}
+.swipe-row-action:first-child:dir(rtl) {
+  box-shadow: 48px 0 0 var(--tint);
+}
 .swipe-row-action {
   min-width: 72px;
   min-height: var(--tap-target, 36px);
