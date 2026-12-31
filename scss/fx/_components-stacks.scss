@@ -1,0 +1,352 @@
+// CardStack, CardFan, ScrollStack and Folder of src/fx.
+
+$spring: cubic-bezier(0.2, 0.9, 0.3, 1.3);
+$slow: calc(var(--motion, 0.22s) * 2);
+
+.fx-stack {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+
+.fx-stack-cards {
+  display: grid;
+  width: var(--fx-card-width, 220px);
+  height: var(--fx-card-height, 150px);
+  perspective: 900px;
+}
+
+.fx-stack-card {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-card, 12px);
+  background: var(--bg-card, Canvas);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 45%);
+  touch-action: pan-y;
+  user-select: none;
+  transition:
+    translate $slow $spring,
+    rotate $slow $spring,
+    scale $slow $spring,
+    filter $slow;
+
+  &[aria-hidden="false"] {
+    cursor: grab;
+  }
+
+  &[data-dragging] {
+    cursor: grabbing;
+    translate: var(--fx-dx) var(--fx-dy);
+    rotate: calc(var(--fx-dx) / 1px * 0.08deg);
+    transition: none;
+  }
+}
+
+.fx-stack-pile .fx-stack-card {
+  rotate: var(--fx-tilt);
+  scale: calc(1 - min(var(--fx-depth), 4) * 0.035);
+  filter: brightness(calc(1 - min(var(--fx-depth), 4) * 0.08));
+
+  &[aria-hidden="false"]:not([data-dragging]) {
+    rotate: 0deg;
+  }
+
+  // Flies out sideways, then slides back in underneath
+  &.fx-thrown {
+    animation: fx-throw calc(var(--motion, 0.22s) * 2.6) var(--motion-ease, ease-out);
+  }
+}
+
+@keyframes fx-throw {
+  0% {
+    z-index: 100;
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+  45% {
+    z-index: 100;
+    translate: calc(var(--fx-side) * 90%) -6%;
+    rotate: calc(var(--fx-side) * 14deg);
+    scale: 1;
+  }
+  46% {
+    z-index: 0;
+  }
+}
+
+.fx-stack-swap .fx-stack-card {
+  translate: calc(var(--fx-depth) * 18px) calc(var(--fx-depth) * -14px);
+  scale: calc(1 - var(--fx-depth) * 0.04);
+  filter: brightness(calc(1 - var(--fx-depth) * 0.1));
+
+  &[data-dragging] {
+    translate: var(--fx-dx) var(--fx-dy);
+  }
+
+  // Drops out of the front and comes back at the far end
+  &.fx-thrown {
+    animation: fx-drop calc(var(--motion, 0.22s) * 3.4) var(--motion-ease-in-out, ease-in-out);
+  }
+}
+
+.fx-stack-swap .fx-stack-cards {
+  margin: 60px 70px 0 0;
+}
+
+@keyframes fx-drop {
+  0% {
+    z-index: 100;
+    translate: 0 0;
+    scale: 1;
+    filter: none;
+  }
+  45% {
+    z-index: 100;
+    translate: 0 85%;
+    scale: 1;
+    filter: none;
+  }
+  46% {
+    z-index: 0;
+  }
+}
+
+.fx-stack-next,
+.fx-folder-front {
+  min-height: var(--tap-target, 44px);
+  border: 0;
+  border-radius: var(--radius-control, 9px);
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--fx-accent);
+    outline-offset: 2px;
+  }
+}
+
+.fx-stack-next {
+  position: relative;
+  padding: 0 16px;
+  background: var(--fill, ButtonFace);
+  color: inherit;
+}
+
+.fx-fan {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 30px 30px 20px;
+  list-style: none;
+
+  li {
+    width: 100px;
+    height: 140px;
+    margin-inline: -18px;
+    translate: calc(var(--fx-push) * 18px) calc(var(--fx-at) * var(--fx-at) * 6px);
+    rotate: var(--fx-turn);
+    scale: 0;
+    transition:
+      translate $slow $spring,
+      rotate $slow $spring,
+      scale calc(var(--motion, 0.22s) * 2.2) cubic-bezier(0.2, 0.9, 0.3, 1.6) var(--fx-delay);
+
+    &[data-active] {
+      z-index: 1;
+      translate: 0 -18px;
+    }
+  }
+
+  &.fx-in li {
+    scale: 1;
+  }
+
+  &.fx-in li[data-active] {
+    scale: 1.12;
+    transition-delay: 0s;
+  }
+
+  button {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid var(--bg-card, Canvas);
+    border-radius: var(--radius-card, 12px);
+    background: var(--bg-card, Canvas);
+    color: inherit;
+    box-shadow: 0 8px 20px -10px rgb(0 0 0 / 55%);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--fx-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  @media (width < 480px) {
+    li {
+      width: 72px;
+      height: 104px;
+      margin-inline: -14px;
+    }
+  }
+}
+
+.fx-scroll-stack {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    position: sticky;
+  }
+
+  > li > div {
+    box-shadow: 0 -8px 24px -14px rgb(0 0 0 / 45%);
+    border-radius: var(--radius-card, 12px);
+    transform-origin: top;
+  }
+
+  @supports (animation-timeline: view()) {
+    > li {
+      view-timeline: --fx-card block;
+    }
+
+    > li:not(:last-child) > div {
+      animation: fx-recede linear both;
+      animation-timeline: --fx-card;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+  }
+}
+
+@keyframes fx-recede {
+  to {
+    scale: 0.88;
+    filter: brightness(0.7);
+  }
+}
+
+.fx-folder {
+  position: relative;
+  width: 200px;
+  margin-top: 90px;
+  perspective: 800px;
+
+  // The back wall with its tab
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -12px 0 0;
+    border-radius: 6px 14px 14px;
+    background: color-mix(in srgb, var(--fx-accent) 70%, #000);
+    clip-path: polygon(0 0, 40% 0, 48% 12px, 100% 12px, 100% 100%, 0 100%);
+  }
+}
+
+.fx-folder-papers {
+  position: absolute;
+  inset: 0 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: absolute;
+    inset: 6px 8px 30px;
+    translate: 0 0;
+    transition:
+      translate $slow $spring,
+      rotate $slow $spring,
+      scale $slow $spring;
+  }
+
+  button {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid var(--bg-card, Canvas);
+    border-radius: 8px;
+    background: var(--bg-card, Canvas);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--fx-accent);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.fx-folder-front {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  height: 110px;
+  padding: 14px;
+  border-radius: 8px 8px 14px 14px;
+  background: var(--fx-accent);
+  color: var(--on-tint, #fff);
+  font-weight: 600;
+  transform-origin: bottom;
+  transition: transform $slow $spring;
+}
+
+.fx-folder:hover .fx-folder-front {
+  transform: rotateX(-14deg);
+}
+
+.fx-folder:hover .fx-folder-papers li {
+  translate: 0 -14px;
+}
+
+.fx-folder.fx-open {
+  .fx-folder-front {
+    transform: rotateX(-34deg);
+  }
+
+  li:nth-child(1) {
+    translate: -62% -72px;
+    rotate: -12deg;
+  }
+
+  li:nth-child(2) {
+    translate: 0 -92px;
+    scale: 1.05;
+  }
+
+  li:nth-child(3) {
+    translate: 62% -72px;
+    rotate: 12deg;
+  }
+
+  li:hover,
+  li:focus-within {
+    z-index: 1;
+    scale: 1.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-stack-card,
+  .fx-fan li,
+  .fx-folder-papers li,
+  .fx-folder-front {
+    transition: none;
+  }
+
+  .fx-stack-card.fx-stack-card.fx-thrown,
+  .fx-scroll-stack > li > div {
+    animation: none;
+  }
+
+  .fx-fan li {
+    scale: 1;
+  }
+}
