@@ -10,11 +10,11 @@ Stand pro Zeile: abgedeckt, teilweise oder offen. Ein Baustein deckt selten auf 
 
 | Baustein | deckt ab | Quelle |
 |---|---|---|
-| ActionButtons: Knöpfe mit Rückmeldung | HoldButton, FuseButton, FlyingButton, SlingButton, SlideCommit, FoldSend, BellToggle, PulseHeart, FlipCard | Kokonut slide-to-confirm/tear-button (MIT); HoldButton gibt es schon |
+| ActionButtons: Knöpfe mit Rückmeldung | HoldButton, FuseButton, FlyingButton, SlingButton, SlideCommit, FoldSend, BellToggle, PulseHeart, FlipCard | selbst; HoldButton gibt es schon |
 | Pickers: Schalter, Auswahl, Regler | SquishSwitch, JellyRadio, SpringCheck, RubberSegment, GlideSelect, WakeSlider, TimeWheel, TrimRange, ScrubField, CodeSlots, PeekRating, KeyReveal | selbst; Switch, Segmented, Wheel gibt es schon |
-| Gauges: Status, Lader, Anzeigen | LatticeLoader, StatusMark, CometDial, SloshGauge, SignalOrb, ContextMeter, ActivityRibbon, ThoughtLine | Kokonut liquid-gauge/ai-context-meter (MIT), Rest selbst |
+| Gauges: Status, Lader, Anzeigen | LatticeLoader, StatusMark, CometDial, SloshGauge, SignalOrb, ContextMeter, ActivityRibbon, ThoughtLine | selbst |
 | Dismiss: Listen, Wegwischen, Hinweise | SwipeRow, SwipeToast, Shredder, PaperCrumple, TearTicket, DodgeField, PinCluster, SourceStack, FolderFloat, ChapterRail, WarmTooltip, FocusLens, BranchedMenu | selbst; SwipeRow, InfoTip, ContextSubmenu gibt es schon |
-| Assistant: Chat- und Agent-Bausteine | AgentGate, AgentRelay, CallChip, GhostComplete, MentionDeck, PromptBar, RefineFrame, RewriteDiff, VoicePill | Kokonut ai-* (MIT), Rest selbst |
+| Assistant: Chat- und Agent-Bausteine | AgentGate, AgentRelay, CallChip, GhostComplete, MentionDeck, PromptBar, RefineFrame, RewriteDiff, VoicePill | selbst |
 
 Stand:
 
