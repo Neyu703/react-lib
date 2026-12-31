@@ -1,6 +1,6 @@
 # React-Lib (`@neyu703/react-lib`)
 
-Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anleitung verwendet den veröffentlichten Tag `v0.16.0`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen fest.
+Gemeinsame Bausteine für React und React Native, dazu Redux-Module und SCSS. Diese Anleitung verwendet den veröffentlichten Tag `v0.16.0`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen fest.
 
 ## Galerie: alles ansehen und ausprobieren
 
@@ -8,22 +8,28 @@ Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anle
 pnpm gallery   # baut demo/gallery/out/index.html, eine Datei zum Öffnen im Browser
 ```
 
-Jede Karte zeigt ein Live-Beispiel, die Import-Zeile zum Kopieren und unter „Props und Typen“ die echten Deklarationen. Die Suche geht über Namen, Beschreibung und Exporte, die Effekt-Demo aus `demo/effects` ist eingebunden. Neue Exporte außerhalb von `src/fx` gehören in [`demo/gallery/catalog.ts`](demo/gallery/catalog.ts) und in diese README, sonst schlägt `src/__tests__/gallery.test.ts` fehl.
+Jede Karte zeigt, auf welcher Plattform der Baustein läuft, ein Live-Beispiel (bei Bausteinen für beide Plattformen auch die native Darstellung), die Import-Zeile zum Kopieren und unter „Props und Typen“ die echten Deklarationen. Die Suche geht über Namen, Beschreibung und Exporte, die Effekt-Demo aus `demo/effects` ist eingebunden. Neue Exporte außerhalb von `src/fx` gehören in [`demo/gallery/catalog.ts`](demo/gallery/catalog.ts) und in diese README, sonst schlägt `src/__tests__/gallery.test.ts` fehl.
 
 ## Katalog: erst hier nachsehen, dann selbst bauen
 
 Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Frontend hier prüfen, ob die Lib es schon kann. Alles kommt aus `@neyu703/react-lib`, Ausnahmen stehen im Text. Details und Verträge stehen in den verlinkten Abschnitten, die genauen Typen in `src/index.ts` bzw. `dist/index.d.ts`. **Neuen Export immer hier eintragen.**
 
+| Plattform | Exporte |
+|---|---|
+| **React und React Native** | `ActionBar`, `Button`, `Chip`, `EmptyState`, `ExternalLink`, `IconButton`, `ListGroup`, `ListRow`, `Notice`, `ProgressBar`, `SearchField`, `Segmented`, `Select`, `Sheet`, `Switch`, `SwitchRow`, `UndoBar` |
+| **nur React Native** | `Field`, `configureNativeUi`, `useNativeUi`, `nativeStyles`, `withFeedback`, `withTint`, `usePresence`, `useReducedMotion`, `nativeColors` → [React Native](#react-native) |
+| **nur React** | alles Übrige |
+
 | Bereich | Exporte |
 |---|---|
-| Aktionen und Anzeige | `Button`, `IconButton` (+ `CheckIcon` … `WrenchIcon`), `DeleteButton` (zweiter Klick löscht), `HoldButton` (halten), `SwipeRow`, `StackList` (+ `moveBlock`, `shiftBlock`), `StatusPill`, `Switch`, `InfoTip`, `WizardSteps`, `EmptyState`, `StatTile`/`StatGrid`, `Sparkline`, `RichText`, `CopyButton`, `Spinner`, `ProgressBar`, `Skeleton`/`SkeletonGrid`/`SkeletonLines`/`Ghost`/`Loading` → [Aktionen](#aktionen-und-anzeige), [Ladezustände](#ladezustände) |
-| Layout und Navigation | `Sidebar`, `Collapsible`, `Tabs` (Modul, auch als Ordner-Reiter), `ContextSubmenu`, SCSS `clip-reveal` → [Aktionen](#aktionen-und-anzeige), [Tabs](#tabs-und-auswahl-speichern) |
+| Aktionen und Anzeige | `Button`, `IconButton` (+ `CheckIcon` … `WrenchIcon`), `DeleteButton` (zweiter Klick löscht), `HoldButton` (halten), `Chip`, `ActionBar`, `ExternalLink`, `SwipeRow`, `StackList` (+ `moveBlock`, `shiftBlock`), `StatusPill`, `Switch`, `InfoTip`, `WizardSteps`, `EmptyState`, `StatTile`/`StatGrid`, `Sparkline`, `RichText`, `CopyButton`, `Spinner`, `ProgressBar`, `Skeleton`/`SkeletonGrid`/`SkeletonLines`/`Ghost`/`Loading` → [Aktionen](#aktionen-und-anzeige), [Ladezustände](#ladezustände) |
+| Layout und Navigation | `ListGroup`/`ListRow`/`SwitchRow` (Einstellungen), `Sidebar`, `Collapsible`, `Tabs` (Modul, auch als Ordner-Reiter), `ContextSubmenu`, SCSS `clip-reveal` → [Aktionen](#aktionen-und-anzeige), [Tabs](#tabs-und-auswahl-speichern) |
 | Eingabe und Auswahl | `SearchField`, `Stepper`, `SelectionCheckbox`/`BulkBar` (+ `selectionState`, `toggleSelected`, `toggleAllSelected`), `Select`, `Segmented`, `PreviewSelect`, `NumberField` (+ `parseNumber`), `FileDrop` (+ `acceptsFile`), `Float` (schwebendes Label), `ColorField` (Modul) → [Auswahl](#auswahl-suche-und-feldbeschriftung), [Farbauswahl](#farbauswahl) |
 | Datum und Zeit | `DateField`, `WeekField`, `TimeField`, `CalendarPopover`, `Wheel`; Helfer `formatDate`, `formatShort`, `nextMonday`, `weeksBetween`, `firstOfMonth`, `firstOfQuarter`, `isoWeekOf`, `mondayOf`, `addDays`, `toIso`/`parseIso`, `MONTH_NAMES`, `WEEKDAY_NAMES` → [Datum](#datum-kalenderwoche-und-uhrzeit) |
 | Flächen und Effekte | `CoverGlow`, `GlassSurface`, SCSS `glass`, `texture-grain`, `texture-dither`, `texture-ascii`, `gradient-wash` (auch als Klassen) |
 | Effekte (Text, Animation, Komponenten, Micro, Hintergründe) | `src/fx`; Exporte je Gruppe und was noch fehlt: [docs/effects.md](docs/effects.md) |
 | Pixelbild-Effekte | `EffectImage`, `RARITY_TIERS` (20 Seltenheiten), `MODIFIER_EFFECTS` (12 Muster), `shades` → [Pixelbild-Effekte](#pixelbild-effekte) |
-| Overlays | `Float`, `ContextMenu`, `CalendarPopover`, `Modal`/`DialogFrame` (Modul `dialogs`), `morphDialog` (Dialog wächst aus dem Knopf), `ConfirmView` (Modul `confirm`) |
+| Overlays | `Sheet` (ohne Store, auf dem Handy von unten), `UndoBar`, `Float`, `ContextMenu`, `CalendarPopover`, `Modal`/`DialogFrame` (Modul `dialogs`), `morphDialog` (Dialog wächst aus dem Knopf), `ConfirmView` (Modul `confirm`) |
 | Hooks | `useDismiss` (Außenklick/Escape), `useFocusScope`, `useInterval`, `useNow`, `useShortcut` (`"Mod+S"`), `useStickToEnd`, `useStoredState` (+ `readStored`/`writeStored`, JSON in `localStorage`), `useFlip`, `useOptimistic`, `useInputBuffer`, `useInputQueue`, `useSystemDark` (Modul `theme`), `useAuth`, `useServerLifeline` → [Hilfsfunktionen](#hilfsfunktionen-hooks-und-store) |
 | Helfer | `copyText`, `formatDuration`, `durationText`, `createApiClient`/`ApiError`/`readLaunchToken` (JSON-Client lokaler Programme), `errorMessage`, `blockNativeContextMenu`, `motionMs` |
 | Redux-Module (je mit Slice und Handler) | `auth` (Microsoft-Anmeldung, `LoginGate`), `dialogs`, `confirm`, `tabs`, `colorField`, `theme` (`PaletteSelect`, `ThemeToggle`, `PALETTES`), `portalTheme`, `jobs` (`JobProgress`, `JobSteps`), `updater` (`UpdateDialog`, `ChangelogDialog`), `feedback` (`BannerStack`, `ToastStack`, `Notice`), `activity` (`ActivityIndicator`), `adminConsole` → [Redux](#redux-und-app-handler), [Module](#module-einbinden) |
@@ -113,6 +119,48 @@ export default function App() {
 
 Sass-Projekte binden stattdessen die [SCSS-Einstiege](#stile) im zentralen Stylesheet ein. Für `LoginGate`, `Tabs`, `Modal`, `ColorField` und andere zustandsgebundene Module folgt der [Store-Aufbau](#redux-und-app-handler).
 
+## React Native
+
+Bausteine für beide Plattformen heißen gleich und nehmen dieselben Props. Darunter hat jede Plattform ihre eigene Darstellung, eine Web-App lädt also kein React Native mit.
+
+| Bereich im Code | Inhalt | Darf importieren |
+|---|---|---|
+| `src/shared` | Props (`contracts.ts`), Standardtexte, Paletten | nur React |
+| `src/native` | Darstellung mit React Native | `shared`, React Native |
+| übriges `src` | Darstellung mit HTML und SCSS, Redux-Module | `shared`, Web-Pakete |
+
+`src/__tests__/moduleBoundaries.test.ts` prüft diese Grenzen.
+
+| Import | Ergebnis |
+|---|---|
+| `@neyu703/react-lib` | in Metro (Android, iOS) nativ, in Vite und anderen Web-Builds die Web-Darstellung |
+| `@neyu703/react-lib/native` | immer nativ, für Apps, die im Browser mit react-native-web laufen |
+| `@neyu703/react-lib/native/Button` | ein einzelner Baustein. Metro packt sonst alles ein, was der Einstieg erreicht |
+| `@neyu703/react-lib/native/palettes` | `PALETTES` und `nativeColors(palette, "dark")` |
+
+Aussehen und Icons kommen aus der App, am Anfang und bei jedem Themenwechsel. Ein eigenes Farbobjekt so lange wiederverwenden, bis sich eine Farbe ändert: Die Stile werden je Objekt einmal gebaut.
+
+```tsx
+import { useLayoutEffect } from "react";
+import { Button, configureNativeUi } from "@neyu703/react-lib/native";
+import { nativeColors, PALETTES } from "@neyu703/react-lib/native/palettes";
+import { AppIcon } from "./AppIcon"; // zeichnet { name, size, color } mit den Icons der App
+
+const dark = nativeColors(PALETTES[2]!, "dark", { overlay: "rgba(0,0,0,0.6)" });
+
+export function Screen({ bottomInset, save }: { bottomInset: number; save: () => void }) {
+  useLayoutEffect(() => configureNativeUi({ colors: dark, Icon: AppIcon, bottomInset }), [bottomInset]);
+  return <Button variant="primary" onClick={save}>Speichern</Button>;
+}
+```
+
+- **Icons:** `icon` nimmt einen Namen aus den Icons der App oder ein eigenes Element. Die Lib selbst fragt nach `clear`, `close`, `search`, `expand`, `open`, `check`, `info`, `ok`, `warning` und `error`. Geprüfte Namen: `declare module "@neyu703/react-lib/native" { interface IconNames extends Record<MeineIcons, true> {} }`.
+- **`bottomInset`** hält ein `Sheet` von der Systemleiste frei, meist aus `react-native-safe-area-context`.
+- **Nur nativ:** `scale` an `Button`, `Select`, `Segmented` und `ProgressBar` für eine vom Nutzer gewählte Größe, `style` an `Button` und `IconButton`, `tinted` an `IconButton`.
+- **Nur im Web:** `className`, `ref`, die nativen HTML-Props sowie `badge`, `done`, `progress` und `onCancel` am `Button`.
+- **Eigene Teile im selben Look:** `nativeStyles((colors) => StyleSheet.create({ … }))` baut einen Hook mit gemeinsamem Zwischenspeicher, `useNativeUi()` liefert Farben und Icon-Komponente. `withFeedback(style)` und `withTint(style, aktiv)` geben einem `Pressable` das Druckgefühl der Lib, `usePresence(offen)` hält Inhalte bis zum Ende der Schließbewegung im Baum, `useReducedMotion()` folgt der Systemeinstellung.
+- **Tests:** Jest mit `jest-expo` löst den Einstieg von selbst auf. `@neyu703` muss in `transformIgnorePatterns` ausgenommen sein, weil die Lib ESM ist.
+
 ## Komponenten ohne Redux
 
 Alle folgenden Exporte kommen direkt aus `@neyu703/react-lib`. Werte aus einem Eingabefeld gehen über den Callback zurück an die App. Eine eindeutige `id` und eine sichtbare oder zugängliche Beschriftung helfen bei Tastaturbedienung und Komponententests.
@@ -121,12 +169,18 @@ Alle folgenden Exporte kommen direkt aus `@neyu703/react-lib`. Werte aus einem E
 
 | Export | Einsatz und Vertrag |
 |---|---|
-| `Button` | Textbutton. `variant` ist `primary`, `secondary` (Standard), `danger` (gefüllt) oder `danger-outline`. `size` ist `normal`, `small` oder `big`. `badge="attention"` (Warnrand, pulsierender Punkt: hier gibt es zu tun) oder `"ready"` (grüner Punkt: sofort startbar). Mit `aria-pressed` wird er zum Umschalter. Zustände: Hover, gedrückt, umgeschaltet, Tastaturfokus, deaktiviert. Native Button-Props gelten weiter. Standardtyp ist `button`. Für ein Formular gezielt `type="submit"` setzen. `loading` zeigt einen Spinner über dem Text, setzt `aria-busy` und `aria-disabled` und schluckt Klicks und Absenden; der Button bleibt fokussierbar und gleich breit. |
+| `Button` | Textbutton. `variant` ist `primary`, `secondary` (Standard), `plain` (nur Text), `danger` (gefüllt) oder `danger-outline`. `size` ist `normal`, `small` oder `big`. `badge="attention"` (Warnrand, pulsierender Punkt: hier gibt es zu tun) oder `"ready"` (grüner Punkt: sofort startbar). Mit `aria-pressed` wird er zum Umschalter. Zustände: Hover, gedrückt, umgeschaltet, Tastaturfokus, deaktiviert. Native Button-Props gelten weiter. Standardtyp ist `button`. Für ein Formular gezielt `type="submit"` setzen. `loading` zeigt einen Spinner über dem Text, setzt `aria-busy` und `aria-disabled` und schluckt Klicks und Absenden; der Button bleibt fokussierbar und gleich breit. |
 | `IconButton` | Pflicht-Props `icon` und `label`. `label` ist zugänglicher Name und Tooltip. `text` ergänzt sichtbaren Text. `IconName` erlaubt `edit`, `trash`, `save`, `close`, `plus`, `swap`, `refresh`, `exit`, `terminal`, `sliders`, `panel`, `wrench`, `grid` und `server`. Gestaltungsklassen sind etwa `primary` und `danger-solid`. Hover, gedrückt, `aria-pressed` (Umschalter), Fokus und deaktiviert wie beim `Button`. |
 | Icons | `CheckIcon`, `CloseIcon`, `EditIcon`, `ExitIcon`, `GridIcon`, `PanelIcon`, `PlusIcon`, `RefreshIcon`, `ServerIcon`, `SlidersIcon`, `SwapIcon`, `TerminalIcon`, `TrashIcon` und `WrenchIcon` können direkt in eigener Darstellung verwendet werden. Bei einer Aktion die Beschriftung am Button anbringen. |
 | `Sidebar` | Einklappbare Seitenleiste: Umschalter oben, darunter die Navigation, meist `<Tabs orientation="vertical" … />` mit `icon` je Tab. Pflicht-Props `label`, `collapsed` und `onToggle`; der Zustand gehört der App (z. B. in `localStorage` oder Redux). Eingeklappt bleiben nur die Icons, unter 640 px immer. Texte über `toggleText`, `collapseLabel` und `expandLabel`. Breiten über `--sidebar-width` und `--sidebar-width-collapsed`. Auch eingeklappt behalten die Tabs ihre Namen für Screenreader. |
 | `StatusPill` | Kurzer Status mit Inhalt und `tone="ok"`, `"warn"`, `"fail"` oder `"neutral"`. `live` setzt `role="status"`, etwa für ein Ergebnis nach einem Abruf. |
 | `Switch` | Schalter mit Text: eine Checkbox mit `role="switch"` in einem `label.switch`. `checked` und `onChange(an)` sind Pflicht, `id`, `title` und `className` optional. Farben aus `--tint`, `--separator` und `--bg-card`. `disabled` sperrt ihn. |
+| `Chip` | Etwas Gewähltes, etwa ein aktiver Filter. Text als Kind, ein Druck ruft `onRemove`. `removeLabel` sagt, was der Druck bewirkt. |
+| `ActionBar` | Gleich breite Aktionen mit Symbol über Text: `label` und `actions` (`id`, `label`, `icon`, `onClick`, `disabled`). `disabled` sperrt alle. |
+| `ExternalLink` | Unterstrichener Link mit `href`, öffnet einen neuen Tab, nativ den Browser. |
+| `Sheet` | Modaler Dialog ohne Store: `open`, `onClose`, `title`. Unter 600 px sitzt er am unteren Rand. Escape, die Zurück-Taste und ein Druck daneben schließen. `tall` für Inhalte, die selbst scrollen. Für schwebende, verschiebbare Dialoge `Modal` nehmen. |
+| `UndoBar` | Sagt, was entfernt wurde, und holt es mit `onUndo` zurück (`undoLabel`). Ohne Zeitgeber, die App blendet sie aus. |
+| `ListGroup`, `ListRow`, `SwitchRow` | Einstellungen in Gruppen mit `title` und `footer`. `ListRow` zeigt `label` und `value`; `trailing="page"` öffnet eine Seite, `"chosen"` und `"unchosen"` machen sie zur Auswahl aus mehreren, ohne `trailing` ist sie eine Aktion, ohne `onClick` nur Anzeige. `SwitchRow` schaltet mit `checked` und `onChange`. `icon` mit `iconColor` als Kachel davor. |
 | `DeleteButton` | Löscht erst beim zweiten Klick: der erste zeigt `armedText` (Standard „Löschen?"), Verlassen nimmt ihn zurück. `label` ist der Name des Papierkorb-Buttons, `onDelete` Pflicht, `className` gilt für beide Zustände. Auch Escape nimmt die Rückfrage zurück, ohne einen umgebenden Dialog zu schließen. |
 | `Collapsible` | Einklappbare Karte: Inhalt faltet sich über die Zeilenhöhe zu, Titel und Pfeil bleiben. Gesteuert über `collapsed` und `onToggle`, den Zustand speichert die App. `title`, `id`, `className`, `toggleLabel`, `onMouseOver` und `onMouseOut` optional. Dauer und Verlauf aus `--motion` und `--motion-ease`. |
 | `useDismiss` | Hook für eigene Popover: Ist `open` gesetzt, ruft er `close()` bei einem Zeigerdruck außerhalb von `popoverRef` und `anchorRef` sowie bei Escape. Escape stoppt die Weitergabe, damit ein umgebender Dialog offen bleibt. |
@@ -186,7 +240,7 @@ Ohne `look` und `modifier`, während des Ladens und wenn die Pixel nicht lesbar 
 
 | Export | Einsatz und Vertrag |
 |---|---|
-| `SearchField` | `id`, `label`, `value` und `onChange(value)`. `placeholder` übernimmt standardmäßig `label`. Leeren und Escape bei gefülltem Feld melden `""`. Debounce und Serverabfragen organisiert die App. |
+| `SearchField` | `id`, `label`, `value` und `onChange(value)`. `placeholder` übernimmt standardmäßig `label`, `clearLabel` benennt den Knopf zum Leeren. Leeren und Escape bei gefülltem Feld melden `""`. Debounce und Serverabfragen organisiert die App. |
 | `Select` | Native Auswahl mit `id`, `label`, `value`, `onChange(value)` und `options` als Liste aus `[Wert, Text]`. Unterstützt `disabled` und `className`. |
 | `Segmented` | Kurze Auswahl mit bis zu acht Optionen. `options` enthält `[Wert, Text, Tooltip?]`. `onPick(wert)` meldet die Wahl. `id`, `label` und `value` sind Pflicht. |
 | `PreviewSelect` | `options` enthält Objekte mit `value` und `label`. `onPreview(wert)` meldet den Eintrag unter Maus oder Tastatur. `onChange(wert)` übernimmt eine bestätigte Auswahl. Beim Schließen meldet `onPreview(null)` das Ende der Vorschau. |

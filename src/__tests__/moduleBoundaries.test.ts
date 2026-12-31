@@ -44,4 +44,24 @@ describe("module boundaries", () => {
     }
     expect(violations).toEqual([]);
   });
+
+  // Three areas: src/shared for both platforms, src/native for React Native, everything else for the web.
+  it("keeps the shared part, the web part and the native part apart", () => {
+    const areaOf = (path: string): string => {
+      const top = relative(SRC, path).split(sep)[0] as string;
+      return top === "shared" || top === "native" ? top : "web";
+    };
+    const violations: string[] = [];
+    for (const file of sourcesOf(SRC).filter((path) => !path.includes("__tests__"))) {
+      const area = areaOf(file);
+      for (const target of importsOf(file)) {
+        const isOwn = target.startsWith(".");
+        const isAllowed = isOwn
+          ? ["shared", area].includes(areaOf(join(file, "..", target)))
+          : target === "react" || (area === "native" ? target === "react-native" : area === "web" && target !== "react-native");
+        if (!isAllowed) violations.push(`${relative(SRC, file)} -> ${target}`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
 });

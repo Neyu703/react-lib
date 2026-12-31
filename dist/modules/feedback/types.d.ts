@@ -1,18 +1,8 @@
 import type { ActionCreatorWithPayload } from "@reduxjs/toolkit";
-import type { ReactNode, Ref } from "react";
-/** Tone of a message: `error` and `warning` are announced at once, `info` and `ok` politely. */
-export type FeedbackKind = "info" | "ok" | "warning" | "error";
-export interface FeedbackAction {
-    label: string;
-    onClick: () => void;
-}
-export interface NoticeProps {
-    tone: FeedbackKind;
-    children: ReactNode;
-    /** Optional button next to the text, e.g. "Erneut versuchen". */
-    action?: FeedbackAction;
-    /** Shows a close button when given; the app decides what dismissing does. */
-    onDismiss?: () => void;
+import type { Ref } from "react";
+import type { FeedbackAction, FeedbackKind, NoticeContract } from "../../shared/contracts.js";
+export type { FeedbackAction, FeedbackKind };
+export interface NoticeProps extends NoticeContract {
     className?: string;
     ref?: Ref<HTMLDivElement>;
 }

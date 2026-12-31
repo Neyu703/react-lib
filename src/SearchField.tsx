@@ -1,17 +1,11 @@
 import { useRef } from "react";
 import { CloseIcon } from "./icons.js";
+import type { SearchFieldContract } from "./shared/contracts.js";
+import { CLEAR_SEARCH } from "./shared/defaults.js";
 
-type Props = {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  /** Hint inside the empty field; defaults to `label`. */
-  placeholder?: string;
-  className?: string;
-};
+type Props = SearchFieldContract & { className?: string };
 
-export function SearchField({ id, label, value, onChange, placeholder, className }: Props) {
+export function SearchField({ id, label, value, onChange, placeholder, clearLabel, className }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const clear = (): void => {
     onChange("");
@@ -57,8 +51,8 @@ export function SearchField({ id, label, value, onChange, placeholder, className
       <button
         type="button"
         className="search-clear"
-        aria-label={`${label}: Suche leeren`}
-        title="Suche leeren"
+        aria-label={clearLabel ?? `${label}: ${CLEAR_SEARCH}`}
+        title={clearLabel ?? CLEAR_SEARCH}
         hidden={!value}
         onClick={clear}
       >

@@ -1,12 +1,7 @@
-import type { ReactNode } from "react";
-type Props = {
-    checked: boolean;
-    onChange: (on: boolean) => void;
-    id?: string;
+import type { SwitchContract } from "./shared/contracts.js";
+type Props = SwitchContract & {
     title?: string;
     className?: string;
-    disabled?: boolean;
-    children: ReactNode;
     /** squish: a bigger thumb that stretches while pressed and springs over. */
     variant?: "squish";
 };

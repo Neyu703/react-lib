@@ -34,7 +34,8 @@ function declarations(source) {
 /** `{ name: declaration }` of everything in `dist`, with the local types a declaration refers to. */
 export function apiOf(dist) {
   const all = {};
-  const files = readdirSync(dist, { recursive: true }).filter((file) => file.endsWith(".d.ts"));
+  // The native parts have the same names as the web ones and are read on their own.
+  const files = readdirSync(dist, { recursive: true }).filter((file) => file.endsWith(".d.ts") && !/^native[\\/]/.test(file));
   for (const file of files) {
     const own = declarations(readFileSync(join(dist, file), "utf8"));
     for (const [name, text] of own) {

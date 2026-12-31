@@ -1,7 +1,7 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 /** A loading button must neither call its handler nor submit a form. */
 const swallow = (event) => event.preventDefault();
-/** A text button. `primary` for the main action, `danger` (solid) or `danger-outline` for destructive ones; `aria-pressed` makes it a toggle; `type` defaults to "button". */
+/** A text button. `primary` for the main action, `danger` (solid) or `danger-outline` for destructive ones, `plain` for text without a surface; `aria-pressed` makes it a toggle; `type` defaults to "button". */
 export function Button({ variant = "secondary", size = "normal", badge, loading, done, doneLabel = "Fertig", progress, onCancel, cancelLabel = "Abbrechen", className, type = "button", style, children, ...rest }) {
     const running = progress !== undefined;
     const percent = running ? Math.round(Math.min(1, Math.max(0, progress)) * 100) : 0;

@@ -1,6 +1,6 @@
 import { reactLibHandlers } from "../../core/host.js";
 import { effectiveMode, nextMode } from "./paint.js";
-import type { ThemeMode } from "./palettes.js";
+import type { ThemeMode } from "../../shared/palettes.js";
 import { revealTheme } from "./revealTheme.js";
 import { useSystemDark } from "./useSystemDark.js";
 

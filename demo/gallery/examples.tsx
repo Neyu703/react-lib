@@ -257,6 +257,7 @@ export const EXAMPLES: Record<string, () => ReactNode> = {
       <>
         <lib.Button variant="primary">Speichern</lib.Button>
         <lib.Button>Abbrechen</lib.Button>
+        <lib.Button variant="plain">Mehr</lib.Button>
         <lib.Button variant="danger-outline">Löschen</lib.Button>
         <lib.Button loading>Lädt</lib.Button>
         <lib.Button disabled>Gesperrt</lib.Button>
@@ -275,6 +276,54 @@ export const EXAMPLES: Record<string, () => ReactNode> = {
     row(
       [lib.CheckIcon, lib.CloseIcon, lib.EditIcon, lib.ExitIcon, lib.GridIcon, lib.PanelIcon, lib.PlusIcon, lib.RefreshIcon, lib.ServerIcon, lib.SlidersIcon, lib.SwapIcon, lib.TerminalIcon, lib.TrashIcon, lib.WrenchIcon].map((Icon, at) => <Icon key={at} />),
     ),
+  Chip: () => (
+    <lib.Chip onRemove={() => undefined} removeLabel="Filter Audio entfernen">
+      Audio
+    </lib.Chip>
+  ),
+  ActionBar: () => (
+    <div className="fill">
+      <lib.ActionBar
+        label="Auswahl"
+        actions={[
+          { id: "reload", icon: <lib.RefreshIcon />, label: "Neu laden", onClick: () => undefined },
+          { id: "edit", icon: <lib.EditIcon />, label: "Umbenennen", onClick: () => undefined },
+          { id: "remove", icon: <lib.TrashIcon />, label: "Entfernen", onClick: () => undefined },
+        ]}
+      />
+    </div>
+  ),
+  ExternalLink: () => <lib.ExternalLink href="https://github.com/Neyu703/react-lib">react-lib auf GitHub</lib.ExternalLink>,
+  Sheet: () => (
+    <Live start={false}>
+      {(open, set) => (
+        <>
+          <lib.Button onClick={() => set(true)}>Blatt öffnen</lib.Button>
+          <lib.Sheet open={open} onClose={() => set(false)} title="Bericht">
+            <p>Der Bericht wurde erstellt.</p>
+          </lib.Sheet>
+        </>
+      )}
+    </Live>
+  ),
+  UndoBar: () => (
+    <div className="fill">
+      <lib.UndoBar onUndo={() => undefined}>3 Einträge entfernt</lib.UndoBar>
+    </div>
+  ),
+  List: () => (
+    <Live start={false}>
+      {(on, set) => (
+        <div className="fill">
+          <lib.ListGroup title="Darstellung" footer="Gilt nur auf diesem Gerät.">
+            <lib.ListRow label="Farbthema" value="Nord" trailing="page" onClick={() => undefined} />
+            <lib.SwitchRow label="Automatisch speichern" checked={on} onChange={set} />
+            <lib.ListRow label="Zurücksetzen" onClick={() => undefined} />
+          </lib.ListGroup>
+        </div>
+      )}
+    </Live>
+  ),
   DeleteButton: () => <lib.DeleteButton label="Eintrag löschen" onDelete={() => undefined} />,
   HoldButton: () => <Live start={0}>{(count, set) => <lib.HoldButton onConfirm={() => set(count + 1)}>Halten ({count})</lib.HoldButton>}</Live>,
   CopyButton: () => <lib.CopyButton text="react-lib" />,

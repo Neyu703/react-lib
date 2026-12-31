@@ -1,4 +1,4 @@
-import { type Palette, type PaletteColors, type ResolvedMode, type ThemeMode } from "./palettes.js";
+import { type Palette, type PaletteColors, type ResolvedMode, type ThemeMode } from "../../shared/palettes.js";
 export declare const MODE_ORDER: readonly ThemeMode[];
 export declare const DARK_QUERY = "(prefers-color-scheme: dark)";
 /** The palette with this id; an unknown id gives the first palette. */

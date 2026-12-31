@@ -1,18 +1,14 @@
+import type { SegmentedContract } from "./shared/contracts.js";
+
 /** Equal-width option buttons with a thumb that slides under the pressed one (hidden when none is pressed). */
-export function Segmented({
+export function Segmented<T extends string>({
   label,
   options,
   value,
   onPick,
   id,
   variant,
-}: {
-  label: string;
-  /** [value, text, tooltip?] */
-  options: [string, string, string?][];
-  value: string;
-  onPick: (value: string) => void;
-  id: string;
+}: SegmentedContract<T> & {
   /** rubber: the thumb stretches on its way and snaps into shape. */
   variant?: "rubber";
 }) {

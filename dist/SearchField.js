@@ -1,7 +1,8 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useRef } from "react";
 import { CloseIcon } from "./icons.js";
-export function SearchField({ id, label, value, onChange, placeholder, className }) {
+import { CLEAR_SEARCH } from "./shared/defaults.js";
+export function SearchField({ id, label, value, onChange, placeholder, clearLabel, className }) {
     const input = useRef(null);
     const clear = () => {
         onChange("");
@@ -13,5 +14,5 @@ export function SearchField({ id, label, value, onChange, placeholder, className
                     event.preventDefault();
                     event.stopPropagation();
                     clear();
-                } }), _jsx("button", { type: "button", className: "search-clear", "aria-label": `${label}: Suche leeren`, title: "Suche leeren", hidden: !value, onClick: clear, children: _jsx(CloseIcon, {}) })] }));
+                } }), _jsx("button", { type: "button", className: "search-clear", "aria-label": clearLabel ?? `${label}: ${CLEAR_SEARCH}`, title: clearLabel ?? CLEAR_SEARCH, hidden: !value, onClick: clear, children: _jsx(CloseIcon, {}) })] }));
 }

@@ -16,9 +16,12 @@ import { micro } from "../effects/groups/micro.js";
 import { text } from "../effects/groups/text.js";
 import { CATALOG, type Module } from "./catalog.js";
 import { EXAMPLES } from "./examples.js";
+import { NATIVE_EXAMPLES, useNativePalette } from "./nativeExamples.js";
+import { platformsOf } from "./platforms.js";
 import { modeSet, store, useGalleryDispatch, useGallerySelector } from "./store.js";
 
 declare const __API__: Record<string, string>;
+declare const __NATIVE_API__: Record<string, string>;
 
 const PACKAGE = "@neyu703/react-lib";
 const NAV = "gallery";
@@ -30,6 +33,7 @@ type Card = {
   names: string[];
   module: Module;
   render?: () => ReactNode;
+  native?: () => ReactNode;
   wide?: boolean;
 };
 
@@ -37,7 +41,7 @@ type Section = { title: string; cards: Card[] };
 
 const fromCatalog: Section[] = CATALOG.map(({ title, entries }) => ({
   title,
-  cards: entries.map((entry) => ({ ...entry, title: entry.id, render: EXAMPLES[entry.id] })),
+  cards: entries.map((entry) => ({ ...entry, title: entry.id, render: EXAMPLES[entry.id], native: NATIVE_EXAMPLES[entry.id] })),
 }));
 
 /** The effect demo's blocks as cards; exports without a block are listed on one more card, so none is missing. */
@@ -83,17 +87,28 @@ function CardView({ card }: { card: Card }) {
     observer.observe(ref.current!);
     return () => observer.disconnect();
   }, []);
+  const platforms = platformsOf(card.names, card.module);
   const api = card.names.map((name) => __API__[name]).filter(Boolean);
+  const nativeApi = platforms === "web" ? [] : card.names.map((name) => __NATIVE_API__[name]).filter(Boolean);
   return (
     <section ref={ref} id={card.id.replaceAll(" ", "-")} className={card.wide ? "wide" : undefined}>
       <header>
         <h3>{card.title}</h3>
-        {card.render && <lib.IconButton icon="refresh" label={`${card.title} neu starten`} onClick={() => setRun(run + 1)} />}
+        <span className="platform" data-platform={platforms}>
+          {PLATFORM_TEXT[platforms]}
+        </span>
+        {(card.render || card.native) && <lib.IconButton icon="refresh" label={`${card.title} neu starten`} onClick={() => setRun(run + 1)} />}
       </header>
       <p>{card.note}</p>
       {card.render && (
         <div className="stage" key={run}>
           {near && card.render()}
+        </div>
+      )}
+      {card.native && (
+        <div className="stage native" key={`native${run}`}>
+          {card.render && <small>React Native</small>}
+          {near && <div className="fill">{card.native()}</div>}
         </div>
       )}
       {card.names.length > 0 && (
@@ -109,17 +124,26 @@ function CardView({ card }: { card: Card }) {
           <pre tabIndex={0}>{api.join("\n\n")}</pre>
         </details>
       )}
+      {nativeApi.length > 0 && (
+        <details>
+          <summary>Props und Typen (React Native)</summary>
+          <pre tabIndex={0}>{nativeApi.join("\n\n")}</pre>
+        </details>
+      )}
     </section>
   );
 }
 
+const PLATFORM_TEXT = { both: "React und React Native", web: "nur React", native: "nur React Native" } as const;
+
 const matches = (card: Card, wanted: string): boolean =>
-  `${card.title} ${card.note} ${card.names.join(" ")}`.toLowerCase().includes(wanted);
+  `${card.title} ${card.note} ${card.names.join(" ")} ${PLATFORM_TEXT[platformsOf(card.names, card.module)]}`.toLowerCase().includes(wanted);
 
 function App() {
   const dispatch = useGalleryDispatch();
   const { mode, palette } = useGallerySelector((state) => state.theme);
   lib.useThemePaint(palette, mode);
+  useNativePalette();
   const [query, setQuery] = useState("");
   const active = useGallerySelector((state) => state[lib.REACT_LIB_STATE_KEY].tabs.active[NAV]) ?? "all";
   const wanted = query.trim().toLowerCase();

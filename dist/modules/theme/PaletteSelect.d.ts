@@ -1,4 +1,4 @@
-import { type Palette, type ThemeMode } from "./palettes.js";
+import { type Palette, type ThemeMode } from "../../shared/palettes.js";
 export interface PaletteSelectProps {
     mode: ThemeMode;
     palette: string;

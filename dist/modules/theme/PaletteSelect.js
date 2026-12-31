@@ -2,7 +2,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useRef, useState } from "react";
 import { reactLibHandlers } from "../../core/host.js";
 import { effectiveMode, findPalette, paintPalette, paletteColors } from "./paint.js";
-import { PALETTES } from "./palettes.js";
+import { PALETTES } from "../../shared/palettes.js";
 import { useSystemDark } from "./useSystemDark.js";
 /** Which palette colours the swatch shows: background, surface, accent, ok. */
 const SWATCH_SLOTS = [0, 1, 5, 8];
