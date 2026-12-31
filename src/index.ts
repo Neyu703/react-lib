@@ -98,3 +98,7 @@ export { SelectionCheckbox, type SelectionCheckboxProps } from './SelectionCheck
 export { BulkBar, type BulkBarProps } from './BulkBar.js'
 export { selectionState, toggleAllSelected, toggleSelected, type SelectionState } from './selection.js'
 export { ContextSubmenu, type ContextSubmenuProps } from './ContextSubmenu.js'
+export { HoldButton, type HoldButtonProps } from './HoldButton.js'
+export { SwipeRow, type SwipeAction, type SwipeRowProps } from './SwipeRow.js'
+export { StackList, type StackItem, type StackListProps, type StackListTexts } from './StackList.js'
+export { moveBlock, shiftBlock } from './stackOrder.js'

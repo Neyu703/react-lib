@@ -1,0 +1,118 @@
+// Every row and the gap have the same height (--stack-row), so nothing jumps while dragging
+.stack-list {
+  --stack-row: 48px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--label);
+}
+
+.stack-handle {
+  width: var(--tap-target, 36px);
+  height: var(--stack-row);
+  flex: none;
+  border: 0;
+  border-radius: var(--radius-control, 8px);
+  background: transparent;
+  color: var(--label-secondary);
+  font: inherit;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--fill-hover);
+    }
+  }
+
+  &:active {
+    background: var(--fill);
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: -2px;
+  }
+}
+
+.stack-rows {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card, 12px);
+  background: var(--bg-card);
+  list-style: none;
+}
+
+.stack-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--stack-row);
+  padding-right: 8px;
+
+  &[data-selected] {
+    background: var(--tint-soft);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.stack-content {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stack-gap {
+  height: var(--stack-row);
+  border: 2px dashed var(--tint);
+  border-radius: var(--radius-control, 8px);
+}
+
+// Follows the pointer; two offset shadows read as a pile
+.stack-preview {
+  position: fixed;
+  z-index: 60;
+  translate: 12px -50%;
+  max-width: 60vw;
+  padding: 10px 14px;
+  overflow: visible;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-control, 8px);
+  background: var(--bg-card);
+  color: var(--label);
+  white-space: nowrap;
+  pointer-events: none;
+
+  &:has(.stack-count) {
+    box-shadow:
+      4px 4px 0 -1px var(--bg-card),
+      4px 4px 0 0 var(--separator),
+      8px 8px 0 -1px var(--bg-card),
+      8px 8px 0 0 var(--separator);
+  }
+}
+
+.stack-count {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--on-tint);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}

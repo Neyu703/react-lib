@@ -1,0 +1,109 @@
+.swipe-row {
+  --swipe-sign: 1;
+
+  display: grid;
+  overflow: hidden;
+  background: var(--bg-card);
+  color: var(--label);
+
+  &:dir(rtl) {
+    --swipe-sign: -1;
+  }
+
+  // content and actions share one cell, the content on top
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  &[data-open] .swipe-row-content {
+    translate: calc(var(--swipe-width, 0px) * -1 * var(--swipe-sign));
+  }
+}
+
+.swipe-row-content {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+  background: var(--bg-card);
+  touch-action: pan-y;
+  transition: translate var(--motion, 0.22s) var(--motion-ease, ease-out);
+}
+
+.swipe-row[data-dragging] .swipe-row-content {
+  transition: none;
+  user-select: none;
+}
+
+.swipe-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.swipe-row-toggle {
+  min-width: var(--tap-target, 36px);
+  min-height: var(--tap-target, 36px);
+  border: 0;
+  border-radius: var(--radius-control, 8px);
+  background: transparent;
+  color: var(--label-secondary);
+  font: inherit;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--fill-hover);
+    }
+  }
+
+  &:active {
+    background: var(--fill);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: -2px;
+  }
+}
+
+.swipe-row-actions {
+  display: flex;
+  justify-self: end;
+
+  // hidden while shut, so the keyboard does not reach what is not there
+  .swipe-row:not([data-open], [data-dragging]) & {
+    visibility: hidden;
+  }
+}
+
+.swipe-row-action {
+  min-width: 72px;
+  min-height: var(--tap-target, 36px);
+  padding: 0 14px;
+  border: 0;
+  background: var(--tint);
+  color: var(--on-tint);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &[data-tone="danger"] {
+    background: var(--red);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+
+  &:active {
+    filter: brightness(0.9);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--on-tint);
+    outline-offset: -4px;
+  }
+}
