@@ -1,0 +1,30 @@
+.hold {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// The fill grows while held and snaps back quickly on release
+.button.hold-button {
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--red) 28%, transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 120ms ease-out;
+  }
+
+  &[data-holding]::after {
+    transform: scaleX(1);
+    // linear: it shows the time that is left, also with reduced motion
+    transition: transform var(--hold-duration, 1200ms) linear;
+  }
+}
