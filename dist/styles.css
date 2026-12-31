@@ -4796,6 +4796,42 @@ label.float > .select {
     transform: translateY(24px);
   }
 }
+.fx-shuffle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  line-height: 1.3;
+}
+
+.fx-shuffle-window {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  text-align: center;
+}
+.fx-shuffle-window > span:first-child {
+  visibility: hidden;
+}
+.fx-shuffle-window > span + span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 100%;
+  grid-auto-rows: 1.3em;
+  justify-items: center;
+  width: 100%;
+}
+
+.fx-shuffle.fx-in .fx-shuffle-window > span + span {
+  translate: 0 calc(var(--fx-turns) * -1.3em);
+  animation: fx-shuffle 0.9s var(--fx-ease) var(--fx-delay) backwards;
+}
+
+@keyframes fx-shuffle {
+  from {
+    translate: 0 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .fx-wheel > span,
   .fx-rotate [aria-hidden] > span,
@@ -4806,6 +4842,7 @@ label.float > .select {
   .fx-tech > i {
     transition: none !important;
   }
+  .fx-shuffle .fx-shuffle-window > span + span,
   .fx-tile > span,
   .fx-glitch::before,
   .fx-glitch::after,

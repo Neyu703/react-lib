@@ -1,7 +1,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { CountUp, ScrambleText, ShimmerText, TextReveal, TypeText } from "../fx/index.js";
+import { CountUp, ScrambleText, ShimmerText, ShuffleText, TextReveal, TypeText } from "../fx/index.js";
 import { reduce, tick, useFakeFrames, visible } from "./fxHelpers.js";
 
 useFakeFrames();
@@ -100,5 +100,26 @@ describe("ShimmerText", () => {
     );
     expect(container.querySelector(".fx-glow")).toHaveTextContent("a");
     expect(container.querySelector(".fx-shine")).toHaveTextContent("b");
+  });
+});
+
+describe("ShuffleText", () => {
+  it("slides letters into their windows and again on hover", () => {
+    const { container } = render(<ShuffleText text="a b" turns={2} replayOnHover />);
+    const root = container.firstChild as HTMLElement;
+    expect(root).toHaveClass("fx-in");
+    expect(root.querySelectorAll(".fx-shuffle-window")).toHaveLength(3);
+    const strip = (): Element => root.querySelector(".fx-shuffle-window > span + span")!;
+    expect(strip().children).toHaveLength(3);
+    const first = strip();
+    fireEvent.pointerEnter(root);
+    expect(strip()).not.toBe(first);
+  });
+
+  it("stays put on hover unless asked", () => {
+    const { container } = render(<ShuffleText text="a" />);
+    const strip = container.querySelector(".fx-shuffle-window > span + span");
+    fireEvent.pointerEnter(container.firstChild as Element);
+    expect(container.querySelector(".fx-shuffle-window > span + span")).toBe(strip);
   });
 });

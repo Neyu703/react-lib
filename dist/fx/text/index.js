@@ -22,3 +22,4 @@ export { TechText } from "./TechText.js";
 export { TextTrail } from "./TextTrail.js";
 export { VelocityRows } from "./VelocityRows.js";
 export { WarpText } from "./WarpText.js";
+export { ShuffleText } from "./ShuffleText.js";
