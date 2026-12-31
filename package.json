@@ -1,6 +1,6 @@
 {
   "name": "@neyu703/react-lib",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "Gemeinsame React-Komponenten, Tokens und Sass-Mixins für Programme",
   "private": true,
   "type": "module",
@@ -25,6 +25,10 @@
     "./i18n": {
       "types": "./dist/i18n/index.d.ts",
       "import": "./dist/i18n/index.js"
+    },
+    "./backgrounds": {
+      "types": "./dist/backgrounds/index.d.ts",
+      "import": "./dist/backgrounds/index.js"
     },
     "./messages.css": "./dist/messages.css",
     "./styles.css": "./dist/styles.css",
