@@ -5043,3 +5043,535 @@ label.float > .select {
     transition: none;
   }
 }
+.fx-draw path {
+  stroke-dasharray: 1;
+  animation: fx-draw var(--fx-mid) var(--fx-ease);
+}
+
+@keyframes fx-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.fx-ring {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentcolor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: fx-turn 0.7s linear infinite;
+}
+
+@keyframes fx-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes fx-shake {
+  20%, 60% {
+    translate: -6px 0;
+  }
+  40%, 80% {
+    translate: 6px 0;
+  }
+}
+@keyframes fx-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 0.6em;
+  }
+}
+.fx-slide {
+  --fx-thumb: 48px;
+  --fx-tone: var(--fx-accent);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  color: var(--label);
+  font: inherit;
+  font-weight: 600;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: min(100%, 340px);
+  block-size: calc(var(--fx-thumb) + 10px);
+  border-radius: 999px;
+  user-select: none;
+}
+.fx-slide[data-tone=danger] {
+  --fx-tone: var(--red);
+}
+.fx-slide[data-state=done] {
+  --fx-tone: var(--green);
+}
+.fx-slide[data-state=error] {
+  --fx-tone: var(--red);
+  animation: fx-shake var(--fx-mid);
+}
+.fx-slide[data-disabled] {
+  opacity: 0.45;
+}
+
+.fx-slide-fill {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--fx-thumb) + 8px + var(--fx-at) * (100% - var(--fx-thumb) - 8px));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fx-tone) calc(12% + var(--fx-at) * 20%), transparent);
+  transition: inline-size var(--fx-mid) var(--fx-spring), background var(--fx-fast);
+}
+
+.fx-slide-label {
+  padding-inline: calc(var(--fx-thumb) + 8px);
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-wrap: balance;
+  color: var(--label-secondary);
+}
+[data-state=done] > .fx-slide-label, [data-state=error] > .fx-slide-label {
+  color: var(--label);
+}
+
+.fx-slide[data-state=idle] .fx-slide-label {
+  background: linear-gradient(100deg, var(--label-secondary) 40%, var(--label) 50%, var(--label-secondary) 60%) 100%/300% 100%;
+  background-clip: text;
+  color: transparent;
+  opacity: calc(1 - var(--fx-at));
+  animation: fx-slide-glint 2.6s linear infinite;
+}
+
+@keyframes fx-slide-glint {
+  to {
+    background-position: -50% 0;
+  }
+}
+.fx-slide-thumb:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 3px;
+}
+.fx-slide-thumb {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: calc(4px + var(--fx-at) * (100% - var(--fx-thumb) - 8px));
+  display: grid;
+  place-items: center;
+  inline-size: var(--fx-thumb);
+  block-size: var(--fx-thumb);
+  border-radius: 50%;
+  background: var(--fx-tone);
+  color: var(--on-tint);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--fx-tone) 40%, transparent);
+  cursor: grab;
+  touch-action: pan-y;
+  transition: inset-inline-start var(--fx-mid) var(--fx-spring), background var(--fx-fast), scale var(--fx-fast);
+}
+.fx-slide-thumb[aria-disabled=true] {
+  cursor: default;
+}
+
+.fx-slide[data-dragging] .fx-slide-thumb {
+  scale: 1.06;
+  cursor: grabbing;
+  transition: scale var(--fx-fast);
+}
+.fx-slide[data-dragging] .fx-slide-fill {
+  transition: none;
+}
+
+.fx-fuse {
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  color: var(--label);
+  font: inherit;
+  font-weight: 600;
+}
+.fx-fuse:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 3px;
+}
+.fx-fuse {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  min-block-size: var(--tap-target);
+  padding: 0 20px;
+  cursor: pointer;
+  transition: scale var(--fx-fast) var(--fx-spring), background var(--fx-fast);
+}
+.fx-fuse:active {
+  scale: 0.96;
+}
+.fx-fuse[data-armed] {
+  border-color: color-mix(in srgb, var(--orange) 35%, transparent);
+  background: var(--orange-soft);
+}
+.fx-fuse:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fx-fuse-face {
+  grid-area: 1/1;
+  white-space: nowrap;
+  transition: opacity var(--fx-fast), translate var(--fx-mid) var(--fx-spring);
+}
+.fx-fuse-face[data-face=armed] {
+  font-variant-numeric: tabular-nums;
+}
+.fx-fuse-face[aria-hidden=true] {
+  opacity: 0;
+  translate: 0 100%;
+}
+
+.fx-fuse-line {
+  position: absolute;
+  inset: 1px;
+  inline-size: calc(100% - 2px);
+  block-size: calc(100% - 2px);
+  overflow: visible;
+  pointer-events: none;
+}
+.fx-fuse-line rect {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2.5;
+  stroke-dasharray: 1;
+  animation: fx-fuse var(--fx-time) linear forwards;
+}
+
+@keyframes fx-fuse {
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+.fx-send:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 3px;
+}
+.fx-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-inline-size: 11.5em;
+  min-block-size: var(--tap-target);
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fx-accent);
+  color: var(--on-tint);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: translate var(--fx-mid) var(--fx-spring), scale var(--fx-fast) var(--fx-spring), border-radius var(--fx-mid) var(--fx-ease), background var(--fx-fast);
+}
+.fx-send:active {
+  scale: 0.96;
+}
+.fx-send:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.fx-send[data-variant=sling] {
+  touch-action: none;
+}
+.fx-send[data-pulling] {
+  cursor: grabbing;
+  transition: scale var(--fx-fast);
+}
+.fx-send[data-pulling=ready] {
+  scale: 1.08;
+}
+.fx-send[data-state=done] {
+  background: var(--green);
+}
+.fx-send[data-state=error] {
+  background: var(--red);
+  animation: fx-shake var(--fx-mid);
+}
+
+.fx-send-icon {
+  display: inline-flex;
+}
+
+.fx-send-label {
+  animation: fx-rise-in var(--fx-mid) var(--fx-ease);
+}
+
+.fx-send[data-state=busy] .fx-send-icon {
+  animation: fx-take-off 1s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+.fx-send[data-variant=fold][data-state=busy] {
+  border-radius: 6px 999px 999px 6px;
+  animation: fx-fold 1s var(--fx-ease) infinite alternate;
+}
+
+@keyframes fx-fold {
+  to {
+    clip-path: polygon(0 12%, 100% 50%, 100% 50%, 0 88%);
+    translate: 6px 0;
+  }
+}
+.fx-send[data-variant=fold] {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+@keyframes fx-take-off {
+  45% {
+    opacity: 0;
+    translate: 18px -18px;
+  }
+  46% {
+    opacity: 0;
+    translate: -14px 14px;
+  }
+}
+.fx-toggle {
+  --fx-on: var(--red);
+}
+.fx-toggle:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 3px;
+}
+.fx-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-inline-size: var(--tap-target);
+  min-block-size: var(--tap-target);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label-secondary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--fx-fast), color var(--fx-fast), scale var(--fx-fast) var(--fx-spring);
+}
+.fx-toggle[data-kind=bell] {
+  --fx-on: var(--fx-accent);
+}
+.fx-toggle[data-kind=star] {
+  --fx-on: var(--orange);
+}
+.fx-toggle:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+.fx-toggle:active {
+  scale: 0.92;
+}
+.fx-toggle[aria-pressed=true] {
+  background: color-mix(in srgb, var(--fx-on) 14%, transparent);
+  color: var(--fx-on);
+}
+.fx-toggle[aria-pressed=true] .fx-toggle-icon svg {
+  fill: currentcolor;
+}
+.fx-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fx-toggle-icon {
+  position: relative;
+  display: inline-flex;
+}
+.fx-toggle-icon svg {
+  transition: fill var(--fx-fast);
+}
+.fx-toggle-icon[data-burst] svg {
+  animation: fx-beat var(--fx-slow) var(--fx-spring);
+}
+
+.fx-toggle[data-kind=bell] [data-burst] svg {
+  transform-origin: 50% 10%;
+  animation: fx-ring-bell 0.8s ease-out;
+}
+
+.fx-toggle[data-kind=star] [data-burst] svg {
+  animation: fx-spin-in var(--fx-slow) var(--fx-spring);
+}
+
+@keyframes fx-beat {
+  from {
+    scale: 0.4;
+  }
+}
+@keyframes fx-ring-bell {
+  15% {
+    rotate: 22deg;
+  }
+  35% {
+    rotate: -18deg;
+  }
+  55% {
+    rotate: 12deg;
+  }
+  75% {
+    rotate: -6deg;
+  }
+}
+@keyframes fx-spin-in {
+  from {
+    scale: 0.3;
+    rotate: -144deg;
+  }
+}
+.fx-toggle-sparks i {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 4px;
+  block-size: 4px;
+  margin: -2px;
+  border-radius: 50%;
+  background: var(--fx-on);
+  opacity: 0;
+  animation: fx-spark-out 0.6s ease-out;
+}
+
+@keyframes fx-spark-out {
+  from {
+    opacity: 1;
+    transform: rotate(var(--fx-turn)) translateY(-8px);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--fx-turn)) translateY(-24px) scale(0.3);
+  }
+}
+.fx-toggle-count {
+  font-variant-numeric: tabular-nums;
+  animation: fx-rise-in var(--fx-mid) var(--fx-spring);
+}
+
+.fx-flipcard {
+  position: relative;
+  inline-size: min(100%, 280px);
+  perspective: 900px;
+}
+
+.fx-flipcard-inner {
+  display: grid;
+  min-block-size: 160px;
+  transform-style: preserve-3d;
+  transition: transform var(--fx-slow) var(--fx-spring);
+  cursor: pointer;
+}
+[data-flipped] > .fx-flipcard-inner {
+  transform: rotateY(180deg);
+}
+
+.fx-flipcard-face {
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  color: var(--label);
+  font: inherit;
+  font-weight: 600;
+  grid-area: 1/1;
+  box-sizing: border-box;
+  padding: 20px;
+  padding-block-end: 52px;
+  box-shadow: var(--shadow-card);
+  backface-visibility: hidden;
+  font-weight: 400;
+}
+.fx-flipcard-face[data-side=back] {
+  background: var(--tint-soft);
+  transform: rotateY(180deg);
+}
+
+.fx-flipcard-turn:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 3px;
+}
+.fx-flipcard-turn {
+  position: absolute;
+  inset: auto 8px 8px auto;
+  display: grid;
+  place-items: center;
+  inline-size: var(--tap-target);
+  block-size: var(--tap-target);
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--label);
+  cursor: pointer;
+  transition: rotate var(--fx-mid) var(--fx-spring);
+}
+[data-flipped] > .fx-flipcard-turn {
+  rotate: -180deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-slide,
+  .fx-slide-fill,
+  .fx-slide-thumb,
+  .fx-slide-label,
+  .fx-fuse,
+  .fx-fuse-face,
+  .fx-send,
+  .fx-send-icon,
+  .fx-send-label,
+  .fx-toggle,
+  .fx-toggle svg,
+  .fx-toggle-count,
+  .fx-flipcard-inner,
+  .fx-flipcard-turn,
+  .fx-draw path {
+    animation: none !important;
+    transition: none !important;
+  }
+  .fx-toggle-sparks {
+    display: none;
+  }
+  .fx-slide[data-state=idle] .fx-slide-label {
+    background: none;
+    color: var(--label-secondary);
+  }
+}
+:root[data-motion=off] .fx-slide,
+:root[data-motion=off] .fx-slide-fill,
+:root[data-motion=off] .fx-slide-thumb,
+:root[data-motion=off] .fx-slide-label,
+:root[data-motion=off] .fx-fuse,
+:root[data-motion=off] .fx-fuse-face,
+:root[data-motion=off] .fx-send,
+:root[data-motion=off] .fx-send-icon,
+:root[data-motion=off] .fx-send-label,
+:root[data-motion=off] .fx-toggle,
+:root[data-motion=off] .fx-toggle svg,
+:root[data-motion=off] .fx-toggle-count,
+:root[data-motion=off] .fx-flipcard-inner,
+:root[data-motion=off] .fx-flipcard-turn,
+:root[data-motion=off] .fx-draw path {
+  animation: none !important;
+  transition: none !important;
+}
+:root[data-motion=off] .fx-toggle-sparks {
+  display: none;
+}
+:root[data-motion=off] .fx-slide[data-state=idle] .fx-slide-label {
+  background: none;
+  color: var(--label-secondary);
+}
+
+@media (forced-colors: active) {
+  .fx-slide-thumb,
+  .fx-send,
+  .fx-toggle[aria-pressed=true] {
+    border: 2px solid Highlight;
+  }
+}
