@@ -1,9 +1,13 @@
 export { CardFan, type CardFanProps } from "./CardFan.js";
 export { CardGrid, type CardGridProps } from "./CardGrid.js";
 export { CardStack, type CardStackProps, type StackCard } from "./CardStack.js";
+export { Carousel, type CarouselProps, type CarouselVariant, type Slide } from "./Carousel.js";
 export { DecayCard, type DecayCardProps } from "./DecayCard.js";
 export { Dock, type DockProps, type DockItem } from "./Dock.js";
+export { DriftWall, type DriftWallProps } from "./DriftWall.js";
 export { Folder, type FolderProps } from "./Folder.js";
+export { Masonry, type MasonryProps } from "./Masonry.js";
 export { ScrollStack, type ScrollStackProps } from "./ScrollStack.js";
+export { SphereGallery, type SphereGalleryProps } from "./SphereGallery.js";
 export { SpecularButton, type SpecularButtonProps } from "./SpecularButton.js";
 export { SpotlightCard, type CardEffect, type SpotlightCardProps } from "./SpotlightCard.js";

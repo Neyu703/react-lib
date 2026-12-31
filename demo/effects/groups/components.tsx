@@ -20,6 +20,33 @@ export const cards: fx.StackCard[] = NAMES.map((name, at) => ({
   ),
 }));
 
+const pictures: fx.Slide[] = [20, 80, 140, 200, 250, 310, 350, 50].map((hue, at) => ({
+  id: `p${hue}`,
+  label: `Bild ${at + 1}`,
+  content: <div className="face" style={{ background: picture(hue) }}>{at + 1}</div>,
+}));
+
+const many: fx.Slide[] = Array.from({ length: 18 }, (_, at) => ({
+  id: `m${at}`,
+  label: `Kachel ${at + 1}`,
+  content: <div className="face" style={{ background: picture(at * 41) }}>{at + 1}</div>,
+}));
+
+const uneven: fx.Slide[] = many.slice(0, 9).map((entry, at) => ({
+  ...entry,
+  content: (
+    <div className="face" style={{ background: picture(at * 41), height: 70 + ((at * 47) % 90) }}>
+      {at + 1}
+    </div>
+  ),
+}));
+
+const carousel = (variant: fx.CarouselVariant, note: string) => ({
+  name: `Carousel ${variant}`,
+  note,
+  render: () => <fx.Carousel label={variant} slides={pictures} variant={variant} />,
+});
+
 function DockDemo() {
   const [tab, setTab] = useState("home");
   const items = [
@@ -118,6 +145,21 @@ export const components: Group = {
     },
     { name: "CardFan", note: "Fächer, die aktive Karte steht auf.", render: () => <fx.CardFan label="Hand" cards={cards} /> },
     { name: "Folder", note: "Öffnet sich, die Blätter fächern aus.", render: () => <fx.Folder label="Projekte" papers={cards} /> },
+    carousel("slide", "Ziehen, Pfeile, Punkte."),
+    carousel("depth", "Nachbarn stehen schräg dahinter."),
+    carousel("ring", "Dreht sich als 3D-Karussell."),
+    carousel("arc", "Auf einem Kreisbogen."),
+    carousel("morph", "Das nächste Bild wächst durch."),
+    carousel("accordion", "Alle nebeneinander, eins breit."),
+    { name: "SphereGallery dome", note: "Ziehen und loslassen, dreht nach.", render: () => <fx.SphereGallery label="Kuppel" items={many} /> },
+    {
+      name: "SphereGallery spiral",
+      note: "Eine Wendel.",
+      render: () => <fx.SphereGallery label="Spirale" items={many} layout="spiral" speed={20} />,
+    },
+    { name: "DriftWall", note: "Spalten ziehen gegeneinander.", render: () => <fx.DriftWall label="Wand" items={many} /> },
+    { name: "DriftWall tilted", note: "Gekippt wie fliegende Poster.", render: () => <fx.DriftWall label="Poster" items={many} tilted /> },
+    { name: "Masonry", note: "Verschieden hohe Kacheln.", render: () => <fx.Masonry items={uneven} columnWidth={90} /> },
     {
       name: "ScrollStack",
       note: "Beim Scrollen stapeln sie sich.",
