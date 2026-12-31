@@ -1,6 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { reactLibHandlers } from "../../core/host.js";
 import { effectiveMode, nextMode } from "./paint.js";
+import { revealTheme } from "./revealTheme.js";
 import { useSystemDark } from "./useSystemDark.js";
 const DEFAULT_TITLES = {
     auto: "Auto (follows the operating system)",
@@ -17,8 +18,12 @@ function MoonIcon() {
 export function ThemeToggle({ mode, palette, onChange, titles = DEFAULT_TITLES, switchHint = " – click to switch to ", className = "", }) {
     useSystemDark(); // "auto" shows the system's mode, so a change of the system theme must re-render
     const next = nextMode(mode);
-    return (_jsxs("button", { className: `theme-toggle ${className}`.trim(), type: "button", title: titles[mode] + switchHint + titles[next], onClick: () => {
-            onChange(next);
+    return (_jsxs("button", { className: `theme-toggle ${className}`.trim(), type: "button", title: titles[mode] + switchHint + titles[next], onClick: (event) => {
+            // nothing to reveal when the visible mode stays the same (auto to the mode of the system)
+            if (effectiveMode(next) === effectiveMode(mode))
+                onChange(next);
+            else
+                revealTheme(event.currentTarget, () => onChange(next));
             reactLibHandlers().saveTheme({ mode: next, palette });
         }, children: [effectiveMode(mode) === "dark" ? _jsx(MoonIcon, {}) : _jsx(SunIcon, {}), mode === "auto" ? _jsx("span", { className: "theme-auto-badge", children: "A" }) : null] }));
 }

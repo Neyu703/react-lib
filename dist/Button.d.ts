@@ -9,7 +9,12 @@ type Props = {
     badge?: ButtonBadge;
     /** Shows a spinner over the label and swallows clicks (no submit); the button keeps its width and stays focusable. */
     loading?: boolean;
+    /** Set it only after real success: a check replaces the label (same width) and `doneLabel` is announced. */
+    done?: boolean;
+    doneLabel?: string;
+    /** 0 to 1: the button fills from the left while a measurable job runs; it swallows clicks like `loading`. */
+    progress?: number;
 } & ComponentPropsWithRef<"button">;
 /** A text button. `primary` for the main action, `danger` (solid) or `danger-outline` for destructive ones; `aria-pressed` makes it a toggle; `type` defaults to "button". */
-export declare function Button({ variant, size, badge, loading, className, type, ...rest }: Props): import("react").JSX.Element;
+export declare function Button({ variant, size, badge, loading, done, doneLabel, progress, className, type, style, children, ...rest }: Props): import("react").JSX.Element;
 export {};
