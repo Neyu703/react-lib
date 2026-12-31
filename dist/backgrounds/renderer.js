@@ -1,0 +1,155 @@
+/** Never more canvas pixels than this, whatever the window and the scale. */
+const MAX_PIXELS = 2_000_000;
+/** The moment shown when the scene stands still. */
+const STILL_TIME = 12;
+const VERTEX = `#version 300 es
+void main() {
+  vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+}
+`;
+export function hexToRgb(hex) {
+    const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex.trim());
+    if (!match)
+        return [0, 0, 0];
+    return [1, 2, 3].map((at) => parseInt(match[at], 16) / 255);
+}
+function buildProgram(gl, fragment) {
+    const program = gl.createProgram();
+    for (const [type, source] of [
+        [gl.VERTEX_SHADER, VERTEX],
+        [gl.FRAGMENT_SHADER, fragment],
+    ]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        throw new Error(`Background shader failed: ${gl.getProgramInfoLog(program)}`);
+    }
+    return program;
+}
+/**
+ * Draws one fragment shader over the canvas. Runs only while the canvas is on screen, the tab is
+ * visible and motion is wanted. Throws without WebGL2.
+ */
+export function createRenderer(canvas, fragment, initial) {
+    const gl = canvas.getContext("webgl2", {
+        alpha: false,
+        antialias: false,
+        powerPreference: "low-power",
+    });
+    if (!gl)
+        throw new Error("WebGL2 is not available");
+    const program = buildProgram(gl, fragment);
+    gl.useProgram(program);
+    const at = (name) => gl.getUniformLocation(program, name);
+    const uniforms = {
+        resolution: at("uResolution"),
+        time: at("uTime"),
+        pointer: at("uPointer"),
+        base: at("uBase"),
+        accent: at("uAccent"),
+        secondary: at("uSecondary"),
+    };
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let settings = initial;
+    let frame = 0;
+    let previous = 0;
+    let elapsed = 0;
+    let onScreen = true;
+    const pointer = [0.5, 0.5];
+    const target = [0.5, 0.5];
+    const running = () => onScreen && !document.hidden && !settings.paused && !reducedMotion.matches;
+    const draw = () => {
+        const [base, accent, secondary] = settings.colors.map(hexToRgb);
+        gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
+        gl.uniform1f(uniforms.time, reducedMotion.matches ? STILL_TIME : elapsed);
+        gl.uniform2f(uniforms.pointer, pointer[0], pointer[1]);
+        gl.uniform3f(uniforms.base, ...base);
+        gl.uniform3f(uniforms.accent, ...accent);
+        gl.uniform3f(uniforms.secondary, ...secondary);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    const loop = (now) => {
+        frame = requestAnimationFrame(loop);
+        const passed = now - previous;
+        if (passed < 1000 / settings.fps - 0.5)
+            return;
+        previous = now;
+        // a long gap (first frame, stalled tab) must not make the scene jump
+        const seconds = Math.min(passed / 1000, 0.1);
+        elapsed += seconds * settings.speed;
+        const ease = 1 - Math.exp(-seconds * 6);
+        for (const axis of [0, 1]) {
+            const goal = settings.interactive ? target[axis] : 0.5;
+            pointer[axis] = pointer[axis] + (goal - pointer[axis]) * ease;
+        }
+        draw();
+    };
+    const schedule = () => {
+        if (running()) {
+            if (!frame)
+                frame = requestAnimationFrame(loop);
+        }
+        else {
+            cancelAnimationFrame(frame);
+            frame = 0;
+        }
+    };
+    const resize = () => {
+        const width = Math.max(1, canvas.clientWidth * settings.renderScale);
+        const height = Math.max(1, canvas.clientHeight * settings.renderScale);
+        const shrink = Math.min(1, Math.sqrt(MAX_PIXELS / (width * height)));
+        canvas.width = Math.round(width * shrink);
+        canvas.height = Math.round(height * shrink);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        draw();
+    };
+    const move = (event) => {
+        const box = canvas.getBoundingClientRect();
+        if (!box.width || !box.height)
+            return;
+        target[0] = (event.clientX - box.left) / box.width;
+        target[1] = 1 - (event.clientY - box.top) / box.height;
+    };
+    const motionChanged = () => {
+        draw();
+        schedule();
+    };
+    const sizes = new ResizeObserver(resize);
+    sizes.observe(canvas);
+    const sight = new IntersectionObserver((entries) => {
+        onScreen = entries.some((entry) => entry.isIntersecting);
+        schedule();
+    });
+    sight.observe(canvas);
+    document.addEventListener("visibilitychange", schedule);
+    reducedMotion.addEventListener("change", motionChanged);
+    // the canvas sits behind the page, so the pointer is read from the window
+    window.addEventListener("pointermove", move, { passive: true });
+    resize();
+    schedule();
+    return {
+        update(next) {
+            const rescaled = next.renderScale !== settings.renderScale;
+            settings = next;
+            if (rescaled)
+                resize();
+            else
+                draw();
+            schedule();
+        },
+        destroy() {
+            cancelAnimationFrame(frame);
+            sizes.disconnect();
+            sight.disconnect();
+            document.removeEventListener("visibilitychange", schedule);
+            reducedMotion.removeEventListener("change", motionChanged);
+            window.removeEventListener("pointermove", move);
+            gl.getExtension("WEBGL_lose_context")?.loseContext();
+        },
+    };
+}
