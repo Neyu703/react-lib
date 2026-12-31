@@ -10,7 +10,7 @@ let timer: ReturnType<typeof setInterval> | undefined;
 let frame = 0;
 
 /** The system setting, or `data-motion="off"` on <html> like everywhere else in the lib. */
-const reducedMotion = (): boolean =>
+export const reducedMotion = (): boolean =>
   document.documentElement.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Draws once right away and then on every step, all images from one timer. */

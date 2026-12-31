@@ -1,0 +1,104 @@
+@use "../../scss/base";
+@use "../../scss/styles";
+
+body {
+  margin: 0;
+  background: var(--bg-grouped);
+  color: var(--label);
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--gutter);
+
+  h1 {
+    grid-column: 1 / -1;
+    margin: 8px 0 0;
+  }
+}
+
+section {
+  min-width: 0;
+  padding: var(--gutter);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  p {
+    margin: 4px 0 12px;
+    color: var(--label-secondary);
+    font-size: 0.875rem;
+  }
+}
+
+button:not(.fx-dock button) {
+  min-height: var(--tap-target);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--fill);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  font-size: 1.25rem;
+
+  > .fx-marquee {
+    width: 100%;
+  }
+}
+
+.column {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.mono {
+  font-family: ui-monospace, monospace;
+}
+
+.chip,
+.box {
+  border-radius: var(--radius-control);
+  background: var(--fill);
+  padding: 8px 14px;
+}
+
+.box {
+  padding: 28px 36px;
+}
+
+.big {
+  font-size: 1.125rem;
+}
