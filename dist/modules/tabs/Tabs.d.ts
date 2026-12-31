@@ -7,4 +7,4 @@ export declare function effectiveTab(tabs: TabItem[], requested: string): string
 /** Like `useActiveTab`, but resolved against `tabs`: the id of the tab the bar of `group` actually shows. Nothing is written to the store. */
 export declare const useEffectiveTab: (group: string, tabs: TabItem[], defaultTab?: string) => string;
 /** A tab bar that keeps its selection in the store (`tabs` slice); read it elsewhere with `useActiveTab`. */
-export declare function Tabs({ group, tabs, defaultTab, label, orientation, className, activeTab, onTabChange }: TabsProps): import("react").JSX.Element;
+export declare function Tabs({ group, tabs, defaultTab, label, orientation, className, variant, slide, activeTab, onTabChange }: TabsProps): import("react").JSX.Element;

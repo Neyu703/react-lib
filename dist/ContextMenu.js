@@ -2,6 +2,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { useFocusScope } from "./useFocusScope.js";
 const ENABLED_ITEMS = '[role="menuitem"]:not(:disabled):not([hidden])';
+/** The enabled items of this menu level, without those of submenus inside it. */
+export const ownItems = (menu) => [...menu.querySelectorAll(ENABLED_ITEMS)].filter((item) => item.closest('[role="menu"]') === menu);
 /** The right-click menu: buttons with `role="menuitem"` as children. Closes on a click outside, Escape, Tab and when the window loses focus.
  *  By keyboard: the menu takes the focus when it opens; arrow keys, Home and End move between the enabled items, Enter and Space press one,
  *  and the focus returns to where it was when the menu closes. */
@@ -17,7 +19,8 @@ export function ContextMenu({ x, y, onClose, title, id, titleId, className, chil
         };
         // capture: Escape closes only the menu, not a surrounding dialog
         const key = (event) => {
-            if (event.key !== "Escape")
+            // an open submenu closes itself first
+            if (event.key !== "Escape" || event.target.closest?.(".context-submenu-menu"))
                 return;
             event.preventDefault();
             event.stopPropagation();
@@ -38,7 +41,7 @@ export function ContextMenu({ x, y, onClose, title, id, titleId, className, chil
             onClose();
             return;
         }
-        const items = [...event.currentTarget.querySelectorAll(ENABLED_ITEMS)];
+        const items = ownItems(event.currentTarget);
         if (!items.length || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
             return;
         event.preventDefault();

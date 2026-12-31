@@ -1,6 +1,8 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useRef } from "react";
 import { useReactLibDispatch, useReactLibSelector } from "../../core/hooks.js";
 import { tabSelected } from "./slice.js";
+import { useTabIndicator } from "./useTabIndicator.js";
 /** The active tab id of `group`, or `fallback` until a tab was picked. */
 export const useActiveTab = (group, fallback) => useReactLibSelector((state) => state.tabs.active[group] ?? fallback);
 /** The tab that is really shown for the `requested` id: that tab when it exists and is enabled, else the first enabled one ("" without any).
@@ -23,10 +25,15 @@ function targetIndex(key, index, count, vertical) {
     return undefined;
 }
 /** A tab bar that keeps its selection in the store (`tabs` slice); read it elsewhere with `useActiveTab`. */
-export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal", className, activeTab, onTabChange }) {
+export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal", className, variant = "line", slide = false, activeTab, onTabChange }) {
     const dispatch = useReactLibDispatch();
     const storedActive = useActiveTab(group, defaultTab ?? effectiveTab(tabs, ""));
     const active = effectiveTab(tabs, activeTab ?? storedActive);
+    const horizontal = orientation === "horizontal";
+    const sliding = slide && horizontal && variant === "line";
+    const list = useRef(null);
+    const indicator = useRef(null);
+    useTabIndicator(list, indicator, sliding);
     const select = (id) => {
         if (activeTab === undefined)
             dispatch(tabSelected({ group, tab: id }));
@@ -45,9 +52,11 @@ export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal
         select(button.dataset.tab);
         button.focus();
     };
-    return (_jsx("div", { role: "tablist", "aria-label": label, "aria-orientation": orientation, className: className ? `tabs ${className}` : "tabs", children: tabs.map((tab) => {
-            const selected = tab.id === active;
-            return (_jsxs("button", { type: "button", role: "tab", id: `tab-${group}-${tab.id}`, "data-tab": tab.id, "aria-selected": selected, "aria-disabled": tab.disabled || undefined, tabIndex: selected ? 0 : -1, className: "tab", title: tab.title, onClick: () => { if (!tab.disabled)
-                    select(tab.id); }, onKeyDown: onKeyDown, children: [tab.icon, _jsx("span", { children: tab.label }), tab.badge === undefined ? null : _jsx("span", { className: "tab-badge", children: tab.badge })] }, tab.id));
-        }) }));
+    return (_jsxs("div", { ref: list, role: "tablist", "aria-label": label, "aria-orientation": orientation, className: ["tabs", variant === "folder" && horizontal ? "tabs-folder" : "", sliding ? "tabs-slide" : "", className ?? ""]
+            .filter(Boolean)
+            .join(" "), children: [tabs.map((tab) => {
+                const selected = tab.id === active;
+                return (_jsxs("button", { type: "button", role: "tab", id: `tab-${group}-${tab.id}`, "data-tab": tab.id, "aria-selected": selected, "aria-disabled": tab.disabled || undefined, tabIndex: selected ? 0 : -1, className: "tab", title: tab.title, onClick: () => { if (!tab.disabled)
+                        select(tab.id); }, onKeyDown: onKeyDown, children: [tab.icon, _jsx("span", { children: tab.label }), tab.badge === undefined ? null : _jsx("span", { className: "tab-badge", children: tab.badge })] }, tab.id));
+            }), sliding ? _jsx("span", { ref: indicator, className: "tabs-indicator", "aria-hidden": "true" }) : null] }));
 }
