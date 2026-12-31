@@ -8,6 +8,10 @@ export type RenderSettings = {
     /** Canvas pixels per CSS pixel. */
     renderScale: number;
     paused: boolean;
+    /** How strongly the scene stands out from its ground, 0 to 1. */
+    intensity: number;
+    /** Which of the scene's looks is drawn. */
+    variant: number;
     /** Whether the pointer moves the scene. */
     interactive: boolean;
 };
@@ -15,6 +19,7 @@ export type Renderer = {
     update(settings: RenderSettings): void;
     destroy(): void;
 };
+export declare const finish: (fragment: string) => string;
 export declare function hexToRgb(hex: string): [number, number, number];
 /**
  * Draws one fragment shader over the canvas. Runs only while the canvas is on screen, the tab is
