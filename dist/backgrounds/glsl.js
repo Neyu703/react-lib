@@ -10,6 +10,16 @@ uniform vec3 uAccent;
 uniform vec3 uSecondary;
 uniform float uVariant;
 uniform float uLight;
+// the last four presses: where (0 to 1) and how many seconds ago
+uniform vec3 uClick0;
+uniform vec3 uClick1;
+uniform vec3 uClick2;
+uniform vec3 uClick3;
+uniform float uPress;
+uniform float uTravel;
+uniform float uHasImage;
+uniform float uImageAspect;
+uniform sampler2D uImage;
 
 out vec4 fragColor;
 
