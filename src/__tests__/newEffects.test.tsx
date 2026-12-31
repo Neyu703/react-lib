@@ -33,6 +33,24 @@ describe("Button done and progress", () => {
   });
 });
 
+describe("Button cancel", () => {
+  it("cancels a running job by a second click and keeps both texts in one place", () => {
+    const onCancel = vi.fn();
+    const onClick = vi.fn();
+    const { rerender } = render(<Button onClick={onClick} onCancel={onCancel}>Laden</Button>);
+    const button = screen.getByRole("button");
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(button).toHaveTextContent("LadenAbbrechen");
+    rerender(<Button progress={0.5} onClick={onClick} onCancel={onCancel} cancelLabel="Stopp">Laden</Button>);
+    expect(button).toHaveClass("button-cancellable");
+    expect(button).not.toHaveAttribute("aria-disabled");
+    fireEvent.click(button);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("CoverGlow", () => {
   it("adds a hidden copy of the cover behind the content", () => {
     const { container } = render(<CoverGlow src="c.png" className="x"><video /></CoverGlow>);

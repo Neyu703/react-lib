@@ -16,6 +16,9 @@ type Props = {
   doneLabel?: string;
   /** 0 to 1: the button fills from the left while a measurable job runs; it swallows clicks like `loading`. */
   progress?: number;
+  /** With it, a click while `progress` runs cancels the job instead of being swallowed, and the label says so. */
+  onCancel?: () => void;
+  cancelLabel?: string;
 } & ComponentPropsWithRef<"button">;
 
 /** A loading button must neither call its handler nor submit a form. */
@@ -30,6 +33,8 @@ export function Button({
   done,
   doneLabel = "Fertig",
   progress,
+  onCancel,
+  cancelLabel = "Abbrechen",
   className,
   type = "button",
   style,
@@ -38,6 +43,7 @@ export function Button({
 }: Props) {
   const running = progress !== undefined;
   const percent = running ? Math.round(Math.min(1, Math.max(0, progress)) * 100) : 0;
+  const cancellable = running && onCancel !== undefined;
   const button = (
     <button
       type={type}
@@ -49,15 +55,34 @@ export function Button({
         loading ? "button-loading" : "",
         done ? "button-done" : "",
         running ? "button-progress" : "",
+        cancellable ? "button-cancellable" : "",
         className ?? "",
       ]
         .filter(Boolean)
         .join(" ")}
       style={running ? ({ ...style, "--button-progress": `${percent}%` } as CSSProperties) : style}
       {...rest}
-      {...(loading || running ? { "aria-busy": true, "aria-disabled": true, onClick: swallow } : {})}
+      {...(loading || (running && !cancellable) ? { "aria-busy": true, "aria-disabled": true, onClick: swallow } : {})}
+      {...(cancellable
+        ? {
+            "aria-busy": true,
+            // no submit: the second click only stops the job
+            onClick: (event: MouseEvent) => {
+              event.preventDefault();
+              onCancel();
+            },
+          }
+        : {})}
     >
-      {children}
+      {onCancel === undefined ? (
+        children
+      ) : (
+        // both texts share one cell, so the button is always as wide as the longer one
+        <span className="button-swap">
+          <span>{children}</span>
+          <span>{cancelLabel}</span>
+        </span>
+      )}
     </button>
   );
   if (done === undefined && !running) return button;

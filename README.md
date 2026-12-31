@@ -12,7 +12,7 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 | Layout und Navigation | `Sidebar`, `Collapsible`, `Tabs` (Modul, auch als Ordner-Reiter), `ContextSubmenu`, SCSS `clip-reveal` → [Aktionen](#aktionen-und-anzeige), [Tabs](#tabs-und-auswahl-speichern) |
 | Eingabe und Auswahl | `SearchField`, `Stepper`, `SelectionCheckbox`/`BulkBar` (+ `selectionState`, `toggleSelected`, `toggleAllSelected`), `Select`, `Segmented`, `PreviewSelect`, `Float` (schwebendes Label), `ColorField` (Modul) → [Auswahl](#auswahl-suche-und-feldbeschriftung), [Farbauswahl](#farbauswahl) |
 | Datum und Zeit | `DateField`, `WeekField`, `TimeField`, `CalendarPopover`, `Wheel`; Helfer `formatDate`, `formatShort`, `nextMonday`, `weeksBetween`, `firstOfMonth`, `firstOfQuarter`, `isoWeekOf`, `mondayOf`, `addDays`, `toIso`/`parseIso`, `MONTH_NAMES`, `WEEKDAY_NAMES` → [Datum](#datum-kalenderwoche-und-uhrzeit) |
-| Flächen und Effekte | `CoverGlow`, SCSS `glass`, `texture-grain`, `texture-dither`, `texture-ascii`, `gradient-wash` (auch als Klassen) |
+| Flächen und Effekte | `CoverGlow`, `GlassSurface`, SCSS `glass`, `texture-grain`, `texture-dither`, `texture-ascii`, `gradient-wash` (auch als Klassen) |
 | Pixelbild-Effekte | `EffectImage`, `RARITY_TIERS` (20 Seltenheiten), `MODIFIER_EFFECTS` (12 Muster), `shades` → [Pixelbild-Effekte](#pixelbild-effekte) |
 | Overlays | `Float`, `ContextMenu`, `CalendarPopover`, `Modal`/`DialogFrame` (Modul `dialogs`), `morphDialog` (Dialog wächst aus dem Knopf), `ConfirmView` (Modul `confirm`) |
 | Hooks | `useDismiss` (Außenklick/Escape), `useFocusScope`, `useInterval`, `useNow`, `useShortcut` (`"Mod+S"`), `useStickToEnd`, `useStoredState` (+ `readStored`/`writeStored`, JSON in `localStorage`), `useFlip`, `useOptimistic`, `useInputBuffer`, `useInputQueue`, `useSystemDark` (Modul `theme`), `useAuth`, `useServerLifeline` → [Hilfsfunktionen](#hilfsfunktionen-hooks-und-store) |
@@ -286,9 +286,9 @@ export function StoreList({ busy, stores }: { busy: boolean; stores: string[] })
 
 | Export | Einsatz und Vertrag |
 |---|---|
-| `Button` `done` / `progress` | `done` erst nach echtem Erfolg setzen: Häkchen bei gleicher Breite, `doneLabel` wird angesagt. `progress` (0 bis 1) füllt den Button und schluckt Klicks. |
+| `Button` `done` / `progress` | `done` erst nach echtem Erfolg setzen: Häkchen bei gleicher Breite, `doneLabel` wird angesagt. `progress` (0 bis 1) füllt den Button und schluckt Klicks; mit `onCancel` bricht der zweite Klick ab, und dort steht `cancelLabel`. |
 | `HoldButton` | Für Folgenschweres: `onConfirm` erst nach `durationMs` (1200) Halten, Loslassen bricht ab. Ein kurzer Klick zeigt stattdessen einen eigenen Bestätigen-Button. |
-| `SwipeRow` | Listenzeile, deren `actions` beim Wischen erscheinen und einrasten; dieselben Aktionen öffnet der Knopf „⋯“, Escape schließt. |
+| `SwipeRow` | Listenzeile, deren `actions` beim Wischen erscheinen und federnd einrasten, der Text bleibt stehen; dieselben Aktionen öffnet der Knopf „⋯“, Escape schließt. |
 | `StackList` | Sortierbare Liste: `items`, `selected`, `onSelectedChange`, `onReorder`. Gewählte Zeilen ziehen als Stapel mit Zähler; ohne Ziehen per Alt+Pfeil am Griff oder über „Nach oben/unten“. |
 
 ### Flächen, Cover-Schein und Theme-Wechsel
@@ -297,6 +297,7 @@ export function StoreList({ busy, stores }: { busy: boolean; stores: string[] })
 |---|---|
 | `.glass` / `@include glass` | Milchglas nur für schwebende Navigation und Popover; deckend ohne `backdrop-filter`, bei reduzierter Transparenz oder mehr Kontrast. |
 | `.texture-grain`, `.texture-dither`, `.texture-ascii`, `.gradient-wash` | Deko hinter dem Inhalt in der Markenfarbe `--tint`, zur Textseite hin ausgeblendet (Korn ausgenommen). Mixins gleichen Namens in `scss/mixins`. |
+| `GlassSurface` | Glasscheibe mit `radius` und `depth`: überall Milchglas mit Glanzkante, in Chromium bricht der Rand zusätzlich wie eine Linse (Safari und Firefox können das nicht). |
 | `CoverGlow` | Schein aus dem Cover selbst: `src` (Cover oder Video-Poster) und das Bild oder Video als Kind. Nur für Cover und Video. |
 | `morphDialog(knopf, update)` | `update` öffnet oder schließt einen Dialog; er wächst aus dem Knopf und läuft beim Schließen zurück (View Transitions), sonst sofort. Im Fenster-Modus ohne Wirkung. |
 | `ThemeToggle` | Das neue Theme breitet sich kreisförmig vom Schalter aus (View Transitions); sonst wechselt es sofort. |

@@ -1,14 +1,12 @@
 .swipe-row {
-  --swipe-sign: 1;
+  // a spring: it overshoots a little and settles
+  --swipe-spring: linear(0, 0.36 8%, 0.77 17%, 1.04 27%, 1.13 35%, 1.09 44%, 1 56%, 0.97 66%, 1 82%, 1);
+  --swipe-time: calc(var(--motion, 0.22s) * 2.2);
 
   display: grid;
   overflow: hidden;
   background: var(--bg-card);
   color: var(--label);
-
-  &:dir(rtl) {
-    --swipe-sign: -1;
-  }
 
   // content and actions share one cell, the content on top
   > * {
@@ -16,7 +14,7 @@
   }
 
   &[data-open] .swipe-row-content {
-    translate: calc(var(--swipe-width, 0px) * -1 * var(--swipe-sign));
+    margin-inline-end: var(--swipe-width, 0px);
   }
 }
 
@@ -28,7 +26,8 @@
   padding: 4px 4px 4px 12px;
   background: var(--bg-card);
   touch-action: pan-y;
-  transition: translate var(--motion, 0.22s) var(--motion-ease, ease-out);
+  min-width: 0;
+  transition: margin-inline-end var(--swipe-time) var(--swipe-spring);
 }
 
 .swipe-row[data-dragging] .swipe-row-content {
@@ -39,6 +38,9 @@
 .swipe-row-body {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .swipe-row-toggle {
@@ -71,13 +73,27 @@
   display: flex;
   justify-self: end;
 
-  // hidden while shut, so the keyboard does not reach what is not there
+  // hidden while shut, so the keyboard does not reach what is not there; only after the row has closed
   .swipe-row:not([data-open], [data-dragging]) & {
     visibility: hidden;
+    transition: visibility 0s var(--swipe-time);
   }
 }
 
 .swipe-row-action {
+  // the first action colours the gap the spring and the rubber band open
+  &:first-child {
+    box-shadow: -48px 0 0 var(--tint);
+
+    &[data-tone="danger"] {
+      box-shadow: -48px 0 0 var(--red);
+    }
+
+    &:dir(rtl) {
+      box-shadow: 48px 0 0 var(--tint);
+    }
+  }
+
   min-width: 72px;
   min-height: var(--tap-target, 36px);
   padding: 0 14px;

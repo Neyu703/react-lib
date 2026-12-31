@@ -30,6 +30,10 @@ describe("SwipeRow", () => {
     expect(row).not.toHaveAttribute("data-dragging");
     at(content, "pointerMove", 130, 500);
     at(content, "pointerMove", 125, 600);
+    at(content, "pointerMove", 0, 700);
+    // past the actions (100px) only a part of the pull counts
+    expect(content.style.marginInlineEnd).toBe("130px");
+    at(content, "pointerMove", 125, 800);
     expect(row).toHaveAttribute("data-dragging");
     at(content, "pointerUp", 130, 1000);
     expect(row).toHaveAttribute("data-open");
