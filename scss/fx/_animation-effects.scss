@@ -270,7 +270,7 @@
 }
 
 // NeonMark
-.fx-mark {
+.fx-neonmark {
   display: inline-block;
   color: var(--fx-accent);
 
@@ -279,12 +279,12 @@
   }
 }
 
-.fx-mark-neon > span {
+.fx-neonmark-neon > span {
   filter: drop-shadow(0 0 3px currentcolor) drop-shadow(0 0 12px currentcolor);
   animation: fx-neon var(--fx-duration, 4s) linear infinite;
 }
 
-.fx-mark-electric > span {
+.fx-neonmark-electric > span {
   filter: var(--fx-filter) drop-shadow(0 0 6px currentcolor);
 }
 
@@ -752,7 +752,7 @@
   }
 
   .fx-beam-neon,
-  .fx-mark-neon > span,
+  .fx-neonmark-neon > span,
   .fx-grain.fx-live::before,
   .fx-orbit-item,
   .fx-orbit-item > span,

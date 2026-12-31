@@ -499,7 +499,7 @@
 
   [data-complete] > & {
     border-color: var(--green);
-    animation: fx-hop var(--fx-slow) var(--fx-ease) calc(var(--fx-at) * 50ms);
+    animation: fx-pick-hop var(--fx-slow) var(--fx-ease) calc(var(--fx-at) * 50ms);
   }
 
   [data-invalid] > & {
@@ -521,7 +521,7 @@
   }
 }
 
-@keyframes fx-hop {
+@keyframes fx-pick-hop {
   35% {
     translate: 0 -8px;
   }
@@ -663,10 +663,10 @@
   background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fx-accent) 35%, transparent), transparent 70%);
   translate: -100% 0;
   pointer-events: none;
-  animation: fx-sweep var(--fx-slow) var(--fx-ease);
+  animation: fx-pick-sweep var(--fx-slow) var(--fx-ease);
 }
 
-@keyframes fx-sweep {
+@keyframes fx-pick-sweep {
   to {
     translate: 100% 0;
   }

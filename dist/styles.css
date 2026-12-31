@@ -4658,10 +4658,10 @@ label.float > .select {
   fill-opacity: 0;
 }
 .fx-stroke.fx-in text {
-  animation: fx-draw 2.4s ease-in-out forwards, fx-ink 0.9s var(--fx-ease) 1.9s forwards;
+  animation: fx-stroke-draw 2.4s ease-in-out forwards, fx-ink 0.9s var(--fx-ease) 1.9s forwards;
 }
 
-@keyframes fx-draw {
+@keyframes fx-stroke-draw {
   to {
     stroke-dashoffset: 0;
   }
@@ -5078,20 +5078,20 @@ label.float > .select {
     filter: brightness(0.55);
   }
 }
-.fx-mark {
+.fx-neonmark {
   display: inline-block;
   color: var(--fx-accent);
 }
-.fx-mark > span {
+.fx-neonmark > span {
   display: inline-block;
 }
 
-.fx-mark-neon > span {
+.fx-neonmark-neon > span {
   filter: drop-shadow(0 0 3px currentcolor) drop-shadow(0 0 12px currentcolor);
   animation: fx-neon var(--fx-duration, 4s) linear infinite;
 }
 
-.fx-mark-electric > span {
+.fx-neonmark-electric > span {
   filter: var(--fx-filter) drop-shadow(0 0 6px currentcolor);
 }
 
@@ -5495,7 +5495,7 @@ label.float > .select {
     clip-path: none;
   }
   .fx-beam-neon,
-  .fx-mark-neon > span,
+  .fx-neonmark-neon > span,
   .fx-grain.fx-live::before,
   .fx-orbit-item,
   .fx-orbit-item > span,
@@ -5636,10 +5636,10 @@ label.float > .select {
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
   pointer-events: none;
-  animation: fx-turn var(--fx-duration, 4s) linear infinite;
+  animation: fx-circle-turn var(--fx-duration, 4s) linear infinite;
 }
 
-@keyframes fx-turn {
+@keyframes fx-circle-turn {
   to {
     --fx-angle: 360deg;
   }
@@ -6137,7 +6137,7 @@ label.float > .select {
 }
 [data-complete] > .fx-code-slot {
   border-color: var(--green);
-  animation: fx-hop var(--fx-slow) var(--fx-ease) calc(var(--fx-at) * 50ms);
+  animation: fx-pick-hop var(--fx-slow) var(--fx-ease) calc(var(--fx-at) * 50ms);
 }
 [data-invalid] > .fx-code-slot {
   border-color: var(--red);
@@ -6155,7 +6155,7 @@ label.float > .select {
     opacity: 0;
   }
 }
-@keyframes fx-hop {
+@keyframes fx-pick-hop {
   35% {
     translate: 0 -8px;
   }
@@ -6275,10 +6275,10 @@ label.float > .select {
   background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fx-accent) 35%, transparent), transparent 70%);
   translate: -100% 0;
   pointer-events: none;
-  animation: fx-sweep var(--fx-slow) var(--fx-ease);
+  animation: fx-pick-sweep var(--fx-slow) var(--fx-ease);
 }
 
-@keyframes fx-sweep {
+@keyframes fx-pick-sweep {
   to {
     translate: 100% 0;
   }
@@ -6591,7 +6591,7 @@ label.float > .select {
   background: var(--fx-accent);
   filter: blur(6px);
   opacity: 0.55;
-  animation: fx-turn 9s linear infinite, fx-breathe 3.6s ease-in-out infinite;
+  animation: fx-turn 9s linear infinite, fx-gauge-breathe 3.6s ease-in-out infinite;
 }
 .fx-orb i:nth-of-type(2) {
   background: var(--fx-accent-2);
@@ -6618,7 +6618,7 @@ label.float > .select {
   animation-duration: 3s, 0.6s;
 }
 
-@keyframes fx-breathe {
+@keyframes fx-gauge-breathe {
   50% {
     scale: 1.12;
   }
@@ -6842,7 +6842,7 @@ label.float > .select {
 }
 .fx-thought-more li[data-current]::before {
   background: var(--fx-accent);
-  animation: fx-breathe 1.2s ease-in-out infinite;
+  animation: fx-gauge-breathe 1.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
