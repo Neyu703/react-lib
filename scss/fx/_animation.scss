@@ -1,0 +1,181 @@
+// Effects of src/fx/animation
+@use "animation-effects";
+
+// Reveal
+.fx-reveal {
+  opacity: 0;
+  transition:
+    opacity var(--fx-slow) var(--fx-ease),
+    translate var(--fx-slow) var(--fx-spring),
+    scale var(--fx-slow) var(--fx-ease),
+    filter var(--fx-slow) var(--fx-ease);
+  transition-delay: var(--fx-delay, 0ms);
+}
+
+.fx-from-below {
+  translate: 0 0.8em;
+}
+
+.fx-from-blur {
+  filter: blur(10px);
+}
+
+.fx-from-left {
+  translate: -32px 0;
+}
+
+.fx-from-right {
+  translate: 32px 0;
+}
+
+.fx-from-scale {
+  scale: 0.9;
+}
+
+.fx-reveal.fx-in {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  filter: none;
+}
+
+// Marquee
+.fx-marquee {
+  display: flex;
+  gap: var(--fx-gap, 24px);
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.fx-marquee-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-around;
+  gap: var(--fx-gap, 24px);
+  min-width: 100%;
+  animation: fx-run var(--fx-duration, 30s) linear infinite;
+}
+
+.fx-reverse .fx-marquee-row {
+  animation-direction: reverse;
+}
+
+.fx-pausable:is(:hover, :focus-within) .fx-marquee-row {
+  animation-play-state: paused;
+}
+
+@keyframes fx-run {
+  to {
+    translate: calc(-100% - var(--fx-gap, 24px)) 0;
+  }
+}
+
+// Magnet
+.fx-magnet {
+  display: inline-block;
+  padding: 12px;
+
+  > span {
+    display: inline-block;
+    transition: translate 0.25s var(--fx-spring);
+  }
+}
+
+// ClickSpark
+.fx-spark-area {
+  position: relative;
+  display: inline-block;
+}
+
+.fx-burst {
+  position: absolute;
+  pointer-events: none;
+  animation: fx-fade 0.45s ease-out forwards;
+
+  i {
+    position: absolute;
+    width: 2px;
+    height: 8px;
+    margin: -4px -1px;
+    border-radius: 1px;
+    background: var(--fx-accent);
+    animation: fx-fly 0.45s ease-out forwards;
+  }
+}
+
+@keyframes fx-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fx-fly {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-1 * var(--fx-reach))) scaleY(0.3);
+  }
+}
+
+// BorderBeam
+@property --fx-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.fx-beam {
+  position: relative;
+  border-radius: var(--radius-card, 12px);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: var(--fx-width, 2px);
+    border-radius: inherit;
+    background: conic-gradient(from var(--fx-angle), transparent 70%, var(--fx-accent), transparent);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: fx-turn var(--fx-duration, 4s) linear infinite;
+  }
+}
+
+@keyframes fx-turn {
+  to {
+    --fx-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-reveal,
+  .fx-magnet > span {
+    transition: none;
+  }
+
+  .fx-reveal {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    filter: none;
+  }
+
+  .fx-marquee-row,
+  .fx-beam::after {
+    animation: none;
+  }
+
+  .fx-marquee {
+    overflow-x: auto;
+    mask-image: none;
+
+    [aria-hidden="true"] {
+      display: none;
+    }
+  }
+}
