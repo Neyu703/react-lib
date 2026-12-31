@@ -15,6 +15,8 @@ export type ShaderBackgroundProps = {
   /** One of the scene's `variants`; unknown names draw the first one. */
   variant?: string;
   interactive?: boolean;
+  /** Picture the `grid` scene bends, from the same origin or served with CORS. */
+  image?: string;
   className?: string;
   /** Without WebGL2 or with a broken driver a still gradient stands in and this is told why. */
   onError?: (error: Error) => void;
@@ -34,6 +36,7 @@ export function ShaderBackground({
   intensity = 1,
   variant,
   interactive = true,
+  image,
   className,
   onError,
 }: ShaderBackgroundProps) {
@@ -48,6 +51,7 @@ export function ShaderBackground({
     intensity,
     variant: Math.max(0, sceneOf(scene).variants?.indexOf(variant ?? "") ?? 0),
     interactive,
+    image,
   };
   const latest = useRef({ settings, onError });
   latest.current = { settings, onError };
@@ -77,7 +81,7 @@ export function ShaderBackground({
   const [base, accent, secondary] = settings.colors;
   useEffect(() => {
     renderer.current?.update(latest.current.settings);
-  }, [base, accent, secondary, speed, fps, renderScale, paused, intensity, settings.variant, interactive]);
+  }, [base, accent, secondary, speed, fps, renderScale, paused, intensity, settings.variant, interactive, image]);
 
   return (
     <div

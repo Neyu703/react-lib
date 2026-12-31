@@ -1,10 +1,12 @@
 # Hintergründe
 
-Stand pro Effekt: abgedeckt oder teilweise. Alles eigener Code, nichts übernommen.
+Stand pro Effekt. Alles eigener Code, nichts übernommen.
 
 ## Exporte
 
-`ShaderBackground`, `SCENES`, `sceneOf`, `sceneOfDay` aus `@neyu703/react-lib/backgrounds`: 44 Szenen, Looks per `variant`. Jede kennt `colors`, `speed`, `intensity`, `interactive`, hellen und dunklen Grund.
+`ShaderBackground`, `SCENES`, `sceneOf`, `sceneOfDay` aus `@neyu703/react-lib/backgrounds`: 44 Szenen, Looks per `variant`, eigenes Bild per `image` (Szene `grid`). Jede kennt `colors`, `speed`, `intensity`, `interactive`, hellen und dunklen Grund.
+
+`TileWall`, `BallPit`, `LiquidInk` aus `@neyu703/react-lib` (Styles in `styles.css`).
 
 ## Zuordnung
 
@@ -24,9 +26,9 @@ Stand pro Effekt: abgedeckt oder teilweise. Alles eigener Code, nichts übernomm
 | DotGrid | `dots (swell)` | abgedeckt |
 | ShapeGrid | `grid (shapes)` | abgedeckt |
 | RippleGrid | `grid (ripple)` | abgedeckt |
-| GridDistortion | `grid (lens)` | teilweise: verzerrt das Raster, kein eigenes Bild |
+| GridDistortion | `grid (lens)` mit `image` | abgedeckt |
 | GridScan | `grid (scan)` | abgedeckt |
-| GridMotion | `tiles (cards)` | teilweise: gezeichnete Karten, keine eigenen Inhalte |
+| GridMotion | `TileWall` | abgedeckt |
 | AcidSquares | `tiles (squares)` | abgedeckt |
 | MicroSlats | `tiles (slats)` | abgedeckt |
 | HoloMosaic | `tiles (holo)` | abgedeckt |
@@ -49,20 +51,20 @@ Stand pro Effekt: abgedeckt oder teilweise. Alles eigener Code, nichts übernomm
 | Orb | `orb (orb)` | abgedeckt |
 | MagicRings | `orb (rings)` | abgedeckt |
 | EvilEye | `orb (eye)` | abgedeckt |
-| Ballpit | `bubbles` | teilweise: Bälle prallen an den Wänden und weichen dem Zeiger aus, nicht voneinander |
+| Ballpit | `BallPit` | abgedeckt |
 | CRTWarp | `crt` | abgedeckt |
 | FaultyTerminal | `terminal (faulty)` | abgedeckt |
 | LetterGlitch | `terminal (glitch)` | abgedeckt |
 | NeonGlyphs | `terminal (neon)` | abgedeckt |
 | GradientASCII | `terminal (ascii)` | abgedeckt |
 | Dither | `dither (ordered)` | abgedeckt |
-| PixelBlast | `dither (blast)` | teilweise: Wellen laufen selbst, nicht per Klick |
+| PixelBlast | `dither (blast)`, Klick löst Wellen aus | abgedeckt |
 | Balatro | `swirl` | abgedeckt |
-| Hyperspeed | `hyperspeed` | teilweise: kein Gasgeben per Klick |
+| Hyperspeed | `hyperspeed`, gedrückt halten gibt Gas | abgedeckt |
 | Heatwave | `heat` | abgedeckt |
 | LiquidChrome | `metal (chrome)` | abgedeckt |
 | MoltenMetal | `metal (molten)` | abgedeckt |
-| LiquidEther | `ink (dye)` | teilweise: Wirbel am Zeiger, keine Strömungssimulation |
+| LiquidEther | `LiquidInk` | abgedeckt |
 | FluxLines | `ink (flux)` | abgedeckt |
 | Ferrofluid | `ferro` | abgedeckt |
 | AeroShards | `shards` | abgedeckt |

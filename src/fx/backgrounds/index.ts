@@ -1,2 +1,4 @@
-// Blocks of this group are exported here.
-export {};
+// Effects of src/fx/backgrounds
+export { BallPit, type BallPitProps } from "./BallPit.js";
+export { LiquidInk, type LiquidInkProps } from "./LiquidInk.js";
+export { TileWall, type TileWallProps } from "./TileWall.js";
