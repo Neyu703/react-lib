@@ -21,7 +21,7 @@ export function SpecularButton({ className, children, type = "button", ...rest }
     return () => window.removeEventListener("pointermove", move);
   }, []);
   return (
-    <button {...rest} ref={ref} type={type} className={classes("fx-specular", className)}>
+    <button {...rest} ref={ref} type={type} className={classes("fx-specular", "fx-plain", className)}>
       {children}
     </button>
   );

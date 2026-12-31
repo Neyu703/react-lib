@@ -117,7 +117,7 @@ export function CardStack({
           );
         })}
       </div>
-      <button type="button" className="fx-stack-next" onClick={() => next()} disabled={count < 2}>
+      <button type="button" className="fx-stack-next fx-plain" onClick={() => next()} disabled={count < 2}>
         {nextLabel}
       </button>
     </div>

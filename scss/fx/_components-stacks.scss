@@ -1,7 +1,4 @@
-// CardStack, CardFan, ScrollStack and Folder of src/fx.
-
-$spring: cubic-bezier(0.2, 0.9, 0.3, 1.3);
-$slow: calc(var(--motion, 0.22s) * 2);
+// CardStack, CardFan, ScrollStack and Folder
 
 .fx-stack {
   display: grid;
@@ -25,10 +22,10 @@ $slow: calc(var(--motion, 0.22s) * 2);
   touch-action: pan-y;
   user-select: none;
   transition:
-    translate $slow $spring,
-    rotate $slow $spring,
-    scale $slow $spring,
-    filter $slow;
+    translate var(--fx-mid) var(--fx-spring),
+    rotate var(--fx-mid) var(--fx-spring),
+    scale var(--fx-mid) var(--fx-spring),
+    filter var(--fx-mid);
 
   &[aria-hidden="false"] {
     cursor: grab;
@@ -53,7 +50,7 @@ $slow: calc(var(--motion, 0.22s) * 2);
 
   // Flies out sideways, then slides back in underneath
   &.fx-thrown {
-    animation: fx-throw calc(var(--motion, 0.22s) * 2.6) var(--motion-ease, ease-out);
+    animation: fx-throw var(--fx-slow) var(--fx-ease);
   }
 }
 
@@ -86,7 +83,7 @@ $slow: calc(var(--motion, 0.22s) * 2);
 
   // Drops out of the front and comes back at the far end
   &.fx-thrown {
-    animation: fx-drop calc(var(--motion, 0.22s) * 3.4) var(--motion-ease-in-out, ease-in-out);
+    animation: fx-drop var(--fx-slow) var(--fx-ease);
   }
 }
 
@@ -148,9 +145,9 @@ $slow: calc(var(--motion, 0.22s) * 2);
     rotate: var(--fx-turn);
     scale: 0;
     transition:
-      translate $slow $spring,
-      rotate $slow $spring,
-      scale calc(var(--motion, 0.22s) * 2.2) cubic-bezier(0.2, 0.9, 0.3, 1.6) var(--fx-delay);
+      translate var(--fx-mid) var(--fx-spring),
+      rotate var(--fx-mid) var(--fx-spring),
+      scale var(--fx-slow) var(--fx-spring) var(--fx-delay);
 
     &[data-active] {
       z-index: 1;
@@ -260,9 +257,9 @@ $slow: calc(var(--motion, 0.22s) * 2);
     inset: 6px 8px 30px;
     translate: 0 0;
     transition:
-      translate $slow $spring,
-      rotate $slow $spring,
-      scale $slow $spring;
+      translate var(--fx-mid) var(--fx-spring),
+      rotate var(--fx-mid) var(--fx-spring),
+      scale var(--fx-mid) var(--fx-spring);
   }
 
   button {
@@ -295,7 +292,7 @@ $slow: calc(var(--motion, 0.22s) * 2);
   color: var(--on-tint, #fff);
   font-weight: 600;
   transform-origin: bottom;
-  transition: transform $slow $spring;
+  transition: transform var(--fx-mid) var(--fx-spring);
 }
 
 .fx-folder:hover .fx-folder-front {

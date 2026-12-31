@@ -29,13 +29,13 @@ export function Folder({ label, papers, onSelect, icon, className }: FolderProps
       <ul className="fx-folder-papers" inert={!open}>
         {papers.slice(0, 3).map((paper) => (
           <li key={paper.id}>
-            <button type="button" aria-label={paper.label} onClick={() => onSelect?.(paper.id)}>
+            <button type="button" className="fx-plain" aria-label={paper.label} onClick={() => onSelect?.(paper.id)}>
               {paper.content}
             </button>
           </li>
         ))}
       </ul>
-      <button type="button" className="fx-folder-front" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="fx-folder-front fx-plain" aria-expanded={open} onClick={() => setOpen(!open)}>
         {icon}
         {label}
       </button>

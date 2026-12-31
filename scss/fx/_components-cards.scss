@@ -1,6 +1,4 @@
-// SpotlightCard, CardGrid, DecayCard, SpecularButton and Dock of src/fx. Tokens: --fx-accent, --motion, --motion-ease.
-
-$spring: cubic-bezier(0.2, 0.9, 0.3, 1.4);
+// SpotlightCard, CardGrid, DecayCard, SpecularButton and Dock
 
 .fx-spotlight {
   --fx-x: 50%;
@@ -15,13 +13,13 @@ $spring: cubic-bezier(0.2, 0.9, 0.3, 1.4);
   transform: perspective(800px) rotateX(var(--fx-tilt-x, 0deg)) rotateY(var(--fx-tilt-y, 0deg));
   // Back to flat with a little overshoot, but close behind the pointer while leaning
   transition:
-    transform calc(var(--motion, 0.22s) * 2.5) $spring,
-    box-shadow var(--motion, 0.22s);
+    transform var(--fx-slow) var(--fx-spring),
+    box-shadow var(--fx-fast);
 
   &[data-tilting] {
     transition:
       transform 0.1s ease-out,
-      box-shadow var(--motion, 0.22s);
+      box-shadow var(--fx-fast);
     box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--fx-accent) 55%, transparent);
   }
 
@@ -32,7 +30,7 @@ $spring: cubic-bezier(0.2, 0.9, 0.3, 1.4);
     inset: 0;
     border-radius: inherit;
     opacity: 0;
-    transition: opacity calc(var(--motion, 0.22s) * 1.5);
+    transition: opacity var(--fx-mid);
     pointer-events: none;
   }
 
@@ -114,8 +112,8 @@ $spring: cubic-bezier(0.2, 0.9, 0.3, 1.4);
       9px 9px;
     mask: radial-gradient(circle at var(--fx-x) var(--fx-y), #000 calc(var(--fx-wave) * 0.4), transparent var(--fx-wave));
     transition:
-      opacity calc(var(--motion, 0.22s) * 1.5),
-      --fx-wave calc(var(--motion, 0.22s) * 3) var(--motion-ease, ease-out);
+      opacity var(--fx-mid),
+      --fx-wave var(--fx-slow) var(--fx-ease);
   }
 
   &:is(:hover, :focus-within)::before {
@@ -185,8 +183,8 @@ $spring: cubic-bezier(0.2, 0.9, 0.3, 1.4);
   font-weight: 600;
   cursor: pointer;
   transition:
-    scale var(--motion, 0.22s) $spring,
-    box-shadow var(--motion, 0.22s);
+    scale var(--fx-fast) var(--fx-spring),
+    box-shadow var(--fx-fast);
 
   &::before {
     content: "";
@@ -316,8 +314,8 @@ $spring: cubic-bezier(0.2, 0.9, 0.3, 1.4);
   transform-origin: bottom;
   transition:
     scale 0.15s ease-out,
-    translate var(--motion, 0.22s) $spring,
-    background-color var(--motion, 0.22s);
+    translate var(--fx-fast) var(--fx-spring),
+    background-color var(--fx-fast);
 }
 
 .fx-dock-label {
@@ -335,8 +333,8 @@ $spring: cubic-bezier(0.2, 0.9, 0.3, 1.4);
   translate: -50% 4px;
   pointer-events: none;
   transition:
-    opacity var(--motion, 0.22s),
-    translate var(--motion, 0.22s) $spring;
+    opacity var(--fx-fast),
+    translate var(--fx-fast) var(--fx-spring);
 }
 
 .fx-dock-glass {
@@ -364,7 +362,7 @@ $spring: cubic-bezier(0.2, 0.9, 0.3, 1.4);
       background: linear-gradient(140deg, var(--fx-tone, var(--fx-accent)), color-mix(in srgb, var(--fx-tone, var(--fx-accent)) 55%, #000));
       rotate: 10deg;
       transform-origin: bottom right;
-      transition: rotate var(--motion, 0.22s) $spring;
+      transition: rotate var(--fx-fast) var(--fx-spring);
     }
   }
 

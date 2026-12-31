@@ -35,6 +35,7 @@ export function CardFan({ label, cards, onSelect, spread = 8, className }: CardF
         >
           <button
             type="button"
+            className="fx-plain"
             aria-label={card.label}
             onPointerEnter={() => setActive(at)}
             onPointerLeave={() => setActive(undefined)}
