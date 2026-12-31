@@ -30,7 +30,9 @@ export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal
     const storedActive = useActiveTab(group, defaultTab ?? effectiveTab(tabs, ""));
     const active = effectiveTab(tabs, activeTab ?? storedActive);
     const horizontal = orientation === "horizontal";
-    const sliding = slide && horizontal && variant === "line";
+    const folder = horizontal && variant === "folder";
+    // folder tabs always glide, the underline only on request
+    const sliding = horizontal && (slide || folder);
     const list = useRef(null);
     const indicator = useRef(null);
     useTabIndicator(list, indicator, sliding);
@@ -52,7 +54,7 @@ export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal
         select(button.dataset.tab);
         button.focus();
     };
-    return (_jsxs("div", { ref: list, role: "tablist", "aria-label": label, "aria-orientation": orientation, className: ["tabs", variant === "folder" && horizontal ? "tabs-folder" : "", sliding ? "tabs-slide" : "", className ?? ""]
+    return (_jsxs("div", { ref: list, role: "tablist", "aria-label": label, "aria-orientation": orientation, className: ["tabs", folder ? "tabs-folder" : "", sliding ? "tabs-slide" : "", className ?? ""]
             .filter(Boolean)
             .join(" "), children: [tabs.map((tab) => {
                 const selected = tab.id === active;

@@ -65,3 +65,4 @@ export { StackList } from './StackList.js';
 export { moveBlock, shiftBlock } from './stackOrder.js';
 export { CoverGlow } from './CoverGlow.js';
 export { morphDialog } from './morphDialog.js';
+export { useInputQueue } from './useInputQueue.js';

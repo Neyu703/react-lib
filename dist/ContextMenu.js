@@ -7,13 +7,14 @@ export const ownItems = (menu) => [...menu.querySelectorAll(ENABLED_ITEMS)].filt
 /** The right-click menu: buttons with `role="menuitem"` as children. Closes on a click outside, Escape, Tab and when the window loses focus.
  *  By keyboard: the menu takes the focus when it opens; arrow keys, Home and End move between the enabled items, Enter and Space press one,
  *  and the focus returns to where it was when the menu closes. */
-export function ContextMenu({ x, y, onClose, title, id, titleId, className, children }) {
+export function ContextMenu({ x, y, onClose, title, id, titleId, className, anchorRef, children }) {
     const ref = useRef(null);
     const ownTitleId = useId();
     const nameId = titleId ?? ownTitleId;
     useEffect(() => {
         const hide = (event) => {
-            if (event.type === "click" && ref.current?.contains(event.target))
+            const target = event.target;
+            if (event.type === "click" && (ref.current?.contains(target) || anchorRef?.current?.contains(target)))
                 return;
             onClose();
         };
@@ -34,7 +35,7 @@ export function ContextMenu({ x, y, onClose, title, id, titleId, className, chil
             document.removeEventListener("keydown", key, true);
             window.removeEventListener("blur", hide);
         };
-    }, [onClose]);
+    }, [onClose, anchorRef]);
     useFocusScope(ref);
     const moveFocus = (event) => {
         if (event.key === "Tab") {
