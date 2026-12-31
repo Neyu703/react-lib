@@ -92,7 +92,7 @@ section {
   }
 }
 
-button:not(.fx-dock button, .fx-plain) {
+button:not(.fx-dock button, .fx-plain, .segmented button) {
   min-height: var(--tap-target);
   padding: 0 14px;
   border: 0;
