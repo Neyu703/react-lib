@@ -1,4 +1,4 @@
-import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useId, useLayoutEffect, useRef } from "react";
+import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { useFocusScope } from "./useFocusScope.js";
 
 type Props = {
@@ -10,6 +10,8 @@ type Props = {
   id?: string;
   titleId?: string;
   className?: string;
+  /** The button that toggles the menu: its clicks are left to it, so a second click can close the menu. */
+  anchorRef?: RefObject<HTMLElement | null>;
   children: ReactNode;
 };
 
@@ -22,14 +24,15 @@ export const ownItems = (menu: HTMLElement): HTMLElement[] =>
 /** The right-click menu: buttons with `role="menuitem"` as children. Closes on a click outside, Escape, Tab and when the window loses focus.
  *  By keyboard: the menu takes the focus when it opens; arrow keys, Home and End move between the enabled items, Enter and Space press one,
  *  and the focus returns to where it was when the menu closes. */
-export function ContextMenu({ x, y, onClose, title, id, titleId, className, children }: Props) {
+export function ContextMenu({ x, y, onClose, title, id, titleId, className, anchorRef, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const ownTitleId = useId();
   const nameId = titleId ?? ownTitleId;
 
   useEffect(() => {
     const hide = (event: Event): void => {
-      if (event.type === "click" && ref.current?.contains(event.target as Node)) return;
+      const target = event.target as Node;
+      if (event.type === "click" && (ref.current?.contains(target) || anchorRef?.current?.contains(target))) return;
       onClose();
     };
     // capture: Escape closes only the menu, not a surrounding dialog
@@ -48,7 +51,7 @@ export function ContextMenu({ x, y, onClose, title, id, titleId, className, chil
       document.removeEventListener("keydown", key, true);
       window.removeEventListener("blur", hide);
     };
-  }, [onClose]);
+  }, [onClose, anchorRef]);
 
   useFocusScope(ref);
 

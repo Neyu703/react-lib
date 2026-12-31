@@ -104,3 +104,4 @@ export { StackList, type StackItem, type StackListProps, type StackListTexts } f
 export { moveBlock, shiftBlock } from './stackOrder.js'
 export { CoverGlow, type CoverGlowProps } from './CoverGlow.js'
 export { morphDialog } from './morphDialog.js'
+export { useInputQueue, type InputQueueOptions, type QueuedInput } from './useInputQueue.js'

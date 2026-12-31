@@ -15,7 +15,7 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 | Flächen und Effekte | `CoverGlow`, SCSS `glass`, `texture-grain`, `texture-dither`, `texture-ascii`, `gradient-wash` (auch als Klassen) |
 | Pixelbild-Effekte | `EffectImage`, `RARITY_TIERS` (20 Seltenheiten), `MODIFIER_EFFECTS` (12 Muster), `shades` → [Pixelbild-Effekte](#pixelbild-effekte) |
 | Overlays | `Float`, `ContextMenu`, `CalendarPopover`, `Modal`/`DialogFrame` (Modul `dialogs`), `morphDialog` (Dialog wächst aus dem Knopf), `ConfirmView` (Modul `confirm`) |
-| Hooks | `useDismiss` (Außenklick/Escape), `useFocusScope`, `useInterval`, `useNow`, `useShortcut` (`"Mod+S"`), `useStickToEnd`, `useStoredState` (+ `readStored`/`writeStored`, JSON in `localStorage`), `useFlip`, `useOptimistic`, `useInputBuffer`, `useSystemDark` (Modul `theme`), `useAuth`, `useServerLifeline` → [Hilfsfunktionen](#hilfsfunktionen-hooks-und-store) |
+| Hooks | `useDismiss` (Außenklick/Escape), `useFocusScope`, `useInterval`, `useNow`, `useShortcut` (`"Mod+S"`), `useStickToEnd`, `useStoredState` (+ `readStored`/`writeStored`, JSON in `localStorage`), `useFlip`, `useOptimistic`, `useInputBuffer`, `useInputQueue`, `useSystemDark` (Modul `theme`), `useAuth`, `useServerLifeline` → [Hilfsfunktionen](#hilfsfunktionen-hooks-und-store) |
 | Helfer | `copyText`, `formatDuration`, `durationText`, `createApiClient`/`ApiError`/`readLaunchToken` (JSON-Client lokaler Programme), `errorMessage`, `blockNativeContextMenu`, `motionMs` |
 | Redux-Module (je mit Slice und Handler) | `auth` (Microsoft-Anmeldung, `LoginGate`), `dialogs`, `confirm`, `tabs`, `colorField`, `theme` (`PaletteSelect`, `ThemeToggle`, `PALETTES`), `portalTheme`, `jobs` (`JobProgress`, `JobSteps`), `updater` (`UpdateDialog`, `ChangelogDialog`), `feedback` (`BannerStack`, `ToastStack`, `Notice`), `activity` (`ActivityIndicator`), `adminConsole` → [Redux](#redux-und-app-handler), [Module](#module-einbinden) |
 | Store | `createAppStore`, `createAppHooks`, `configureReactLib`, `createReactLibReducers`, `REACT_LIB_STATE_KEY` |
@@ -271,14 +271,15 @@ export function StoreList({ busy, stores }: { busy: boolean; stores: string[] })
 | `BulkBar` | Leiste mit Anzahl und Aktionen (`children`), erscheint ab `count > 0` und sagt die Anzahl an. |
 | `selectionState(ids, selected)` | `checked`, `indeterminate` und `picked` für die Kopf-Checkbox. Sammelaktionen nehmen `picked`, so trifft nichts Unsichtbares. Dazu `toggleSelected` und `toggleAllSelected`. |
 | `useInputBuffer(run, blocked, { windowMs })` | Merkt während `blocked` die letzte Eingabe und holt sie einmal nach (Standard: höchstens 500 ms alt). Nie für doppeltes Absenden oder Folgenschweres. |
+| `useInputQueue(run, blocked, { max })` | Wie oben, aber jede Eingabe stellt sich an (Standard: höchstens 5) und läuft, sobald der Block endet. Liefert `push` und `queue` zum Anzeigen. |
 
 ### Ordner-Reiter, gleitende Markierung, Untermenü und Aufdecken
 
 | Baustein | Einsatz und Vertrag |
 |---|---|
-| `<Tabs variant="folder">` | Der aktive Reiter fließt mit 1-px-Kante ins Panel; dem Inhalt darunter die Klasse `tabs-panel` geben. Nur waagerecht. |
+| `<Tabs variant="folder">` | Der aktive Reiter fließt mit 1-px-Kante ins Panel und gleitet beim Wechsel mit; dem Inhalt darunter die Klasse `tabs-panel` geben. Nur waagerecht. |
 | `<Tabs slide>` | Die Markierung gleitet mit Position und Breite zum aktiven Reiter, bei „Bewegung reduzieren“ springt sie. Nur waagerecht. |
-| `ContextSubmenu` | Eintrag mit zweitem Menü im `ContextMenu`: `label`, `children`, `disabled`. Öffnet per Zeiger, Klick, Touch und Pfeil rechts, bleibt offen, solange der Zeiger darauf zuläuft. |
+| `ContextSubmenu` | Eintrag mit zweitem Menü im `ContextMenu`: `label`, `children`, `disabled`. Öffnet ein Button das Menü, ihn als `anchorRef` mitgeben, dann schließt der zweite Klick. Öffnet per Zeiger, Klick, Touch und Pfeil rechts, bleibt offen, solange der Zeiger darauf zuläuft. |
 | `.clip-reveal` / `@include clip-reveal($inset, $radius)` | Ein Bild in voller Breite öffnet sich beim Hineinscrollen per `clip-path`; der Text darunter springt nicht. Ohne Scroll-Animationen ist es einfach offen. |
 
 ### Halten, Wischen und Stapeln
