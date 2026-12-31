@@ -2,7 +2,7 @@ import type { Slide } from "./Carousel.js";
 export type SphereGalleryProps = {
     label: string;
     items: readonly Slide[];
-    /** dome: rows around a sphere. spiral: one endless looking coil, seen from the front. */
+    /** dome: rows around a sphere. spiral: an endless coil, seen from the front. */
     layout?: "dome" | "spiral";
     /** Turns by itself, in degrees per second. 0 rests. */
     speed?: number;

@@ -1,4 +1,4 @@
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef } from "react";
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useLayoutEffect, useRef } from "react";
 
 import { classes, reducedMotion } from "../motion.js";
 import type { Slide } from "./Carousel.js";
@@ -6,7 +6,7 @@ import type { Slide } from "./Carousel.js";
 export type SphereGalleryProps = {
   label: string;
   items: readonly Slide[];
-  /** dome: rows around a sphere. spiral: one endless looking coil, seen from the front. */
+  /** dome: rows around a sphere. spiral: an endless coil, seen from the front. */
   layout?: "dome" | "spiral";
   /** Turns by itself, in degrees per second. 0 rests. */
   speed?: number;
@@ -14,13 +14,29 @@ export type SphereGalleryProps = {
   className?: string;
 };
 
-/** Where item `at` sits: angle around the axis, tilt up or down, height. */
-const place = (layout: "dome" | "spiral", at: number, count: number): { turn: number; tilt: number; lift: number } => {
-  if (layout === "spiral") return { turn: at * 40, tilt: 0, lift: (at - (count - 1) / 2) * 14 };
+/** Degrees and px between two neighbours on the coil. */
+const COIL_TURN = 40;
+const COIL_LIFT = 14;
+
+/** Puts every item on the coil. It has no ends: what leaves at one side comes back, faded out, at the other. */
+const coil = (list: HTMLElement, angle: number): void => {
+  const count = list.children.length;
+  [...list.children].forEach((child, at) => {
+    const raw = at + angle / COIL_TURN;
+    const t = ((((raw + count / 2) % count) + count) % count) - count / 2;
+    const item = child as HTMLElement;
+    item.style.setProperty("--fx-at-turn", `${(t * COIL_TURN - angle).toFixed(2)}deg`);
+    item.style.setProperty("--fx-lift", `${(t * COIL_LIFT).toFixed(1)}px`);
+    item.style.opacity = Math.min(1, Math.max(0, count / 2 - Math.abs(t))).toFixed(2);
+  });
+};
+
+/** Where item `at` sits on the dome: angle around the axis, tilt up or down. The coil is placed frame by frame. */
+const place = (at: number, count: number): { turn: number; tilt: number } => {
   const rows = count > 12 ? 3 : count > 5 ? 2 : 1;
   const columns = Math.ceil(count / rows);
   const row = at % rows;
-  return { turn: (Math.floor(at / rows) * 360) / columns + (row % 2) * (180 / columns), tilt: (row - (rows - 1) / 2) * -32, lift: 0 };
+  return { turn: (Math.floor(at / rows) * 360) / columns + (row % 2) * (180 / columns), tilt: (row - (rows - 1) / 2) * -32 };
 };
 
 /** Items on a sphere or a coil that you spin by dragging, with momentum. Arrow keys step, focus turns to the item. */
@@ -34,7 +50,10 @@ export function SphereGallery({ label, items, layout = "dome", speed = 8, onSele
   const turnTo = (value: number): void => {
     angle.current = value;
     ring.current!.style.setProperty("--fx-turn", `${value.toFixed(2)}deg`);
+    if (layout === "spiral") coil(ring.current!, value);
   };
+
+  useLayoutEffect(() => turnTo(angle.current), [layout, items.length]);
 
   useEffect(() => {
     if (reducedMotion()) return undefined;
@@ -49,7 +68,7 @@ export function SphereGallery({ label, items, layout = "dome", speed = 8, onSele
       id = requestAnimationFrame(step);
     });
     return () => cancelAnimationFrame(id);
-  }, [speed]);
+  }, [speed, layout]);
 
   const move = (event: PointerEvent): void => {
     const state = drag.current;
@@ -72,7 +91,7 @@ export function SphereGallery({ label, items, layout = "dome", speed = 8, onSele
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
     velocity.current = 0;
-    turnTo(angle.current + (event.key === "ArrowRight" ? -1 : 1) * (360 / Math.max(1, items.length)));
+    turnTo(angle.current + (event.key === "ArrowRight" ? -1 : 1) * (layout === "spiral" ? COIL_TURN : 360 / Math.max(1, items.length)));
   };
 
   return (
@@ -98,9 +117,16 @@ export function SphereGallery({ label, items, layout = "dome", speed = 8, onSele
     >
       <ul ref={ring}>
         {items.map((item, at) => {
-          const { turn, tilt, lift } = place(layout, at, items.length);
+          const { turn, tilt } = place(at, items.length);
           return (
-            <li key={item.id} style={{ "--fx-at-turn": `${turn}deg`, "--fx-at-tilt": `${tilt}deg`, "--fx-lift": `${lift}px` } as CSSProperties}>
+            <li
+              key={item.id}
+              style={
+                layout === "spiral"
+                  ? undefined
+                  : ({ "--fx-at-turn": `${turn}deg`, "--fx-at-tilt": `${tilt}deg` } as CSSProperties)
+              }
+            >
               <button
                 type="button"
                 className="fx-plain"
@@ -108,7 +134,7 @@ export function SphereGallery({ label, items, layout = "dome", speed = 8, onSele
                 onFocus={(event) => {
                   if (!event.currentTarget.matches(":focus-visible")) return;
                   held.current = true;
-                  turnTo(-turn);
+                  turnTo(layout === "spiral" ? -at * COIL_TURN : -turn);
                 }}
                 onBlur={() => {
                   held.current = false;

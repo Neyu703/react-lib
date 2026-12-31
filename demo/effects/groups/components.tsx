@@ -123,6 +123,66 @@ const gem: fx.Mesh = {
   ]).flat(),
 };
 
+/** A textured cube as GLB bytes, built here so the page needs no model file. */
+function crate(): ArrayBuffer {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext("2d")!;
+  for (let at = 0; at < 16; at++) {
+    ctx.fillStyle = `hsl(${(at % 4) * 40 + Math.floor(at / 4) * 70} 70% 55%)`;
+    ctx.fillRect((at % 4) * 16, Math.floor(at / 4) * 16, 16, 16);
+  }
+  // Per side: its normal and the two directions across it
+  const sides = [
+    [[0, 0, 1], [1, 0, 0], [0, 1, 0]],
+    [[1, 0, 0], [0, 0, -1], [0, 1, 0]],
+    [[0, 0, -1], [-1, 0, 0], [0, 1, 0]],
+    [[-1, 0, 0], [0, 0, 1], [0, 1, 0]],
+    [[0, 1, 0], [1, 0, 0], [0, 0, -1]],
+    [[0, -1, 0], [1, 0, 0], [0, 0, 1]],
+  ];
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const;
+  const positions = sides.flatMap(([n, u, v]) => corners.flatMap(([a, b]) => [0, 1, 2].map((k) => n![k]! + a * u![k]! + b * v![k]!)));
+  const uvs = sides.flatMap(() => corners.flatMap(([a, b]) => [(a + 1) / 2, (1 - b) / 2]));
+  const indices = sides.flatMap((_, side) => [0, 1, 2, 0, 2, 3].map((corner) => side * 4 + corner));
+  const binary = new Uint8Array(positions.length * 4 + uvs.length * 4 + indices.length * 2);
+  binary.set(new Uint8Array(new Float32Array(positions).buffer), 0);
+  binary.set(new Uint8Array(new Float32Array(uvs).buffer), positions.length * 4);
+  binary.set(new Uint8Array(new Uint16Array(indices).buffer), (positions.length + uvs.length) * 4);
+  const json = new TextEncoder().encode(
+    JSON.stringify({
+      scenes: [{ nodes: [0] }],
+      nodes: [{ mesh: 0 }],
+      meshes: [{ primitives: [{ attributes: { POSITION: 0, TEXCOORD_0: 1 }, indices: 2, material: 0 }] }],
+      materials: [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }],
+      textures: [{ source: 0 }],
+      images: [{ uri: canvas.toDataURL() }],
+      buffers: [{}],
+      bufferViews: [{ buffer: 0 }, { buffer: 0, byteOffset: positions.length * 4 }, { buffer: 0, byteOffset: (positions.length + uvs.length) * 4 }],
+      accessors: [
+        { bufferView: 0, componentType: 5126, count: 24, type: "VEC3" },
+        { bufferView: 1, componentType: 5126, count: 24, type: "VEC2" },
+        { bufferView: 2, componentType: 5123, count: 36, type: "SCALAR" },
+      ],
+    }),
+  );
+  const pad = (4 - (json.length % 4)) % 4;
+  const length = json.length + pad;
+  const glb = new Uint8Array(28 + length + binary.length);
+  const view = new DataView(glb.buffer);
+  view.setUint32(0, 0x46546c67, true);
+  view.setUint32(4, 2, true);
+  view.setUint32(8, glb.length, true);
+  view.setUint32(12, length, true);
+  view.setUint32(16, 0x4e4f534a, true);
+  glb.fill(32, 20, 20 + length);
+  glb.set(json, 20);
+  view.setUint32(20 + length, binary.length, true);
+  view.setUint32(24 + length, 0x004e4942, true);
+  glb.set(binary, 28 + length);
+  return glb.buffer;
+}
+
 export const components: Group = {
   title: "Komponenten",
   blocks: [
@@ -209,12 +269,12 @@ export const components: Group = {
     carousel("depth", "Nachbarn stehen schräg dahinter."),
     carousel("ring", "Dreht sich als 3D-Karussell."),
     carousel("arc", "Auf einem Kreisbogen."),
-    carousel("morph", "Das nächste Bild wächst durch."),
+    carousel("morph", "Die Pixel schmelzen ins nächste Bild."),
     carousel("accordion", "Alle nebeneinander, eins breit."),
     { name: "SphereGallery dome", note: "Ziehen und loslassen, dreht nach.", render: () => <fx.SphereGallery label="Kuppel" items={many} /> },
     {
       name: "SphereGallery spiral",
-      note: "Eine Wendel.",
+      note: "Eine endlose Wendel.",
       render: () => <fx.SphereGallery label="Spirale" items={many} layout="spiral" speed={20} />,
     },
     { name: "DriftWall", note: "Spalten ziehen gegeneinander.", render: () => <fx.DriftWall label="Wand" items={many} /> },
@@ -236,10 +296,24 @@ export const components: Group = {
     { name: "AnimatedList", note: "Zeilen wachsen beim Scrollen herein.", render: () => <ListDemo /> },
     { name: "ModelViewer", note: "OBJ-Modell drehen, ohne 3D-Bibliothek.", render: () => <fx.ModelViewer label="Edelstein" model={gem} /> },
     {
+      name: "ModelViewer glTF",
+      note: "GLB-Würfel mit Textur.",
+      render: () => <fx.ModelViewer label="Würfel" model={crate()} />,
+    },
+    { name: "FlyingPosters", note: "Scrollen: die Blätter biegen sich im Fahrtwind.", render: () => <fx.FlyingPosters label="Poster" items={pictures} /> },
+    {
       name: "Lanyard",
-      note: "Anfassen und schwingen lassen.",
+      note: "Schwingen lassen, antippen dreht die Karte um.",
       render: () => (
-        <fx.Lanyard label="Ausweis">
+        <fx.Lanyard
+          label="Ausweis"
+          back={
+            <>
+              <strong>KTE</strong>
+              <small>Fachinformatiker AE</small>
+            </>
+          }
+        >
           <span className="avatar" style={{ background: picture(200) }} />
           <strong>Neyu</strong>
         </fx.Lanyard>

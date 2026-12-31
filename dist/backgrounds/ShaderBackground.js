@@ -6,7 +6,7 @@ import { sceneOf } from "./scenes.js";
  * An animated WebGL2 background that fills its parent. Decorative only: hidden from assistive
  * technology, takes no clicks, and stands still with reduced motion.
  */
-export function ShaderBackground({ scene, colors, speed = 1, fps = 30, renderScale = 0.75, paused = false, intensity = 1, variant, interactive = true, className, onError, }) {
+export function ShaderBackground({ scene, colors, speed = 1, fps = 30, renderScale = 0.75, paused = false, intensity = 1, variant, interactive = true, image, className, onError, }) {
     const box = useRef(null);
     const renderer = useRef(null);
     const settings = {
@@ -18,6 +18,7 @@ export function ShaderBackground({ scene, colors, speed = 1, fps = 30, renderSca
         intensity,
         variant: Math.max(0, sceneOf(scene).variants?.indexOf(variant ?? "") ?? 0),
         interactive,
+        image,
     };
     const latest = useRef({ settings, onError });
     latest.current = { settings, onError };
@@ -46,6 +47,6 @@ export function ShaderBackground({ scene, colors, speed = 1, fps = 30, renderSca
     const [base, accent, secondary] = settings.colors;
     useEffect(() => {
         renderer.current?.update(latest.current.settings);
-    }, [base, accent, secondary, speed, fps, renderScale, paused, intensity, settings.variant, interactive]);
+    }, [base, accent, secondary, speed, fps, renderScale, paused, intensity, settings.variant, interactive, image]);
     return (_jsx("div", { ref: box, className: className, "aria-hidden": "true", style: { width: "100%", height: "100%", overflow: "hidden", pointerEvents: "none" } }));
 }

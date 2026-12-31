@@ -20,6 +20,11 @@ function fakeGl(linked = true) {
     uniform2f: vi.fn(),
     uniform3f: vi.fn(),
     drawArrays: vi.fn(),
+    createTexture: () => ({}),
+    bindTexture: vi.fn(),
+    pixelStorei: vi.fn(),
+    texImage2D: vi.fn(),
+    texParameteri: vi.fn(),
     viewport: vi.fn(),
     getExtension: (): { loseContext: () => void } | null => ({ loseContext: lose }),
   };
@@ -260,5 +265,79 @@ describe("ShaderBackground", () => {
     expect(onError.mock.calls[1]![0].message).toContain("broken");
     view.unmount();
     expect(() => render(<ShaderBackground scene="silk" />)).not.toThrow();
+  });
+});
+
+describe("presses and pictures", () => {
+  const press = (x: number, y: number) =>
+    window.dispatchEvent(new MouseEvent("pointerdown", { clientX: x, clientY: y }));
+
+  it("remembers the last four presses inside the box and lets them age", () => {
+    render(<ShaderBackground scene="dither" variant="blast" fps={60} />);
+    const { gl } = context!;
+    press(500, 10);
+    step(1000);
+    expect(last(gl.uniform3f, "uClick0")![3]).toBeGreaterThan(900);
+    for (const x of [20, 40, 60, 80, 100]) press(x, 50);
+    step(1100);
+    expect(last(gl.uniform3f, "uClick0")!.slice(1, 3)).toEqual([0.5, 0.75]);
+    expect(last(gl.uniform3f, "uClick1")![3]).toBeCloseTo(0.1);
+    step(1200);
+    expect(last(gl.uniform3f, "uClick1")![3]).toBeCloseTo(0.2);
+  });
+
+  it("speeds up while pressed and eases back after release", () => {
+    render(<ShaderBackground scene="hyperspeed" />);
+    const { gl } = context!;
+    const value = (name: string) => last(gl.uniform1f, name)![1] as number;
+    press(10, 10);
+    step(1000);
+    step(1100);
+    const held = value("uPress");
+    expect(held).toBeGreaterThan(0);
+    expect(value("uTravel")).toBeGreaterThan(value("uTime"));
+    window.dispatchEvent(new Event("pointerup"));
+    step(1200);
+    expect(value("uPress")).toBeLessThan(held);
+    window.dispatchEvent(new Event("pointercancel"));
+  });
+
+  it("ignores presses when not interactive and stands still with reduced motion", () => {
+    motion.matches = true;
+    render(<ShaderBackground scene="hyperspeed" interactive={false} />);
+    press(10, 10);
+    expect(last(context!.gl.uniform1f, "uTravel")![1]).toBe(12);
+    expect(last(context!.gl.uniform3f, "uClick0")![3]).toBe(1000);
+  });
+
+  it("loads the picture, forgets a stale one and uploads it again after a lost context", () => {
+    const images: { onload?: () => void; src?: string; width: number; height: number }[] = [];
+    vi.stubGlobal(
+      "Image",
+      class {
+        width = 400;
+        height = 200;
+        constructor() {
+          images.push(this);
+        }
+      },
+    );
+    const view = render(<ShaderBackground scene="grid" image="a.png" />);
+    const { gl } = context!;
+    const has = () => last(gl.uniform1f, "uHasImage")![1];
+    expect(has()).toBe(0);
+    view.rerender(<ShaderBackground scene="grid" image="b.png" />);
+    images[0]!.onload!();
+    expect(gl.texImage2D).not.toHaveBeenCalled();
+    images[1]!.onload!();
+    expect([has(), last(gl.uniform1f, "uImageAspect")![1]]).toEqual([1, 2]);
+    const canvas = view.container.querySelector("canvas") as HTMLCanvasElement;
+    canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+    images[1]!.onload!();
+    expect(gl.texImage2D).toHaveBeenCalledTimes(1);
+    canvas.dispatchEvent(new Event("webglcontextrestored"));
+    expect(gl.texImage2D).toHaveBeenCalledTimes(2);
+    view.rerender(<ShaderBackground scene="grid" />);
+    expect(has()).toBe(0);
   });
 });

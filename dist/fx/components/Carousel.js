@@ -1,6 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { classes, reducedMotion } from "../motion.js";
+import { useWarp } from "./useWarp.js";
 /** Pointer travel that counts as one slide, in px. */
 const SWIPE_PX = 120;
 /** Shortest way from the current position to a slide, going round. */
@@ -19,6 +20,10 @@ export function Carousel({ label, slides, variant = "slide", autoPlay, onChange,
     const before = useRef(new Map());
     const count = slides.length;
     const active = count ? ((position % count) + count) % count : 0;
+    const warp = `fx-warp-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
+    const view = useRef(null);
+    const map = useRef(null);
+    useWarp(variant === "morph", warp, position, drag, view, map);
     const go = (next) => {
         if (count < 2 || next === position)
             return;
@@ -63,7 +68,7 @@ export function Carousel({ label, slides, variant = "slide", autoPlay, onChange,
         event.preventDefault();
         go(position + (event.key === "ArrowRight" ? 1 : -1));
     };
-    return (_jsxs("div", { className: classes("fx-carousel", `fx-carousel-${variant}`, drag !== 0 && "fx-dragging", className), role: "group", "aria-roledescription": "carousel", "aria-label": label, onKeyDown: keys, onPointerEnter: () => setResting(true), onPointerLeave: () => setResting(false), onFocus: () => setResting(true), onBlur: () => setResting(false), children: [_jsx("div", { className: "fx-carousel-view", tabIndex: 0, onPointerDown: down, onPointerMove: move, onPointerUp: () => end(true), onPointerCancel: () => end(false), children: _jsx("ul", { className: "fx-carousel-track", style: { "--fx-turn": position - drag, "--fx-count": count }, children: slides.map((slide, at) => {
+    return (_jsxs("div", { className: classes("fx-carousel", `fx-carousel-${variant}`, drag !== 0 && "fx-dragging", className), role: "group", "aria-roledescription": "carousel", "aria-label": label, onKeyDown: keys, onPointerEnter: () => setResting(true), onPointerLeave: () => setResting(false), onFocus: () => setResting(true), onBlur: () => setResting(false), children: [variant === "morph" ? (_jsx("svg", { className: "fx-carousel-filter", width: "0", height: "0", "aria-hidden": "true", children: _jsxs("filter", { id: warp, x: "-10%", y: "-10%", width: "120%", height: "120%", children: [_jsx("feTurbulence", { type: "fractalNoise", baseFrequency: "0.008 0.02", numOctaves: "2", seed: "4", result: "noise" }), _jsx("feDisplacementMap", { ref: map, in: "SourceGraphic", in2: "noise", scale: "0", xChannelSelector: "R", yChannelSelector: "G" })] }) })) : null, _jsx("div", { ref: view, className: "fx-carousel-view", tabIndex: 0, onPointerDown: down, onPointerMove: move, onPointerUp: () => end(true), onPointerCancel: () => end(false), children: _jsx("ul", { className: "fx-carousel-track", style: { "--fx-turn": position - drag, "--fx-count": count }, children: slides.map((slide, at) => {
                         const offset = around(at - active, count) + drag;
                         // A slide that changes sides must not fly across the others
                         const jumps = Math.abs(offset - (before.current.get(slide.id) ?? offset)) > 1.5;

@@ -52,6 +52,14 @@ void main() {
     color += uAccent * beam * (0.25 + lines * 0.9);
   }
   color += uAccent * near * lines * 0.35;
+  if (uHasImage > 0.5) {
+    // cover the box with the picture, then let single cells slip away from the pointer
+    vec2 shown = p - away * near * (look == 3 ? 0.0 : 0.12) - away * near * 0.4 * (hash(floor(q)) - 0.5);
+    vec2 size = vec2(max(aspect, uImageAspect), max(1.0, aspect / uImageAspect));
+    vec2 at = (shown - 0.5 * vec2(aspect, 1.0)) / size + 0.5;
+    vec3 photo = vec3(texture(uImage, at + vec2(near * 0.006, 0.0)).r, texture(uImage, at).g, texture(uImage, at - vec2(near * 0.006, 0.0)).b);
+    color = photo + uSecondary * lines * (0.05 + near * 0.3);
+  }
   fragColor = vec4(color, 1.0);
 }
 `;
