@@ -1,0 +1,29 @@
+.cover-glow {
+  position: relative;
+  display: inline-grid;
+  max-width: 100%;
+  isolation: isolate;
+
+  > * {
+    grid-area: 1 / 1;
+    max-width: 100%;
+  }
+}
+
+.cover-glow-light {
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: 1.04;
+  filter: blur(var(--cover-glow-blur, 32px)) saturate(160%);
+  opacity: var(--cover-glow-opacity, 0.7);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .cover-glow-light {
+    display: none;
+  }
+}

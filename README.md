@@ -12,6 +12,7 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 | Layout und Navigation | `Sidebar`, `Collapsible`, `Tabs` (Modul, auch als Ordner-Reiter), `ContextSubmenu`, SCSS `clip-reveal` → [Aktionen](#aktionen-und-anzeige), [Tabs](#tabs-und-auswahl-speichern) |
 | Eingabe und Auswahl | `SearchField`, `Stepper`, `SelectionCheckbox`/`BulkBar` (+ `selectionState`, `toggleSelected`, `toggleAllSelected`), `Select`, `Segmented`, `PreviewSelect`, `Float` (schwebendes Label), `ColorField` (Modul) → [Auswahl](#auswahl-suche-und-feldbeschriftung), [Farbauswahl](#farbauswahl) |
 | Datum und Zeit | `DateField`, `WeekField`, `TimeField`, `CalendarPopover`, `Wheel`; Helfer `formatDate`, `formatShort`, `nextMonday`, `weeksBetween`, `firstOfMonth`, `firstOfQuarter`, `isoWeekOf`, `mondayOf`, `addDays`, `toIso`/`parseIso`, `MONTH_NAMES`, `WEEKDAY_NAMES` → [Datum](#datum-kalenderwoche-und-uhrzeit) |
+| Flächen und Effekte | `CoverGlow`, SCSS `glass`, `texture-grain`, `texture-dither`, `texture-ascii`, `gradient-wash` (auch als Klassen) |
 | Pixelbild-Effekte | `EffectImage`, `RARITY_TIERS` (20 Seltenheiten), `MODIFIER_EFFECTS` (12 Muster), `shades` → [Pixelbild-Effekte](#pixelbild-effekte) |
 | Overlays | `Float`, `ContextMenu`, `CalendarPopover`, `Modal`/`DialogFrame` (Modul `dialogs`), `ConfirmView` (Modul `confirm`) |
 | Hooks | `useDismiss` (Außenklick/Escape), `useFocusScope`, `useInterval`, `useNow`, `useShortcut` (`"Mod+S"`), `useStickToEnd`, `useStoredState` (+ `readStored`/`writeStored`, JSON in `localStorage`), `useFlip`, `useOptimistic`, `useInputBuffer`, `useSystemDark` (Modul `theme`), `useAuth`, `useServerLifeline` → [Hilfsfunktionen](#hilfsfunktionen-hooks-und-store) |
@@ -287,6 +288,15 @@ export function StoreList({ busy, stores }: { busy: boolean; stores: string[] })
 | `HoldButton` | Für Folgenschweres: `onConfirm` erst nach `durationMs` (1200) Halten, Loslassen bricht ab. Ein kurzer Klick zeigt stattdessen einen eigenen Bestätigen-Button. |
 | `SwipeRow` | Listenzeile, deren `actions` beim Wischen erscheinen und einrasten; dieselben Aktionen öffnet der Knopf „⋯“, Escape schließt. |
 | `StackList` | Sortierbare Liste: `items`, `selected`, `onSelectedChange`, `onReorder`. Gewählte Zeilen ziehen als Stapel mit Zähler; ohne Ziehen per Alt+Pfeil am Griff oder über „Nach oben/unten“. |
+
+### Flächen, Cover-Schein und Theme-Wechsel
+
+| Baustein | Einsatz und Vertrag |
+|---|---|
+| `.glass` / `@include glass` | Milchglas nur für schwebende Navigation und Popover; deckend ohne `backdrop-filter`, bei reduzierter Transparenz oder mehr Kontrast. |
+| `.texture-grain`, `.texture-dither`, `.texture-ascii`, `.gradient-wash` | Deko hinter dem Inhalt in der Markenfarbe `--tint`, zur Textseite hin ausgeblendet (Korn ausgenommen). Mixins gleichen Namens in `scss/mixins`. |
+| `CoverGlow` | Schein aus dem Cover selbst: `src` (Cover oder Video-Poster) und das Bild oder Video als Kind. Nur für Cover und Video. |
+| `ThemeToggle` | Das neue Theme breitet sich kreisförmig vom Schalter aus (View Transitions); sonst wechselt es sofort. |
 
 ## Redux und App-Handler
 

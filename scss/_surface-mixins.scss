@@ -1,0 +1,109 @@
+// Mixins for surfaces and effects, no CSS of their own (the classes are in _surfaces.scss).
+
+// Frosted glass for floating navigation and popovers only; never one light surface on top of another.
+// The text colour stays the strong label colour, and without backdrop-filter or with reduced transparency the surface is solid.
+@mixin glass($opacity: 72%, $blur: 20px) {
+  background: var(--bg-card);
+  color: var(--label);
+  border: 1px solid color-mix(in srgb, #fff 40%, var(--separator));
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: color-mix(in srgb, var(--bg-card) #{$opacity}, transparent);
+    -webkit-backdrop-filter: blur(#{$blur}) saturate(180%);
+    backdrop-filter: blur(#{$blur}) saturate(180%);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    border-color: color-mix(in srgb, #fff 14%, transparent);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background: var(--bg-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+// A picture that lies at full width from the start and only opens up while it scrolls in: clip-path does not move
+// or resize anything, so the text below never jumps. Without scroll-driven animations or with reduced motion the
+// picture is simply open. Put nothing important near its edges.
+@mixin clip-reveal($inset: 10% 16%, $radius: 36px) {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: clip-reveal linear both;
+      // after the shorthand, which resets both
+      animation-timeline: view();
+      animation-range: entry 35% cover 50%;
+
+      --clip-reveal-inset: #{$inset};
+      --clip-reveal-radius: #{$radius};
+    }
+  }
+}
+
+// Decoration behind content: grain, dither, ASCII and a wash in the brand colour (--tint).
+// Each paints a ::before below the element's content and fades out towards the start edge, where the text sits.
+@mixin texture-layer($fade: true) {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+
+    @if $fade {
+      -webkit-mask-image: linear-gradient(to right, transparent 25%, #000);
+      mask-image: linear-gradient(to right, transparent 25%, #000);
+    }
+
+    @content;
+  }
+
+  @media (prefers-contrast: more) {
+    &::before {
+      display: none;
+    }
+  }
+}
+
+@mixin texture-grain($strength: 0.14) {
+  @include texture-layer($fade: false) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23g)'/%3E%3C/svg%3E");
+    opacity: #{$strength};
+    mix-blend-mode: overlay;
+  }
+}
+
+@mixin texture-dither($colour: var(--tint), $size: 4px) {
+  @include texture-layer {
+    background-image: repeating-conic-gradient(#{$colour} 0 25%, transparent 0 50%);
+    background-size: #{$size} #{$size};
+    opacity: 0.35;
+  }
+}
+
+// The characters are a mask, so they take the colour of the token
+@mixin texture-ascii($colour: var(--tint)) {
+  @include texture-layer($fade: false) {
+    background: #{$colour};
+    opacity: 0.28;
+    -webkit-mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='64' font-family='monospace' font-size='12'%3E%3Ctext x='2' y='12'%3E.:-=+*%23%3C/text%3E%3Ctext x='20' y='28'%3E+:. -*%3C/text%3E%3Ctext x='6' y='44'%3E%23*=:..+%3C/text%3E%3Ctext x='30' y='60'%3E-.=%23:%3C/text%3E%3C/svg%3E") repeat,
+      linear-gradient(to right, transparent 25%, #000);
+    -webkit-mask-composite: source-in;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='64' font-family='monospace' font-size='12'%3E%3Ctext x='2' y='12'%3E.:-=+*%23%3C/text%3E%3Ctext x='20' y='28'%3E+:. -*%3C/text%3E%3Ctext x='6' y='44'%3E%23*=:..+%3C/text%3E%3Ctext x='30' y='60'%3E-.=%23:%3C/text%3E%3C/svg%3E") repeat,
+      linear-gradient(to right, transparent 25%, #000);
+    mask-composite: intersect;
+  }
+}
+
+@mixin gradient-wash($colour: var(--tint)) {
+  background-image:
+    radial-gradient(120% 140% at 100% 0, color-mix(in srgb, #{$colour} 28%, transparent), transparent 62%),
+    linear-gradient(200deg, color-mix(in srgb, #{$colour} 12%, transparent), transparent 55%);
+}
