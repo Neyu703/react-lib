@@ -746,7 +746,3 @@ pnpm pack
 Der Build erzeugt JavaScript, Deklarationen und CSS in `dist`. Die Lib verlangt 100 % für Statements, Branches, Functions und Lines. Vor einem neuen Tag die Paketversion, `dist` und den Inhalt des gepackten Archivs prüfen. Apps referenzieren den veröffentlichten Git-Tag mit aktualisiertem Lockfile.
 
 Bei einer öffentlichen API-Änderung das passende Beispiel und die Tabelle in dieser README im selben Diff mitpflegen. Beispiele gegen den dokumentierten Tag prüfen. Änderungen an Zuständigkeiten und Datenflüssen gehören in die [Architekturdoku](docs/architecture.md).
-
-## Öffentlicher Spiegel
-
-`pnpm publish:public <Checkout von react-lib-public> --push` baut die Lib und legt nur den eigenen, gebauten Code im Spiegel ab (Commit, Tag `vX.Y.Z`). Code aus `vendor/` darf nie dorthin, das Skript bricht sonst ab. Öffentliche Projekte pinnen `github:Neyu703/react-lib-public#vX.Y.Z`.
