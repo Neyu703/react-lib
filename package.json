@@ -56,7 +56,8 @@
     "build:messages": "tsc --project tsconfig.messages.json && sass --no-source-map --style=expanded scss/messages.scss:dist/messages.css",
     "typecheck": "tsc --project tsconfig.json --noEmit",
     "test": "vitest run --coverage",
-    "build:i18n": "tsc --project tsconfig.i18n.json"
+    "build:i18n": "tsc --project tsconfig.i18n.json",
+    "publish:public": "pnpm build && node --experimental-strip-types scripts/public/cli.ts"
   },
   "peerDependencies": {
     "@reduxjs/toolkit": "^2.0.0",
