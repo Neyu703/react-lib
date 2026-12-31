@@ -62,8 +62,9 @@ export function Lanyard({ label, children, length = 90, className }: LanyardProp
     const s = state.current;
     const x = Math.max(-110, Math.min(110, event.clientX - grip.current.x));
     const y = Math.max(-40, Math.min(70, event.clientY - grip.current.y));
-    s.vx = (x - s.x) * 30;
-    s.vy = (y - s.y) * 30;
+    // Capped, or one jerky move would fling the badge around for ages
+    s.vx = Math.max(-900, Math.min(900, (x - s.x) * 30));
+    s.vy = Math.max(-900, Math.min(900, (y - s.y) * 30));
     s.x = x;
     s.y = y;
     draw();
