@@ -10,9 +10,13 @@ export type ShaderBackgroundProps = {
   fps?: number;
   renderScale?: number;
   paused?: boolean;
+  /** How strongly the scene stands out from its ground, 0 to 1. */
+  intensity?: number;
+  /** One of the scene's `variants`; unknown names draw the first one. */
+  variant?: string;
   interactive?: boolean;
   className?: string;
-  /** Without WebGL2 or with a broken driver the box stays empty and this is told why. */
+  /** Without WebGL2 or with a broken driver a still gradient stands in and this is told why. */
   onError?: (error: Error) => void;
 };
 
@@ -27,6 +31,8 @@ export function ShaderBackground({
   fps = 30,
   renderScale = 0.75,
   paused = false,
+  intensity = 1,
+  variant,
   interactive = true,
   className,
   onError,
@@ -39,6 +45,8 @@ export function ShaderBackground({
     fps,
     renderScale,
     paused,
+    intensity,
+    variant: Math.max(0, sceneOf(scene).variants?.indexOf(variant ?? "") ?? 0),
     interactive,
   };
   const latest = useRef({ settings, onError });
@@ -54,19 +62,22 @@ export function ShaderBackground({
       renderer.current = createRenderer(canvas, sceneOf(scene).fragment, latest.current.settings);
     } catch (error) {
       canvas.remove();
+      const [ground, first, second] = latest.current.settings.colors;
+      host.style.background = `radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, ${first} 30%, transparent), transparent 70%), radial-gradient(100% 80% at 90% 100%, color-mix(in srgb, ${second} 26%, transparent), transparent 70%), ${ground}`;
       latest.current.onError?.(error as Error);
     }
     return () => {
       renderer.current?.destroy();
       renderer.current = null;
       canvas.remove();
+      host.style.background = "";
     };
   }, [scene]);
 
   const [base, accent, secondary] = settings.colors;
   useEffect(() => {
     renderer.current?.update(latest.current.settings);
-  }, [base, accent, secondary, speed, fps, renderScale, paused, interactive]);
+  }, [base, accent, secondary, speed, fps, renderScale, paused, intensity, settings.variant, interactive]);
 
   return (
     <div

@@ -1,5 +1,14 @@
 /** Original fragment shaders. Every scene gets the same uniforms and three colours. */
 
+import { HEADER } from "./glsl.js";
+import { FLUID_SCENES } from "./scenes/fluid.js";
+import { GRADIENT_SCENES } from "./scenes/gradients.js";
+import { GRID_SCENES } from "./scenes/grids.js";
+import { LIGHT_SCENES } from "./scenes/light.js";
+import { LINE_SCENES } from "./scenes/lines.js";
+import { RETRO_SCENES } from "./scenes/retro.js";
+import { SPACE_SCENES } from "./scenes/space.js";
+
 export type SceneId =
   | "horizon"
   | "aurora"
@@ -15,7 +24,36 @@ export type SceneId =
   | "crystal"
   | "deepsea"
   | "galaxy"
-  | "ripples";
+  | "ripples"
+  | "mesh"
+  | "veil"
+  | "blinds"
+  | "plasma"
+  | "dots"
+  | "grid"
+  | "tiles"
+  | "beams"
+  | "pillar"
+  | "lightning"
+  | "radar"
+  | "prism"
+  | "particles"
+  | "orb"
+  | "bubbles"
+  | "terminal"
+  | "dither"
+  | "crt"
+  | "hyperspeed"
+  | "swirl"
+  | "heat"
+  | "metal"
+  | "ferro"
+  | "ink"
+  | "waves"
+  | "patterns"
+  | "spiral"
+  | "needles"
+  | "threads";
 
 /** Ground, accent and second accent as `#rrggbb`. */
 export type SceneColors = readonly [base: string, accent: string, secondary: string];
@@ -25,47 +63,9 @@ export type Scene = {
   readonly label: string;
   readonly colors: SceneColors;
   readonly fragment: string;
+  /** Looks of the same shader, the first one is the default. */
+  readonly variants?: readonly string[];
 };
-
-const HEADER = `#version 300 es
-precision highp float;
-
-uniform vec2 uResolution;
-uniform float uTime;
-uniform vec2 uPointer;
-uniform vec3 uBase;
-uniform vec3 uAccent;
-uniform vec3 uSecondary;
-
-out vec4 fragColor;
-
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
-    f.y);
-}
-
-float fbm(vec2 p) {
-  float value = 0.0;
-  float amplitude = 0.5;
-  for (int i = 0; i < 4; i++) {
-    value += amplitude * noise(p);
-    p *= 2.03;
-    amplitude *= 0.5;
-  }
-  return value;
-}
-`;
 
 // Perspective grid under a slit sun; the sun leans towards the pointer.
 const HORIZON = `${HEADER}
@@ -514,6 +514,13 @@ export const SCENES: readonly Scene[] = [
   { id: "deepsea", label: "Tiefsee", colors: ["#031018", "#0a7ea4", "#5ce1ff"], fragment: DEEPSEA },
   { id: "galaxy", label: "Galaxie", colors: ["#08060f", "#ff7edb", "#6c8cff"], fragment: GALAXY },
   { id: "ripples", label: "Wellen", colors: ["#081418", "#00e5ff", "#6bb4ff"], fragment: RIPPLES },
+  ...GRADIENT_SCENES,
+  ...GRID_SCENES,
+  ...LIGHT_SCENES,
+  ...SPACE_SCENES,
+  ...RETRO_SCENES,
+  ...FLUID_SCENES,
+  ...LINE_SCENES,
 ];
 
 export function sceneOf(id: SceneId): Scene {
