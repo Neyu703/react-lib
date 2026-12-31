@@ -77,6 +77,15 @@ export const text: Group = {
         </strong>
       ),
     },
+    {
+      name: "ShuffleText",
+      note: "Buchstaben schieben sich einzeln ein, bei Hover erneut.",
+      render: () => (
+        <strong className="huge">
+          <fx.ShuffleText text="NEU GEMISCHT" replayOnHover />
+        </strong>
+      ),
+    },
     { name: "SplitFlap", note: "Klapptafel.", render: () => <Board /> },
     {
       name: "ShimmerText",
