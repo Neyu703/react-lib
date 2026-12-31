@@ -65,3 +65,4 @@ export { SwipeRow, type SwipeAction, type SwipeRowProps } from './SwipeRow.js';
 export { StackList, type StackItem, type StackListProps, type StackListTexts } from './StackList.js';
 export { moveBlock, shiftBlock } from './stackOrder.js';
 export { CoverGlow, type CoverGlowProps } from './CoverGlow.js';
+export { morphDialog } from './morphDialog.js';
