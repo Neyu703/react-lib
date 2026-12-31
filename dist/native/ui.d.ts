@@ -44,6 +44,13 @@ export interface NativeTexts {
     close: string;
     clearSearch: string;
     undo: string;
+    loading: string;
+    /** The buttons of a `Stepper`. */
+    less: string;
+    more: string;
+    /** The title row of a `Collapsible` without a plain text. */
+    fold: string;
+    clearSelection: string;
 }
 export interface NativeUi {
     /** Pass the same object until a colour changes: styles are built once per object. */
@@ -55,7 +62,9 @@ export interface NativeUi {
     texts: NativeTexts;
 }
 /** Hands the app's look to all native parts, at the start and again whenever it changes. Names left out keep their value. */
-export declare function configureNativeUi(next: Partial<NativeUi>): void;
+export declare function configureNativeUi({ texts, ...next }: Partial<Omit<NativeUi, "texts">> & {
+    texts?: Partial<NativeTexts>;
+}): void;
 /** The look the app has set with `configureNativeUi`, for own parts that belong with the lib's. */
 export declare const useNativeUi: () => NativeUi;
 /**

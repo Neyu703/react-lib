@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useReactLibSelector } from "../../core/hooks.js";
-import { useNow } from "../../useNow.js";
+import { useNow } from "../../shared/useNow.js";
 /** Names the newest running task with its seconds and how many others run; renders nothing while no task runs. */
 export function ActivityIndicator() {
     const tasks = useReactLibSelector((state) => state.activity.tasks);

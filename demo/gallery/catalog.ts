@@ -64,7 +64,8 @@ export const CATALOG: Category[] = [
       entry("WizardSteps", "Schrittanzeige.", "WizardSteps"),
       entry("SwipeRow", "Zeile mit Aktionen per Wischen.", "SwipeRow"),
       entry("List", "Einstellungen in Gruppen: Zeilen, Werte, Schalter.", "ListGroup ListRow SwitchRow"),
-      entry("StackList", "Sortierbare Liste, mehrere Zeilen ziehen als Stapel.", "StackList moveBlock shiftBlock"),
+      entry("StackList", "Sortierbare Liste, mehrere Zeilen ziehen als Stapel.", "StackList"),
+      entry("Reihenfolge", "Verschiebt Zeilen als Block, ohne Oberfläche.", "moveBlock shiftBlock"),
     ],
   },
   {
@@ -78,7 +79,8 @@ export const CATALOG: Category[] = [
       entry("Sparkline", "Kleine Verlaufslinie ohne Achsen.", "Sparkline"),
       entry("Spinner", "Dreht, solange etwas läuft.", "Spinner"),
       entry("ProgressBar", "Fortschritt mit oder ohne Prozent.", "ProgressBar"),
-      entry("Skeleton", "Platzhalter in der Form des Inhalts.", "Skeleton SkeletonLines SkeletonGrid Ghost Loading"),
+      entry("Skeleton", "Platzhalter in der Form des Inhalts.", "Skeleton SkeletonLines SkeletonGrid Loading"),
+      entry("Ghost", "Platzhalter genau in der Größe des echten Inhalts.", "Ghost"),
       entry("EffectImage", "Ein Pixelbild in Seltenheiten umfärben.", "EffectImage RARITY_TIERS MODIFIER_EFFECTS shades"),
       entry("CoverGlow", "Schein aus dem Cover.", "CoverGlow"),
       entry("GlassSurface", "Glasscheibe.", "GlassSurface"),
@@ -121,7 +123,8 @@ export const CATALOG: Category[] = [
     title: "Hooks, Store und HTTP",
     entries: [
       entry("Interaktion", "Schließen, Fokus, Tastenkürzel, Scrollen.", "useDismiss useFocusScope useShortcut matchesShortcut useStickToEnd"),
-      entry("Zeit und Zustand", "Uhr, Intervall, Speicher, Eingabepuffer.", "useInterval useNow useStoredState readStored writeStored useInputBuffer useInputQueue useOptimistic useFlip motionMs"),
+      entry("Zeit und Eingaben", "Uhr, Intervall, Eingabepuffer.", "useInterval useNow useInputBuffer useInputQueue"),
+      entry("Zustand und Bewegung", "Browser-Speicher, sofortige Rückmeldung, gleitende Listen.", "useStoredState readStored writeStored useOptimistic useFlip motionMs"),
       entry("Store", "Den Lib-Store in die App hängen.", "createAppStore createAppHooks createReactLibReducers reactLibReducer REACT_LIB_STATE_KEY ALL_REACT_LIB_MODULES selectReactLib useReactLibDispatch useReactLibSelector useReactLibStore useReactLibThunk configureReactLib reactLibHandlers"),
       entry("HTTP", "JSON-Client lokaler Programme.", "createApiClient ApiError errorMessage readLaunchToken DEFAULT_API_TEXTS"),
       entry("Server-Verbindung", "Merkt, ob der lokale Server noch lebt.", "useServerLifeline reportWindowClosed"),
@@ -132,7 +135,7 @@ export const CATALOG: Category[] = [
     entries: [
       entry("NativeUi", "Farben, Icons und Abstände der App an die Bausteine geben.", "configureNativeUi useNativeUi nativeStyles", "/native"),
       entry("Field", "Rahmen eines Textfelds, der den Fokusring mit seinen Knöpfen teilt.", "Field", "/native"),
-      entry("Bewegung", "Druckgefühl, Ein- und Ausblenden, weniger Bewegung.", "withFeedback withTint usePresence useReducedMotion", "/native"),
+      entry("Bewegung", "Druckgefühl, Ein- und Ausblenden, weniger Bewegung.", "Fold withFeedback withTint usePresence useReducedMotion", "/native"),
       entry("nativeColors", "Eine Palette der Lib als Farben für Native.", "nativeColors", "/native/palettes"),
     ],
   },

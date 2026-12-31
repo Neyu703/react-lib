@@ -1,16 +1,9 @@
-import type { MouseEvent, ReactNode } from "react";
-type Props = {
-    collapsed: boolean;
-    onToggle: () => void;
-    /** Shown beside the arrow while the card is collapsed. */
-    title: ReactNode;
-    id?: string;
+import type { MouseEvent } from "react";
+import type { CollapsibleContract } from "./shared/contracts.js";
+type Props = CollapsibleContract & {
     className?: string;
-    /** Name of the arrow button. */
-    toggleLabel?: string;
     onMouseOver?: (event: MouseEvent) => void;
     onMouseOut?: (event: MouseEvent) => void;
-    children: ReactNode;
 };
 /**
  * A card that folds shut: the content closes over its row height, only the title and the arrow button stay.

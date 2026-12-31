@@ -1,5 +1,5 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { formatDuration } from "../../format.js";
+import { formatDuration } from "../../shared/format.js";
 const STEP_ICONS = {
     pending: "○",
     running: "◔",

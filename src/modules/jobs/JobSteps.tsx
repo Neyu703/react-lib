@@ -1,4 +1,4 @@
-import { formatDuration } from "../../format.js";
+import { formatDuration } from "../../shared/format.js";
 import type { JobStep } from "./types.js";
 
 const STEP_ICONS: Record<JobStep["status"], string> = {

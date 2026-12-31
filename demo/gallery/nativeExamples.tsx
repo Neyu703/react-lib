@@ -21,6 +21,8 @@ function Live<T>({ start, children }: { start: T; children: (value: T, set: (nex
   return <>{children(value, set)}</>;
 }
 
+// A component, as an example itself is called conditionally and may use no hook.
+const Label = ({ children }: { children: string }) => <Text style={{ color: native.useNativeUi().colors.label }}>{children}</Text>;
 const nothing = (): void => undefined;
 const row = (children: ReactNode): ReactNode => <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{children}</View>;
 
@@ -122,5 +124,80 @@ export const NATIVE_EXAMPLES: Record<string, () => ReactNode> = {
       )}
     </Live>
   ),
-  NativeUi: () => <Text style={{ color: native.useNativeUi().colors.label }}>Farben, Icons und Abstand der App</Text>,
+  StatusPill: () =>
+    row(
+      <>
+        <native.StatusPill tone="ok">Läuft</native.StatusPill>
+        <native.StatusPill tone="warn">Langsam</native.StatusPill>
+        <native.StatusPill tone="fail">Fehler</native.StatusPill>
+        <native.StatusPill tone="neutral">Aus</native.StatusPill>
+      </>,
+    ),
+  Spinner: () =>
+    row(
+      <>
+        <native.Spinner />
+        <native.Spinner small />
+      </>,
+    ),
+  Skeleton: () => (
+    <View style={{ gap: 16 }}>
+      <native.Skeleton width={40} circle />
+      <native.Loading loading />
+      <native.SkeletonGrid rows={2} columns={3} cellHeight={32} />
+    </View>
+  ),
+  StatTile: () => (
+    <native.StatGrid>
+      <native.StatTile label="Umsatz" value="12.480" unit="€" change={{ direction: "up", text: "12 % mehr als im Vormonat", good: true }} />
+      <native.StatTile label="Offene Fälle" value={7} change={{ direction: "same", text: "wie gestern" }} />
+    </native.StatGrid>
+  ),
+  Collapsible: () => (
+    <Live start={false}>
+      {(collapsed, set) => (
+        <native.Collapsible title="Lieferadresse" collapsed={collapsed} onToggle={() => set(!collapsed)}>
+          <native.Notice tone="info">Lager Nord, Tor 3</native.Notice>
+        </native.Collapsible>
+      )}
+    </Live>
+  ),
+  Stepper: () => <Live start={4}>{(value, set) => row(<native.Stepper label="Menge" value={value} onChange={set} min={0} max={99} />)}</Live>,
+  NumberField: () => (
+    <Live<number | null> start={12.5}>{(value, set) => <native.NumberField label="Gewicht" value={value} onChange={set} min={0} max={100} unit="kg" />}</Live>
+  ),
+  Selection: () => (
+    <Live<string[]> start={["Berlin"]}>
+      {(picked, set) => (
+        <View>
+          {["Berlin", "Hamburg"].map((city) => (
+            <View key={city} style={{ flexDirection: "row", alignItems: "center" }}>
+              <native.SelectionCheckbox
+                label={`${city} wählen`}
+                checked={picked.includes(city)}
+                onChange={(on) => set(native.toggleSelected(picked, city, on))}
+              />
+              <Label>{city}</Label>
+            </View>
+          ))}
+          <native.BulkBar count={picked.length} onClear={() => set([])}>
+            <native.Button size="small">Exportieren</native.Button>
+          </native.BulkBar>
+        </View>
+      )}
+    </Live>
+  ),
+  Bewegung: () => (
+    <Live start={false}>
+      {(isOpen, set) => (
+        <>
+          <native.Button onClick={() => set(!isOpen)}>{isOpen ? "Zuklappen" : "Aufklappen"}</native.Button>
+          <native.Fold isOpen={isOpen}>
+            <native.Notice tone="info">Nichts darunter springt.</native.Notice>
+          </native.Fold>
+        </>
+      )}
+    </Live>
+  ),
+  NativeUi: () => <Label>Farben, Icons und Abstand der App</Label>,
 };

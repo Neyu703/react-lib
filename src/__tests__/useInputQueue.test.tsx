@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { useInputQueue } from "../useInputQueue.js";
+import { useInputQueue } from "../shared/useInputQueue.js";
 
 const setup = (run: (name: string) => void, max?: number) =>
   renderHook(() => {

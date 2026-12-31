@@ -149,3 +149,105 @@ export interface SwitchRowContract {
     iconColor?: string;
     disabled?: boolean;
 }
+export type StatusTone = "ok" | "warn" | "fail" | "neutral";
+export interface StatusPillContract {
+    tone: StatusTone;
+    /** Announce changes to screen readers (role="status"). */
+    live?: boolean;
+    children: ReactNode;
+}
+export interface SpinnerContract {
+    /** Accessible name of the spinner. */
+    label?: string;
+    /** Small variant for inline use next to text. */
+    small?: boolean;
+}
+export interface LoadingContract {
+    loading: boolean;
+    /** Shown while loading; three lines by default. */
+    fallback?: ReactNode;
+    /** What a screen reader says while it is busy. */
+    label?: string;
+    children?: ReactNode;
+}
+export interface StatChange {
+    /** Readable without the arrow, e.g. "12 % mehr als im Vormonat". */
+    text: string;
+    direction: "up" | "down" | "same";
+    /** Whether the change is good news; without it the text stays neutral. */
+    good?: boolean;
+}
+export interface StatTileContract {
+    label: string;
+    value: ReactNode;
+    unit?: string;
+    change?: StatChange;
+    /** Below the number, e.g. a `Sparkline`. */
+    children?: ReactNode;
+}
+export interface CollapsibleContract {
+    collapsed: boolean;
+    onToggle: () => void;
+    /** On the web shown beside the arrow while collapsed, on a phone the text of the row that folds the content. */
+    title: ReactNode;
+    id?: string;
+    /** Name of the control that folds. */
+    toggleLabel?: string;
+    children: ReactNode;
+}
+export interface StepperContract {
+    /** Accessible name of the value. */
+    label: string;
+    value: number;
+    onChange: (value: number) => void;
+    min?: number;
+    max?: number;
+    step?: number;
+    disabled?: boolean;
+    id?: string;
+    /** Text shown (and read out) instead of the bare number. */
+    format?: (value: number) => string;
+    decreaseLabel?: string;
+    increaseLabel?: string;
+}
+/** Messages of a `NumberField`, shown once it was left. */
+export interface NumberFieldTexts {
+    invalid: string;
+    range: (min: number, max: number) => string;
+    required: string;
+}
+export interface NumberFieldContract {
+    label: string;
+    /** null while the field is empty or holds nothing valid. */
+    value: number | null;
+    /** Gets null as soon as the text is no valid number within the limits, so the app never keeps an outdated value. */
+    onChange: (value: number | null) => void;
+    min?: number;
+    max?: number;
+    /** Shown behind the number, e.g. "kg". */
+    unit?: string;
+    /** Decimal separator of the shown number; typing takes comma and dot. */
+    locale?: string;
+    required?: boolean;
+    disabled?: boolean;
+    id?: string;
+    texts?: NumberFieldTexts;
+}
+export interface SelectionCheckboxContract {
+    /** Accessible name, e.g. "Zeile Berlin wählen". */
+    label: string;
+    checked: boolean;
+    /** Some, but not all, rows are picked. */
+    indeterminate?: boolean;
+    onChange: (on: boolean) => void;
+    disabled?: boolean;
+}
+export interface BulkBarContract {
+    /** Number of picked rows; the bar is empty at 0. */
+    count: number;
+    onClear: () => void;
+    /** The actions, usually buttons. */
+    children: ReactNode;
+    countText?: (count: number) => string;
+    clearLabel?: string;
+}

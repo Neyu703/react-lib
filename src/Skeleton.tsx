@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
+import type { LoadingContract } from "./shared/contracts.js";
+import { LOADING } from "./shared/defaults.js";
 
 type Size = number | string;
 
@@ -98,15 +100,9 @@ export function SkeletonGrid({
 export function Loading({
   loading,
   fallback,
-  label = "Lädt …",
+  label = LOADING,
   children,
-}: {
-  loading: boolean;
-  fallback?: ReactNode;
-  /** What a screen reader says while it is busy. */
-  label?: string;
-  children?: ReactNode;
-}) {
+}: LoadingContract) {
   if (!loading) return <>{children}</>;
   return (
     <div
@@ -127,7 +123,7 @@ export function Loading({
  *
  *     <Ghost label="Plan lädt …"><WeekDiff grid={PLACEHOLDER_GRID} /></Ghost>
  */
-export function Ghost({ label = "Lädt …", children }: { label?: string; children: ReactNode }) {
+export function Ghost({ label = LOADING, children }: { label?: string; children: ReactNode }) {
   return (
     <div
       className="ghost"

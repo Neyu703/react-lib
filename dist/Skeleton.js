@@ -1,4 +1,5 @@
 import { Fragment as _Fragment, jsx as _jsx } from "react/jsx-runtime";
+import { LOADING } from "./shared/defaults.js";
 const toCss = (value) => typeof value === "number" ? `${value}px` : value;
 /**
  * One placeholder block: put it wherever content will appear. Size it like the content it stands for (`width`,
@@ -30,7 +31,7 @@ export function SkeletonGrid({ rows = 4, columns = 1, cellHeight = 18, }) {
  *       <Table data={data!} />
  *     </Loading>
  */
-export function Loading({ loading, fallback, label = "Lädt …", children, }) {
+export function Loading({ loading, fallback, label = LOADING, children, }) {
     if (!loading)
         return _jsx(_Fragment, { children: children });
     return (_jsx("div", { className: "loading", role: "status", "aria-busy": "true", "aria-label": label, children: fallback ?? _jsx(SkeletonLines, {}) }));
@@ -42,6 +43,6 @@ export function Loading({ loading, fallback, label = "Lädt …", children, }) {
  *
  *     <Ghost label="Plan lädt …"><WeekDiff grid={PLACEHOLDER_GRID} /></Ghost>
  */
-export function Ghost({ label = "Lädt …", children }) {
+export function Ghost({ label = LOADING, children }) {
     return (_jsx("div", { className: "ghost", role: "status", "aria-busy": "true", "aria-label": label, children: _jsx("div", { className: "ghost-content", "aria-hidden": "true", inert: true, children: children }) }));
 }

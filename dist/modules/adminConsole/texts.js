@@ -1,4 +1,4 @@
-import { durationText } from "../../format.js";
+import { durationText } from "../../shared/format.js";
 /** The prefix only once: some servers already send their connection errors with it. */
 const prefixed = (prefix, error) => error.startsWith(prefix) ? error : `${prefix} ${error}`;
 const GERMAN_BUILD_STATES = {

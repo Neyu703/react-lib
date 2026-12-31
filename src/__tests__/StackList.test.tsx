@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StackList } from "../StackList.js";
-import { moveBlock, shiftBlock } from "../stackOrder.js";
+import { moveBlock, shiftBlock } from "../shared/stackOrder.js";
 
 function Harness({ picked = [] as string[] }) {
   const [order, setOrder] = useState(["a", "b", "c", "d"]);

@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useInputBuffer } from "../useInputBuffer.js";
+import { useInputBuffer } from "../shared/useInputBuffer.js";
 
 describe("useInputBuffer", () => {
   beforeEach(() => vi.useFakeTimers());

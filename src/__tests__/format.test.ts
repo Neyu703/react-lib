@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { durationText, formatDuration, GERMAN_DURATION_UNITS } from "../format.js";
+import { durationText, formatDuration, GERMAN_DURATION_UNITS } from "../shared/format.js";
 
 describe("formatDuration", () => {
   it("shows milliseconds below a second and seconds with one decimal from there", () => {
