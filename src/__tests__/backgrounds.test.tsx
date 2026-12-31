@@ -98,8 +98,8 @@ afterEach(() => {
 });
 
 describe("scenes", () => {
-  it("offers seven scenes with three colours and unique ids", () => {
-    expect(new Set(SCENES.map((scene) => scene.id)).size).toBe(7);
+  it("offers fifteen scenes with three colours and unique ids", () => {
+    expect(new Set(SCENES.map((scene) => scene.id)).size).toBe(15);
     for (const scene of SCENES) expect(scene.colors).toHaveLength(3);
     expect(sceneOf("silk").label).toBe("Seide");
   });
@@ -107,7 +107,7 @@ describe("scenes", () => {
   it("changes the scene every day and repeats after all of them", () => {
     const day = (n: number) => sceneOfDay(new Date(2026, 0, n, 23, 59)).id;
     expect(day(1)).not.toBe(day(2));
-    expect(day(1)).toBe(day(8));
+    expect(day(1)).toBe(day(16));
     expect(sceneOfDay(new Date(2026, 0, 1, 0, 1)).id).toBe(day(1));
   });
 

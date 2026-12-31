@@ -676,7 +676,7 @@ Alle Funktionen sind ohne App-Texte: Bezeichnungen kommen als Props oder Paramet
 
 ## Animierte Hintergründe
 
-`<ShaderBackground scene="aurora" />` aus `@neyu703/react-lib/backgrounds` füllt den Elternbereich mit einem eigenen WebGL2-Shader, ohne weitere Abhängigkeit. Szenen: `horizon`, `aurora`, `starfield`, `contour`, `silk`, `shards`, `fibres` (`SCENES` liefert `id`, `label`, `colors`). `sceneOfDay(new Date())` wechselt täglich durch.
+`<ShaderBackground scene="aurora" />` aus `@neyu703/react-lib/backgrounds` füllt den Elternbereich mit einem eigenen WebGL2-Shader, ohne weitere Abhängigkeit. Szenen: `horizon`, `aurora`, `starfield`, `contour`, `silk`, `shards`, `fibres`, `rain`, `tunnel`, `lava`, `circuit`, `crystal`, `deepsea`, `galaxy`, `ripples` (`SCENES` liefert `id`, `label`, `colors`). `sceneOfDay(new Date())` wechselt täglich durch.
 
 Props: `colors` (Grund, Akzent, zweiter Akzent als `#rrggbb`), `speed` (1), `fps` (30), `renderScale` (0.75, höchstens 2 Mio. Pixel), `paused`, `interactive` (Maus, an), `className`, `onError`. Er nimmt keine Klicks an, ruht bei verstecktem Tab und außerhalb des Bildschirms und steht bei `prefers-reduced-motion` still. Ohne WebGL2 bleibt die Fläche leer.
 
