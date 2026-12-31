@@ -8,18 +8,61 @@ body {
   font-family: system-ui, sans-serif;
 }
 
+.top {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: max(8px, var(--safe-top)) var(--gutter) 8px;
+  background: var(--bg-bar);
+  backdrop-filter: blur(16px) saturate(180%);
+
+  h1 {
+    margin: 0 8px 0 0;
+    font-size: 1.25rem;
+  }
+
+  input {
+    flex: 1 1 160px;
+    min-width: 0;
+    min-height: var(--tap-target);
+    padding: 0 12px;
+    border: 1px solid var(--separator);
+    border-radius: var(--radius-control);
+    background: var(--bg-card);
+    color: inherit;
+    font: inherit;
+  }
+
+  button[aria-pressed="true"] {
+    background: var(--tint);
+    color: var(--on-tint);
+  }
+}
+
 main {
   display: grid;
   gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  max-width: 1200px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  max-width: 1280px;
   margin: 0 auto;
   padding: var(--gutter);
 
-  h1 {
+  h2 {
     grid-column: 1 / -1;
     margin: 8px 0 0;
   }
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.empty {
+  text-align: center;
 }
 
 section {
@@ -28,6 +71,7 @@ section {
   border-radius: var(--radius-card);
   background: var(--bg-card);
   box-shadow: var(--shadow-card);
+  scroll-margin-top: 140px;
 
   header {
     display: flex;
@@ -36,7 +80,7 @@ section {
     gap: 8px;
   }
 
-  h2 {
+  h3 {
     margin: 0;
     font-size: 1rem;
   }
@@ -48,7 +92,7 @@ section {
   }
 }
 
-button:not(.fx-dock button) {
+button:not(.fx-dock button, .fx-plain) {
   min-height: var(--tap-target);
   padding: 0 14px;
   border: 0;
@@ -61,13 +105,26 @@ button:not(.fx-dock button) {
 
 .stage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  min-height: 150px;
+  min-height: 190px;
   font-size: 1.25rem;
 
   > .fx-marquee {
     width: 100%;
   }
+}
+
+.huge {
+  font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+}
+
+.giant {
+  font-size: clamp(2.5rem, 1.5rem + 5vw, 4rem);
+}
+
+.accent {
+  color: var(--tint);
 }
 
 .column {

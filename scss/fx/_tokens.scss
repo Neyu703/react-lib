@@ -1,0 +1,12 @@
+// Motion and light shared by all effects. Override on any ancestor.
+:root {
+  --fx-fast: 140ms;
+  --fx-mid: 320ms;
+  --fx-slow: 640ms;
+  --fx-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  // A damped spring as easing: overshoots by about 8 % and settles
+  --fx-spring: linear(0, 0.22 7%, 0.62 16%, 0.94 26%, 1.07 35%, 1.08 43%, 1.02 56%, 0.99 70%, 1);
+  --fx-accent: var(--tint, #0a6cff);
+  --fx-accent-2: color-mix(in oklab, var(--fx-accent) 45%, #19c3a6);
+  --fx-radius: var(--radius-card, 14px);
+}
