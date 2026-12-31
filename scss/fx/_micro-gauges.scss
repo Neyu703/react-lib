@@ -1,0 +1,655 @@
+// Loaders, states and meters of src/fx/micro. "Reduce motion" and data-motion="off" stop them.
+@use "tokens";
+
+%fx-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.875rem;
+
+  output {
+    color: var(--label-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// LatticeLoader
+.fx-lattice {
+  display: inline-grid;
+  grid-template-columns: repeat(var(--fx-side), 9px);
+  gap: 5px;
+
+  i {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--fx-accent);
+    animation: fx-lattice 1.4s var(--fx-ease) infinite;
+    animation-delay: calc(var(--fx-rank) * 110ms - 1.4s);
+  }
+}
+
+@keyframes fx-lattice {
+  0%,
+  100% {
+    opacity: 0.2;
+    scale: 0.6;
+  }
+
+  35% {
+    opacity: 1;
+    scale: 1.1;
+  }
+
+  70% {
+    opacity: 0.2;
+    scale: 0.6;
+  }
+}
+
+// StatusMark
+.fx-mark {
+  --fx-tone: var(--label-tertiary);
+  display: inline-grid;
+  color: var(--fx-tone);
+  line-height: 0;
+
+  &[data-status="busy"] {
+    --fx-tone: var(--fx-accent);
+  }
+
+  &[data-status="success"] {
+    --fx-tone: var(--green);
+  }
+
+  &[data-status="warning"] {
+    --fx-tone: var(--orange);
+  }
+
+  &[data-status="error"] {
+    --fx-tone: var(--red);
+  }
+
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  circle {
+    fill: color-mix(in srgb, currentcolor 14%, transparent);
+    stroke-dasharray: 100 0;
+    transform-origin: center;
+    transition:
+      stroke-dasharray var(--fx-mid) var(--fx-ease),
+      fill var(--fx-mid);
+  }
+
+  &[data-status="busy"] circle {
+    fill: transparent;
+    stroke-dasharray: 70 30;
+    animation: fx-turn 0.8s linear infinite;
+  }
+
+  path {
+    stroke-dasharray: 1;
+    animation: fx-draw var(--fx-mid) var(--fx-ease) var(--fx-fast) backwards;
+  }
+
+  &[data-status="success"] svg,
+  &[data-status="warning"] svg {
+    animation: fx-mark-pop var(--fx-slow) var(--fx-spring);
+  }
+
+  &[data-status="error"] svg {
+    animation: fx-shake var(--fx-mid);
+  }
+}
+
+@keyframes fx-mark-pop {
+  from {
+    scale: 0.6;
+  }
+}
+
+// CometDial
+.fx-dial {
+  --fx-line: 9px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+
+  > [aria-hidden] {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+
+  --fx-turned: var(--fx-share);
+  transition: --fx-turned var(--fx-slow) var(--fx-ease);
+}
+
+@property --fx-turned {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.fx-dial-track,
+.fx-dial-tail {
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--fx-line)), #000 calc(100% - var(--fx-line) + 1px));
+}
+
+.fx-dial-track {
+  background: var(--fill);
+}
+
+.fx-dial-tail {
+  background: conic-gradient(
+    transparent,
+    color-mix(in srgb, var(--fx-accent) 35%, transparent) calc(var(--fx-turned) * 0.3turn),
+    var(--fx-accent) calc(var(--fx-turned) * 1turn),
+    transparent 0
+  );
+}
+
+.fx-dial-head {
+  rotate: calc(var(--fx-turned) * 1turn);
+
+  i {
+    position: absolute;
+    top: 0;
+    left: calc(50% - var(--fx-line) / 2);
+    width: var(--fx-line);
+    height: var(--fx-line);
+    border-radius: 50%;
+    background: var(--fx-accent);
+    box-shadow: 0 0 12px 3px color-mix(in srgb, var(--fx-accent) 70%, transparent);
+  }
+}
+
+.fx-dial[data-turning] > :is(.fx-dial-tail, .fx-dial-head) {
+  animation: fx-turn 1.1s linear infinite;
+}
+
+.fx-dial-text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+// SloshGauge
+.fx-tank {
+  --fx-tone: var(--fx-accent);
+  position: relative;
+  overflow: hidden;
+  display: inline-grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  border: 3px solid color-mix(in srgb, var(--fx-tone) 45%, transparent);
+  border-radius: 50%;
+  background: var(--bg-card);
+  isolation: isolate;
+
+  &[data-tone="green"] {
+    --fx-tone: var(--green);
+  }
+
+  &[data-tone="orange"] {
+    --fx-tone: var(--orange);
+  }
+
+  &[data-tone="red"] {
+    --fx-tone: var(--red);
+  }
+}
+
+.fx-tank-liquid {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  translate: 0 calc((1 - var(--fx-share)) * 100% - 5%);
+  transition: translate var(--fx-slow) var(--fx-spring);
+
+  > span {
+    position: absolute;
+    inset: 0 -20%;
+    transform-origin: top;
+
+    &[data-slosh] {
+      animation: fx-slosh 1.4s var(--fx-ease);
+    }
+  }
+
+  svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 116%;
+    fill: color-mix(in srgb, var(--fx-tone) 40%, transparent);
+    animation: fx-wave 3.6s linear infinite;
+
+    &[data-layer="back"] {
+      animation-duration: 5.4s;
+      animation-direction: reverse;
+    }
+  }
+}
+
+@keyframes fx-wave {
+  to {
+    translate: -50% 0;
+  }
+}
+
+@keyframes fx-slosh {
+  15% {
+    rotate: 9deg;
+  }
+
+  35% {
+    rotate: -6deg;
+  }
+
+  55% {
+    rotate: 4deg;
+  }
+
+  75% {
+    rotate: -2deg;
+  }
+}
+
+.fx-tank-text {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+// SignalOrb
+.fx-orb {
+  position: relative;
+  display: inline-block;
+  scale: 1;
+  transition: scale var(--fx-fast) var(--fx-ease);
+
+  i {
+    position: absolute;
+    inset: 12%;
+    border-radius: 42% 58% 55% 45% / 50% 46% 54% 50%;
+    background: var(--fx-accent);
+    filter: blur(6px);
+    opacity: 0.55;
+    animation:
+      fx-turn 9s linear infinite,
+      fx-breathe 3.6s ease-in-out infinite;
+
+    &:nth-of-type(2) {
+      background: var(--fx-accent-2);
+      animation-direction: reverse, normal;
+      animation-duration: 7s, 3.6s;
+    }
+
+    &:nth-of-type(3) {
+      inset: 26%;
+      opacity: 0.9;
+      filter: blur(2px);
+      animation-duration: 5s, 3.6s;
+    }
+  }
+
+  &[data-state="listening"],
+  &[data-state="speaking"] {
+    scale: calc(1 + var(--fx-level) * 0.3);
+  }
+
+  &[data-state="listening"] i {
+    animation-duration: 4s, 1.6s;
+  }
+
+  &[data-state="thinking"] i {
+    animation-duration: 1.4s, 1.2s;
+    border-radius: 30% 70% 62% 38% / 55% 35% 65% 45%;
+  }
+
+  &[data-state="speaking"] i {
+    animation-duration: 3s, 0.6s;
+  }
+}
+
+@keyframes fx-breathe {
+  50% {
+    scale: 1.12;
+  }
+}
+
+// ContextMeter
+.fx-context {
+  --fx-tone: var(--fx-accent);
+  width: min(100%, 360px);
+  display: grid;
+  gap: 8px;
+  text-align: start;
+
+  &[data-level="high"] {
+    --fx-tone: var(--orange);
+  }
+
+  &[data-level="full"] {
+    --fx-tone: var(--red);
+  }
+
+  &[data-level="high"] output,
+  &[data-level="full"] output {
+    color: var(--fx-tone);
+    font-weight: 600;
+  }
+
+  [data-part] {
+    background: var(--fx-tone);
+
+    &[data-part="1"] {
+      background: color-mix(in srgb, var(--fx-tone) 72%, var(--bg-card));
+    }
+
+    &[data-part="2"] {
+      background: color-mix(in srgb, var(--fx-tone) 50%, var(--bg-card));
+    }
+
+    &[data-part="3"] {
+      background: color-mix(in srgb, var(--fx-tone) 32%, var(--bg-card));
+    }
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    cursor: default;
+
+    &:hover {
+      background: var(--fill);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--fx-accent);
+    }
+
+    i {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+  }
+}
+
+.fx-context-head {
+  @extend %fx-head;
+}
+
+.fx-context-bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--fill);
+
+  i {
+    width: calc(var(--fx-share) * 100%);
+    transition:
+      width var(--fx-slow) var(--fx-ease),
+      opacity var(--fx-fast),
+      scale var(--fx-fast);
+
+    @starting-style {
+      width: 0;
+    }
+  }
+
+  [data-lit] > & i:not([data-lit]) {
+    opacity: 0.25;
+  }
+}
+
+// ActivityRibbon
+.fx-ribbon {
+  width: min(100%, 360px);
+  display: grid;
+  gap: 8px;
+}
+
+.fx-ribbon-head {
+  @extend %fx-head;
+}
+
+.fx-ribbon-bars {
+  display: flex;
+  align-items: stretch;
+  height: 64px;
+  border-radius: 8px;
+
+  &:focus-visible {
+    outline: 2px solid var(--fx-accent);
+    outline-offset: 3px;
+  }
+
+  > span {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    min-width: 0;
+    padding: 0 1px;
+  }
+
+  i {
+    width: 100%;
+    height: calc(6% + var(--fx-share) * 94%);
+    border-radius: 3px;
+    background: var(--fx-accent);
+    opacity: calc(0.35 + var(--fx-share) * 0.65);
+    transform-origin: bottom;
+    animation: fx-grow var(--fx-slow) var(--fx-spring) backwards;
+    animation-delay: calc(var(--fx-at) * 18ms);
+    transition:
+      height var(--fx-mid) var(--fx-spring),
+      opacity var(--fx-fast),
+      scale var(--fx-mid) var(--fx-spring);
+  }
+
+  &[data-pointed] i {
+    opacity: 0.3;
+  }
+
+  &[data-pointed] [data-active] i {
+    opacity: 1;
+    scale: 1.15 1.06;
+  }
+}
+
+@keyframes fx-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+// ThoughtLine
+.fx-thought {
+  width: min(100%, 340px);
+  text-align: start;
+  font-size: 0.9375rem;
+
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: var(--tap-target, 36px);
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--fx-radius);
+    background: var(--fill);
+    color: var(--label);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--fill-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--fx-accent);
+      outline-offset: 2px;
+    }
+
+    svg {
+      flex: none;
+      transition: rotate var(--fx-mid) var(--fx-spring);
+    }
+  }
+
+  &[data-open] > button svg {
+    rotate: 90deg;
+  }
+}
+
+.fx-thought-line {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: start;
+  animation: fx-rise-in var(--fx-mid) var(--fx-ease);
+
+  [data-thinking] & {
+    background: linear-gradient(100deg, var(--label-secondary) 40%, var(--label) 50%, var(--label-secondary) 60%) 100% / 300% 100%;
+    background-clip: text;
+    color: transparent;
+    animation:
+      fx-rise-in var(--fx-mid) var(--fx-ease),
+      fx-slide-glint 2s linear infinite;
+  }
+}
+
+.fx-thought-time {
+  color: var(--label-secondary);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+}
+
+.fx-thought-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--fx-mid) var(--fx-ease),
+    opacity var(--fx-mid);
+
+  [data-open] > & {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  ol {
+    overflow: hidden;
+    margin: 0;
+    padding: 0 0 0 18px;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding: 6px 0 6px 18px;
+    border-inline-start: 2px solid var(--separator);
+    color: var(--label-secondary);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: -5px;
+      top: 13px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--label-tertiary);
+    }
+
+    &[data-current] {
+      color: var(--label);
+
+      &::before {
+        background: var(--fx-accent);
+        animation: fx-breathe 1.2s ease-in-out infinite;
+      }
+    }
+  }
+}
+
+@mixin fx-gauges-still {
+  .fx-lattice i,
+  .fx-mark svg,
+  .fx-mark circle,
+  .fx-mark path,
+  .fx-dial,
+  .fx-tank-liquid,
+  .fx-tank-liquid *,
+  .fx-orb,
+  .fx-orb i,
+  .fx-context-bar i,
+  .fx-ribbon-bars i,
+  .fx-thought-line,
+  .fx-thought-more,
+  .fx-thought li::before,
+  .fx-thought svg {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .fx-lattice i {
+    opacity: 0.6;
+  }
+
+  // the only sign of life an unknown progress has
+  .fx-dial[data-turning] > :is(.fx-dial-tail, .fx-dial-head) {
+    animation-duration: 6s;
+  }
+
+  .fx-thought[data-thinking] .fx-thought-line {
+    background: none;
+    color: var(--label);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @include fx-gauges-still;
+}
+
+:root[data-motion="off"] {
+  @include fx-gauges-still;
+}
+
+@media (forced-colors: active) {
+  .fx-context-bar i,
+  .fx-ribbon-bars i,
+  .fx-lattice i {
+    background: Highlight;
+  }
+}

@@ -93,7 +93,7 @@ section {
   }
 }
 
-button:not(.fx-dock button, .fx-plain) {
+button:not(.fx-dock button, .fx-plain, .segmented button) {
   min-height: var(--tap-target);
   padding: 0 14px;
   border: 0;
@@ -159,4 +159,56 @@ button:not(.fx-dock button, .fx-plain) {
 
 .big {
   font-size: 1.125rem;
+}
+
+// Animation
+.stage {
+  > .area,
+  > .stretch,
+  > .fx-reticle {
+    width: 100%;
+  }
+}
+
+.area {
+  min-height: 190px;
+  width: 100%;
+}
+
+.stage .row .chip {
+  display: inline-block;
+}
+
+.fx-reticle.row {
+  align-content: center;
+  align-items: center;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  border-radius: var(--radius-control);
+}
+
+.framed {
+  position: relative;
+  max-width: 320px;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+}
+
+.scroller {
+  height: 150px;
+  overflow: auto;
+  font-size: 1rem;
+}
+
+.logo {
+  font-size: 3rem;
+  font-weight: 900;
+}
+
+.tall {
+  height: 170px;
 }

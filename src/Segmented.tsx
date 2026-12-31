@@ -5,6 +5,7 @@ export function Segmented({
   value,
   onPick,
   id,
+  variant,
 }: {
   label: string;
   /** [value, text, tooltip?] */
@@ -12,6 +13,8 @@ export function Segmented({
   value: string;
   onPick: (value: string) => void;
   id: string;
+  /** rubber: the thumb stretches on its way and snaps into shape. */
+  variant?: "rubber";
 }) {
   const at = options.findIndex(([key]) => key === value);
   return (
@@ -22,6 +25,7 @@ export function Segmented({
       aria-label={label}
       data-count={options.length}
       data-at={at}
+      data-variant={variant}
     >
       {options.map(([key, text, hint]) => (
         <button
