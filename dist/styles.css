@@ -4057,6 +4057,15 @@ label.float > .select {
     clip-path: circle(150vmax at var(--theme-reveal-x) var(--theme-reveal-y));
   }
 }
+:root[data-dialog-morph] dialog[open],
+:root[data-dialog-morph] dialog[open]::backdrop {
+  animation: none;
+}
+:root[data-dialog-morph]::view-transition-group(dialog-morph) {
+  animation-duration: var(--motion, 0.22s);
+  animation-timing-function: var(--motion-ease-in-out, ease);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
