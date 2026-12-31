@@ -1,6 +1,6 @@
 # React-Lib (`@neyu703/react-lib`)
 
-Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anleitung verwendet den veröffentlichten Tag `v0.15.0`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen fest.
+Gemeinsame React-Komponenten, Redux-Module und SCSS für Anwendungen. Diese Anleitung verwendet den veröffentlichten Tag `v0.16.0`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen fest.
 
 ## Galerie: alles ansehen und ausprobieren
 
@@ -43,7 +43,7 @@ Seltener gebraucht, der Vollständigkeit halber:
 | Nachrichten prüfen und lesen (`/messages`) | `prepareMessage`, `readImage`, `fetchImage`, `editorText`, `messageInlineParts`, `messagePlainText`, `messageLinks`, `firstPreviewLink`, `LIST_ITEM`, `MessageLinkPreview`, Grenzen `MAX_MESSAGE_CHARS`, `MAX_RICH_TEXT_CHARS`, `MAX_IMAGE_BYTES`, `ACCEPTED_IMAGES` |
 | Giphy (`/messages`) | `searchGiphy`, `lookupGif`, `validGiphyKey`, `MAX_GIPHY_QUERY_CHARS`, `GiphyAttribution`, `GiphySource` |
 
-**Einbindung:** Apps ziehen einen Tag, der neueste ist `github:Neyu703/react-lib#v0.15.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Während der Entwicklung geht auch ein lokaler `file:`-Pfad (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar).
+**Einbindung:** Apps ziehen einen Tag, der neueste ist `github:Neyu703/react-lib#v0.16.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Während der Entwicklung geht auch ein lokaler `file:`-Pfad (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar).
 
 ## Schnellstart
 
@@ -57,7 +57,7 @@ pnpm build
 pnpm test
 ```
 
-Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.15.0"`.
+Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.16.0"`.
 
 Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Nach Änderungen an den Nachrichtenbausteinen `pnpm build:messages` ausführen und die Frontend-Abhängigkeiten neu installieren.
 
@@ -84,7 +84,7 @@ Voraussetzung ist ein React-19-Frontend mit pnpm und einem Browser-Build für ES
 Im Frontend-Verzeichnis installieren. Das GitHub-Repository ist öffentlich.
 
 ```powershell
-pnpm add "github:Neyu703/react-lib#v0.15.0"
+pnpm add "github:Neyu703/react-lib#v0.16.0"
 ```
 
 Dieses Beispiel kann als `App.tsx` in einer vorhandenen React-App gerendert werden. Die Eingabe führt ihren Wert in der App.

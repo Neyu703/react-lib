@@ -40,6 +40,13 @@ describe("gallery and README stay complete", () => {
     expect(missing).toEqual([]);
   });
 
+  it("installs the current version in every README example", () => {
+    const root = join(__dirname, "../..");
+    const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { version: string };
+    const named = readFileSync(join(root, "README.md"), "utf8").match(/\bv\d+\.\d+\.\d+\b/g);
+    expect([...new Set(named)]).toEqual([`v${version}`]);
+  });
+
   it("has a unique id per card", () => {
     expect(new Set(entries.map((entry) => entry.id)).size).toBe(entries.length);
   });
