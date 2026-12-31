@@ -1,6 +1,7 @@
 import { reactLibHandlers } from "../../core/host.js";
 import { effectiveMode, nextMode } from "./paint.js";
 import type { ThemeMode } from "./palettes.js";
+import { revealTheme } from "./revealTheme.js";
 import { useSystemDark } from "./useSystemDark.js";
 
 const DEFAULT_TITLES: Record<ThemeMode, string> = {
@@ -59,8 +60,10 @@ export function ThemeToggle({
       className={`theme-toggle ${className}`.trim()}
       type="button"
       title={titles[mode] + switchHint + titles[next]}
-      onClick={() => {
-        onChange(next);
+      onClick={(event) => {
+        // nothing to reveal when the visible mode stays the same (auto to the mode of the system)
+        if (effectiveMode(next) === effectiveMode(mode)) onChange(next);
+        else revealTheme(event.currentTarget, () => onChange(next));
         reactLibHandlers().saveTheme({ mode: next, palette });
       }}
     >

@@ -1,0 +1,39 @@
+@use "surface-mixins" as *;
+// Ready-made classes of the surface mixins. `.clip-reveal` also carries the keyframes the mixin names.
+.glass {
+  @include glass;
+}
+
+.clip-reveal {
+  @include clip-reveal;
+}
+
+@keyframes clip-reveal {
+  from {
+    clip-path: inset(var(--clip-reveal-inset, 10% 16%) round var(--clip-reveal-radius, 36px));
+  }
+
+  to {
+    clip-path: inset(0 round 0);
+  }
+}
+
+:root[data-motion="off"] .clip-reveal {
+  animation: none;
+}
+
+.texture-grain {
+  @include texture-grain;
+}
+
+.texture-dither {
+  @include texture-dither;
+}
+
+.texture-ascii {
+  @include texture-ascii;
+}
+
+.gradient-wash {
+  @include gradient-wash;
+}

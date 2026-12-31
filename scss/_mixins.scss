@@ -1,4 +1,5 @@
 // Sass mixins on top of the base tokens. Use: @use "@neyu703/react-lib/scss/mixins" as *;
+@forward "surface-mixins";
 // Apple HIG text styles (iOS dynamic type defaults)
 @mixin title-large {
     font-size: 34px;
