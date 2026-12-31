@@ -4,6 +4,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 const START_PX = 10;
 /** A flick faster than this (px per ms) opens or closes regardless of the distance. */
 const FLING = 0.4;
+/** How much of the pull beyond the actions still moves the row (rubber band). */
+const STRETCH = 0.3;
 /** A list row whose actions slide in from the end: it follows the finger and snaps open or shut.
  *  The same actions open with the button at the end of the row; Escape closes them. */
 export function SwipeRow({ actions, children, toggleLabel = "Aktionen", className }) {
@@ -36,7 +38,8 @@ export function SwipeRow({ actions, children, toggleLabel = "Aktionen", classNam
         }
         origin.last = event.clientX;
         origin.time = event.timeStamp;
-        setDrag(Math.min(width(), Math.max(0, origin.from + dx)));
+        const pulled = Math.max(0, origin.from + dx);
+        setDrag(pulled > width() ? width() + (pulled - width()) * STRETCH : pulled);
     };
     const finish = (event) => {
         const origin = start.current;
@@ -53,7 +56,9 @@ export function SwipeRow({ actions, children, toggleLabel = "Aktionen", classNam
             event.preventDefault();
             event.stopPropagation();
             setOpen(false);
-        }, children: [_jsxs("div", { className: "swipe-row-content", onPointerDown: onPointerDown, onPointerMove: onPointerMove, onPointerUp: finish, onPointerCancel: finish, style: drag === null ? undefined : { translate: `calc(${-drag}px * var(--swipe-sign, 1))` }, children: [_jsx("div", { className: "swipe-row-body", children: children }), _jsx("button", { type: "button", className: "swipe-row-toggle", "aria-label": toggleLabel, title: toggleLabel, "aria-expanded": open, onClick: () => setOpen(!open), children: _jsx("span", { "aria-hidden": "true", children: "\u22EF" }) })] }), _jsx("div", { ref: tray, className: "swipe-row-actions", children: actions.map((action) => (_jsx("button", { type: "button", className: "swipe-row-action", "data-tone": action.tone ?? "neutral", onClick: () => {
+        }, children: [_jsxs("div", { className: "swipe-row-content", onPointerDown: onPointerDown, onPointerMove: onPointerMove, onPointerUp: finish, onPointerCancel: finish, 
+                // the row gives way from the end, its start and the text stay where they are
+                style: drag === null ? undefined : { marginInlineEnd: drag }, children: [_jsx("div", { className: "swipe-row-body", children: children }), _jsx("button", { type: "button", className: "swipe-row-toggle", "aria-label": toggleLabel, title: toggleLabel, "aria-expanded": open, onClick: () => setOpen(!open), children: _jsx("span", { "aria-hidden": "true", children: "\u22EF" }) })] }), _jsx("div", { ref: tray, className: "swipe-row-actions", children: actions.map((action) => (_jsx("button", { type: "button", className: "swipe-row-action", "data-tone": action.tone ?? "neutral", onClick: () => {
                         setOpen(false);
                         action.onSelect();
                     }, children: action.label }, action.label))) })] }));
