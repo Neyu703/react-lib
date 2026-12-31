@@ -11,6 +11,10 @@
   container-type: inline-size;
 }
 
+.fx-carousel-filter {
+  position: absolute;
+}
+
 .fx-carousel-view {
   position: relative;
   overflow: hidden;
@@ -51,8 +55,7 @@
   transition:
     transform var(--fx-slow) var(--fx-ease),
     opacity var(--fx-mid),
-    filter var(--fx-mid),
-    clip-path var(--fx-slow) var(--fx-ease);
+    filter var(--fx-mid);
 
   &[aria-current] {
     cursor: inherit;
@@ -122,17 +125,17 @@
   --fx-w: min(var(--fx-slide-width, 320px), 100cqi);
 
   .fx-slide {
-    clip-path: circle(0% at 50% 50%);
-    transform: scale(1.15);
-    filter: blur(8px);
+    transform: scale(1.12);
     opacity: 0;
+    // Both pictures cross while the warp bends them
+    transition:
+      transform var(--fx-slow) var(--fx-ease),
+      opacity var(--fx-slow) ease-in-out;
   }
 
   .fx-slide[aria-current] {
     z-index: 1;
-    clip-path: circle(75% at 50% 50%);
     transform: none;
-    filter: none;
     opacity: 1;
   }
 }
@@ -266,7 +269,7 @@
     width: 26cqi;
     max-width: 110px;
     aspect-ratio: 4 / 3;
-    transform: translateY(var(--fx-lift)) rotateY(var(--fx-at-turn)) rotateX(var(--fx-at-tilt)) translateZ(var(--fx-radius-ball));
+    transform: translateY(var(--fx-lift, 0px)) rotateY(var(--fx-at-turn, 0deg)) rotateX(var(--fx-at-tilt, 0deg)) translateZ(var(--fx-radius-ball));
   }
 
   button {
@@ -403,5 +406,64 @@
 
   .fx-drift-lane {
     animation: none;
+  }
+}
+
+// FlyingPosters: strips of one sheet. --fx-bend pushes the edges back, --fx-lean turns each strip onto the curve.
+.fx-posters {
+  --fx-strip: calc(var(--fx-poster-height, 160px) / 8);
+
+  width: 100%;
+  height: var(--fx-posters-height, 320px);
+  overflow-y: auto;
+  border-radius: var(--radius-card, 12px);
+  perspective: 500px;
+
+  &:focus-visible {
+    outline: 2px solid var(--fx-accent);
+    outline-offset: -2px;
+  }
+
+  ul {
+    display: grid;
+    justify-items: center;
+    gap: 22px;
+    margin: 0;
+    padding: 40px 0;
+    list-style: none;
+    transform-style: preserve-3d;
+  }
+
+  li {
+    position: relative;
+    width: min(var(--fx-poster-width, 230px), 80%);
+    height: var(--fx-poster-height, 160px);
+    transform-style: preserve-3d;
+  }
+}
+
+.fx-strip {
+  position: absolute;
+  top: calc(var(--fx-at) * var(--fx-strip));
+  right: 0;
+  left: 0;
+  // One px of overlap closes the hairline between two tilted strips
+  height: calc(var(--fx-strip) + 1px);
+  overflow: hidden;
+  // A tilted strip looks shorter, so it is stretched by the same amount and the sheet stays closed
+  transform: translateZ(calc(var(--fx-bend, 0px) * var(--fx-u2) * -2)) rotateX(calc(var(--fx-lean, 0deg) * var(--fx-u) * -2))
+    scaleY(calc(1.04 / cos(var(--fx-lean, 0deg) * var(--fx-u) * 2)));
+
+  > div {
+    height: var(--fx-poster-height, 160px);
+    margin-top: calc(var(--fx-at) * var(--fx-strip) * -1);
+  }
+
+  &:first-child {
+    border-radius: 10px 10px 0 0;
+  }
+
+  &:last-child {
+    border-radius: 0 0 10px 10px;
   }
 }

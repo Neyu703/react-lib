@@ -1,6 +1,7 @@
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { classes, reducedMotion } from "../motion.js";
+import { useWarp } from "./useWarp.js";
 
 export type Slide = {
   id: string;
@@ -11,7 +12,7 @@ export type Slide = {
 
 /**
  * slide: one row that glides. depth: the neighbours stand behind, turned. ring: a 3D carousel.
- * arc: a row bent along a circle. morph: one place, the next one grows through it.
+ * arc: a row bent along a circle. morph: one place, the pixels melt into the next picture.
  * accordion: all side by side, the chosen one wide.
  */
 export type CarouselVariant = "slide" | "depth" | "ring" | "arc" | "morph" | "accordion";
@@ -58,6 +59,10 @@ export function Carousel({
   const before = useRef(new Map<string, number>());
   const count = slides.length;
   const active = count ? ((position % count) + count) % count : 0;
+  const warp = `fx-warp-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
+  const view = useRef<HTMLDivElement>(null);
+  const map = useRef<SVGFEDisplacementMapElement>(null);
+  useWarp(variant === "morph", warp, position, drag, view, map);
 
   const go = (next: number): void => {
     if (count < 2 || next === position) return;
@@ -109,7 +114,16 @@ export function Carousel({
       onFocus={() => setResting(true)}
       onBlur={() => setResting(false)}
     >
+      {variant === "morph" ? (
+        <svg className="fx-carousel-filter" width="0" height="0" aria-hidden="true">
+          <filter id={warp} x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.008 0.02" numOctaves="2" seed="4" result="noise" />
+            <feDisplacementMap ref={map} in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </svg>
+      ) : null}
       <div
+        ref={view}
         className="fx-carousel-view"
         tabIndex={0}
         onPointerDown={down}

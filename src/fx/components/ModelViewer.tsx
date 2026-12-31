@@ -2,58 +2,77 @@ import { type KeyboardEvent, type PointerEvent, useMemo, useRef } from "react";
 
 import { useCanvas } from "../canvas.js";
 import { classes } from "../motion.js";
-
-export type Mesh = {
-  points: readonly (readonly [number, number, number])[];
-  /** Corners per face, counter-clockwise seen from outside. */
-  faces: readonly (readonly number[])[];
-};
+import { type Mesh, parseGltf, parseObj } from "./mesh.js";
 
 export type ModelViewerProps = {
   /** Accessible name of the model. */
   label: string;
-  /** A Wavefront OBJ text (only `v` and `f` lines count) or points and faces. */
-  model: string | Mesh;
+  /** A Wavefront OBJ text, a glTF file (GLB bytes or JSON with embedded data) or points and faces. */
+  model: string | ArrayBuffer | Mesh;
+  /** Picture stretched over the faces that have texture coordinates but no picture of their own. */
+  texture?: string;
   /** Turns by itself, in radians per second. */
   speed?: number;
   className?: string;
 };
 
-/** Reads vertices and faces of an OBJ file. Negative indices count from the end, as the format allows. */
-export function parseObj(source: string): Mesh {
-  const points: [number, number, number][] = [];
-  const faces: number[][] = [];
-  for (const line of source.split("\n")) {
-    const [kind, ...parts] = line.trim().split(/\s+/);
-    if (kind === "v") points.push([Number(parts[0]), Number(parts[1]), Number(parts[2])]);
-    if (kind === "f") {
-      const face = parts.map((part) => {
-        const index = parseInt(part, 10);
-        return index < 0 ? points.length + index : index - 1;
-      });
-      if (face.length > 2 && face.every((index) => points[index])) faces.push(face);
-    }
-  }
-  return { points, faces };
-}
+const read = (model: string | ArrayBuffer | Mesh): Mesh => {
+  if (model instanceof ArrayBuffer) return parseGltf(model);
+  if (typeof model !== "string") return model;
+  return model.trimStart().startsWith("{") ? parseGltf(model) : parseObj(model);
+};
+
+/** Stretches the triangle `uv` of a picture over the triangle `to` on the canvas. */
+const texture = (ctx: CanvasRenderingContext2D, image: HTMLImageElement, uv: number[][], to: number[][]): void => {
+  const [[u0, v0], [u1, v1], [u2, v2]] = uv.map(([u, v]) => [u! * image.width, v! * image.height]) as [number, number][] as [
+    [number, number],
+    [number, number],
+    [number, number],
+  ];
+  const [[x0, y0], [x1, y1], [x2, y2]] = to as [[number, number], [number, number], [number, number]];
+  const det = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0);
+  if (!det) return;
+  const a = ((x1 - x0) * (v2 - v0) - (x2 - x0) * (v1 - v0)) / det;
+  const b = ((y1 - y0) * (v2 - v0) - (y2 - y0) * (v1 - v0)) / det;
+  const c = ((x2 - x0) * (u1 - u0) - (x1 - x0) * (u2 - u0)) / det;
+  const d = ((y2 - y0) * (u1 - u0) - (y1 - y0) * (u2 - u0)) / det;
+  ctx.save();
+  ctx.clip();
+  ctx.transform(a, b, c, d, x0 - a * u0 - c * v0, y0 - b * u0 - d * v0);
+  ctx.drawImage(image, 0, 0);
+  ctx.restore();
+};
 
 /** Centres the mesh and scales it so that it fits into a sphere of radius 1. */
-const normalise = ({ points, faces }: Mesh): Mesh => {
+const normalise = (mesh: Mesh): Mesh => {
+  const { points } = mesh;
   const middle = [0, 1, 2].map((axis) => {
     const values = points.map((point) => point[axis]!);
     return (Math.min(...values) + Math.max(...values)) / 2;
   });
   const moved = points.map(([x, y, z]): [number, number, number] => [x - middle[0]!, y - middle[1]!, z - middle[2]!]);
   const size = Math.max(...moved.map((point) => Math.hypot(...point))) || 1;
-  return { points: moved.map(([x, y, z]) => [x / size, y / size, z / size]), faces };
+  return { ...mesh, points: moved.map(([x, y, z]) => [x / size, y / size, z / size]) };
 };
 
 /** A small model you can turn: drag or arrow keys. Flat shaded on a 2D canvas, so it needs no 3D library. */
-export function ModelViewer({ label, model, speed = 0.5, className }: ModelViewerProps) {
-  const mesh = useMemo(() => normalise(typeof model === "string" ? parseObj(model) : model), [model]);
+export function ModelViewer({ label, model, texture: skin, speed = 0.5, className }: ModelViewerProps) {
+  const redraw = useRef<() => void>(() => undefined);
+  const mesh = useMemo(() => normalise(read(model)), [model]);
+  const pictures = useMemo(() => {
+    const images = new Map<string, HTMLImageElement>();
+    for (const source of [skin, ...(mesh.faceTextures ?? [])]) {
+      if (!source || images.has(source)) continue;
+      const image = new Image();
+      // Without the loop (reduced motion) nothing else would draw the picture once it has arrived
+      image.onload = () => redraw.current();
+      image.src = source;
+      images.set(source, image);
+    }
+    return images;
+  }, [mesh, skin]);
   const view = useRef({ turn: 0.6, tilt: 0.4, spin: 0 });
   const drag = useRef<{ x: number; y: number }>(null);
-  const redraw = useRef<() => void>(() => undefined);
 
   const canvas = useCanvas(
     (frame) => {
@@ -71,9 +90,9 @@ export function ModelViewer({ label, model, speed = 0.5, className }: ModelViewe
         const colour = getComputedStyle(canvas.current!).color;
         // Far faces first, nearer ones paint over them
         const order = mesh.faces
-          .map((face) => ({ face, depth: face.reduce((sum, at) => sum + turned[at]![2], 0) / face.length }))
+          .map((face, at) => ({ face, at, depth: face.reduce((sum, at) => sum + turned[at]![2], 0) / face.length }))
           .sort((a, b) => a.depth - b.depth);
-        for (const { face } of order) {
+        for (const { face, at: index } of order) {
           const [a, b, c] = [turned[face[0]!]!, turned[face[1]!]!, turned[face[2]!]!];
           const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]] as const;
           const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]] as const;
@@ -81,15 +100,30 @@ export function ModelViewer({ label, model, speed = 0.5, className }: ModelViewe
           const length = Math.hypot(...normal) || 1;
           if (normal[2] < 0) continue;
           const light = Math.max(0, (normal[1] * 0.6 + normal[2] * 0.7 - normal[0] * 0.35) / length);
-          ctx.beginPath();
-          for (const at of face) {
-            const [x, y, z] = turned[at]!;
+          const screen = face.map((corner) => {
+            const [x, y, z] = turned[corner]!;
             const scale = (radius * 3) / (3 - z);
-            ctx.lineTo(width / 2 + x * scale, height / 2 - y * scale);
-          }
-          ctx.closePath();
-          ctx.fillStyle = colour;
+            return [width / 2 + x * scale, height / 2 - y * scale];
+          });
+          const trace = (points: number[][]): void => {
+            ctx.beginPath();
+            for (const [x, y] of points) ctx.lineTo(x!, y!);
+            ctx.closePath();
+          };
+          trace(screen);
+          ctx.fillStyle = mesh.faceColours?.[index] ?? colour;
           ctx.fill();
+          const corners = mesh.faceUvs?.[index];
+          const image = pictures.get(mesh.faceTextures?.[index] ?? skin ?? "");
+          if (corners && image?.complete && image.width) {
+            // A face with more corners is a fan of triangles around its first one
+            for (let at = 1; at + 1 < screen.length; at++) {
+              const fan = [0, at, at + 1];
+              trace(fan.map((corner) => screen[corner]!));
+              texture(ctx, image, fan.map((corner) => [...mesh.uvs![corners[corner]!]!]), fan.map((corner) => screen[corner]!));
+            }
+            trace(screen);
+          }
           // Shading as a black veil over the base colour, whatever that colour is
           ctx.fillStyle = `rgba(0, 0, 0, ${(0.65 * (1 - Math.min(1, light))).toFixed(3)})`;
           ctx.fill();
@@ -102,7 +136,7 @@ export function ModelViewer({ label, model, speed = 0.5, className }: ModelViewe
       }
       paint();
     },
-    [mesh, speed],
+    [mesh, speed, pictures],
   );
 
   const rotate = (turn: number, tilt: number): void => {
