@@ -16,6 +16,7 @@ import {
   TextReveal,
   TypeText,
 } from "../../src/fx/index.js";
+import { MicroBlocks } from "./micro.js";
 
 function Block({ name, note, children }: { name: string; note: string; children: (run: number) => ReactNode }) {
   const [run, setRun] = useState(0);
@@ -163,6 +164,7 @@ function App() {
           />
         )}
       </Block>
+      <MicroBlocks />
     </main>
   );
 }

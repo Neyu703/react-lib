@@ -85,4 +85,6 @@ Inventar aller 242 Effekte aus [React Bits](https://reactbits.dev) als Ideenlist
 
 Welle 1 (`src/fx`): TextReveal, CountUp, TypeText, ScrambleText, ShimmerText, Reveal, Marquee, Magnet, ClickSpark, BorderBeam, SpotlightCard, Dock. Alles selbst geschrieben, nichts übernommen. Ein Baustein deckt noch nicht jeden Effekt seiner Zeile ab; was fehlt, steht im jeweiligen Issue.
 
+Micro, Knöpfe (#83, abgedeckt): HoldButton (HoldButton), UndoButton (FuseButton), SendButton (FlyingButton = `plane`, SlingButton = `sling`, FoldSend = `fold`), SlideConfirm (SlideCommit), ToggleBurst (BellToggle, PulseHeart), FlipCard (FlipCard).
+
 Zum Durchklicken: `node demo/effects/build.mjs effekte.html`.

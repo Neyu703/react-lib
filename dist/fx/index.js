@@ -11,3 +11,4 @@ export { ShimmerText } from "./ShimmerText.js";
 export { SpotlightCard } from "./SpotlightCard.js";
 export { TextReveal } from "./TextReveal.js";
 export { TypeText } from "./TypeText.js";
+export * from "./micro/index.js";

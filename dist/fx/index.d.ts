@@ -11,3 +11,4 @@ export { ShimmerText, type ShimmerTextProps } from "./ShimmerText.js";
 export { SpotlightCard, type SpotlightCardProps } from "./SpotlightCard.js";
 export { TextReveal, type TextRevealProps } from "./TextReveal.js";
 export { TypeText, type TypeTextProps } from "./TypeText.js";
+export * from "./micro/index.js";

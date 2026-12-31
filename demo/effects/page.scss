@@ -48,7 +48,7 @@ section {
   }
 }
 
-button:not(.fx-dock button) {
+:where(button:not(.fx-dock button)) {
   min-height: var(--tap-target);
   padding: 0 14px;
   border: 0;
@@ -101,4 +101,8 @@ button:not(.fx-dock button) {
 
 .big {
   font-size: 1.125rem;
+}
+
+.wide {
+  inline-size: 100%;
 }
