@@ -31,6 +31,19 @@ describe("inSafeTriangle", () => {
   });
 });
 
+describe("ContextMenu anchor", () => {
+  it("leaves clicks on the anchor to the anchor", () => {
+    const anchor = document.body.appendChild(document.createElement("button"));
+    const onClose = vi.fn();
+    render(<ContextMenu x={0} y={0} onClose={onClose} anchorRef={{ current: anchor }}>x</ContextMenu>);
+    fireEvent.click(anchor);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(document.body);
+    expect(onClose).toHaveBeenCalled();
+    anchor.remove();
+  });
+});
+
 describe("ContextSubmenu", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());

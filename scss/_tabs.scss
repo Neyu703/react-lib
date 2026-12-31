@@ -92,7 +92,8 @@
   }
 }
 
-// Folder tabs: the selected tab and the panel are one surface with one 1px edge
+// Folder tabs: the selected tab and the panel are one surface with one 1px edge. The surface is the indicator,
+// so it glides from tab to tab; the labels lie above it.
 .tabs-folder {
   --folder-radius: 8px;
 
@@ -103,51 +104,77 @@
 
   .tab {
     position: relative;
-    border: 1px solid transparent;
+    z-index: 1;
     border-bottom: 0;
     border-radius: var(--folder-radius) var(--folder-radius) 0 0;
 
     &[aria-selected="true"] {
-      z-index: 1;
-      border-color: var(--separator);
-      background: var(--bg-card);
       color: var(--label);
-
-      // the outward rounded corners at the foot
-      &::before,
-      &::after {
-        content: "";
-        position: absolute;
-        bottom: 0;
-        width: var(--folder-radius);
-        height: var(--folder-radius);
-        pointer-events: none;
-      }
-
-      &::before {
-        right: 100%;
-        margin-right: 1px;
-        background: radial-gradient(
-          circle at 0 0,
-          transparent calc(var(--folder-radius) - 1px),
-          var(--separator) calc(var(--folder-radius) - 1px),
-          var(--separator) var(--folder-radius),
-          var(--bg-card) var(--folder-radius)
-        );
-      }
-
-      &::after {
-        left: 100%;
-        margin-left: 1px;
-        background: radial-gradient(
-          circle at 100% 0,
-          transparent calc(var(--folder-radius) - 1px),
-          var(--separator) calc(var(--folder-radius) - 1px),
-          var(--separator) var(--folder-radius),
-          var(--bg-card) var(--folder-radius)
-        );
-      }
     }
+  }
+
+  .tabs-indicator {
+    top: 0;
+    height: auto;
+    border: 1px solid var(--separator);
+    border-bottom: 0;
+    border-radius: var(--folder-radius) var(--folder-radius) 0 0;
+    background: var(--bg-card);
+
+    // the outward rounded corners at the foot
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: var(--folder-radius);
+      height: var(--folder-radius);
+    }
+
+    &::before {
+      right: 100%;
+      margin-right: 1px;
+      background: radial-gradient(
+        circle at 0 0,
+        transparent calc(var(--folder-radius) - 1px),
+        var(--separator) calc(var(--folder-radius) - 1px),
+        var(--separator) var(--folder-radius),
+        var(--bg-card) var(--folder-radius)
+      );
+    }
+
+    &::after {
+      left: 100%;
+      margin-left: 1px;
+      background: radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--folder-radius) - 1px),
+        var(--separator) calc(var(--folder-radius) - 1px),
+        var(--separator) var(--folder-radius),
+        var(--bg-card) var(--folder-radius)
+      );
+    }
+
+    // slower than the underline: the whole surface travels
+    &[data-ready] {
+      transition-duration: calc(var(--motion, 0.22s) * 1.4);
+    }
+  }
+}
+
+// new content rises into the panel
+.tabs-panel > * {
+  animation: tabs-panel-enter var(--motion, 0.22s) var(--motion-ease, ease-out);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes tabs-panel-enter {
+  from {
+    opacity: 0;
+    translate: 0 4px;
   }
 }
 

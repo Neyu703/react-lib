@@ -14,7 +14,8 @@ describe("Tabs variants", () => {
 
   it("marks the folder variant only for horizontal bars", () => {
     setup({ variant: "folder", className: "x" });
-    expect(screen.getByRole("tablist")).toHaveClass("tabs-folder", "x");
+    expect(screen.getByRole("tablist")).toHaveClass("tabs-folder", "tabs-slide", "x");
+    expect(screen.getByRole("tablist").querySelector(".tabs-indicator")).not.toBeNull();
     setup({ variant: "folder", orientation: "vertical", slide: true });
     expect(screen.getAllByRole("tablist")[1]!.className).toBe("tabs");
   });
