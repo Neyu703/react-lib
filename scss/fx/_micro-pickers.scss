@@ -1,0 +1,735 @@
+// Switches, choices and fields of src/fx/micro. "Reduce motion" and data-motion="off" stop them.
+@use "tokens";
+
+%fx-field {
+  box-sizing: border-box;
+  border: 1px solid var(--separator);
+  border-radius: var(--fx-radius);
+  background: var(--bg-card);
+  color: var(--label);
+  font: inherit;
+}
+
+%fx-ring {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+// Switch variant="squish"
+.switch[data-variant="squish"] input {
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  transition: background var(--fx-mid);
+
+  &::after {
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    transition:
+      transform var(--fx-slow) var(--fx-spring),
+      width var(--fx-fast) var(--fx-ease);
+  }
+
+  &:checked::after {
+    transform: translateX(22px);
+  }
+
+  &:active:not(:disabled)::after {
+    width: 30px;
+  }
+
+  &:checked:active:not(:disabled)::after {
+    transform: translateX(16px);
+  }
+}
+
+// Segmented variant="rubber": both edges of the thumb move at their own speed
+.segmented[data-variant="rubber"]::before {
+  transform: none;
+  right: auto;
+  --fx-step: calc((100% - 4px * (var(--segment-count) + 1)) / var(--segment-count) + 4px);
+  width: auto;
+  left: calc(4px + var(--segment-index) * var(--fx-step));
+  right: calc(4px + (var(--segment-count) - 1 - var(--segment-index)) * var(--fx-step));
+  transition:
+    left var(--fx-slow) var(--fx-spring),
+    right var(--fx-mid) var(--fx-ease);
+}
+
+// Checkbox
+.fx-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-target, 36px);
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  svg {
+    box-sizing: border-box;
+    flex: none;
+    border: 2px solid var(--label-tertiary);
+    border-radius: 8px;
+    fill: none;
+    stroke: var(--on-tint);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition:
+      background var(--fx-fast),
+      border-color var(--fx-fast),
+      scale var(--fx-mid) var(--fx-spring);
+  }
+
+  path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--fx-fast) var(--fx-ease);
+  }
+
+  span {
+    background: linear-gradient(currentcolor, currentcolor) no-repeat left 55% / 0 2px;
+    transition:
+      background-size var(--fx-mid) var(--fx-ease),
+      opacity var(--fx-mid);
+  }
+
+  &:hover input:not(:disabled) + svg {
+    border-color: var(--fx-accent);
+  }
+
+  &:active input:not(:disabled) + svg {
+    scale: 0.8;
+  }
+
+  input:focus-visible + svg {
+    @extend %fx-ring;
+  }
+
+  input:checked + svg {
+    border-color: var(--fx-accent);
+    background: var(--fx-accent);
+    animation: fx-squash var(--fx-slow) var(--fx-ease);
+
+    path {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--fx-mid) var(--fx-ease) var(--fx-fast);
+    }
+  }
+
+  &[data-strike] input:checked ~ span {
+    background-size: 100% 2px;
+    opacity: 0.55;
+  }
+
+  &:has(input:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+@keyframes fx-squash {
+  25% {
+    scale: 1.25 0.8;
+  }
+
+  50% {
+    scale: 0.85 1.15;
+  }
+
+  75% {
+    scale: 1.05 0.95;
+  }
+}
+
+// RadioGroup
+.fx-radio {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0 0 4px;
+    color: var(--label-secondary);
+    font-size: 0.875rem;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--tap-target, 36px);
+    cursor: pointer;
+  }
+
+  input {
+    appearance: none;
+    box-sizing: border-box;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border: 2px solid var(--label-tertiary);
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, var(--on-tint) 96%, transparent) center / 0 0 no-repeat;
+    cursor: pointer;
+    transition:
+      background var(--fx-mid) var(--fx-spring),
+      border-color var(--fx-fast);
+
+    &:hover:not(:disabled) {
+      border-color: var(--fx-accent);
+    }
+
+    &:checked {
+      border-color: var(--fx-accent);
+      background-color: var(--fx-accent);
+      background-size: 9px 9px;
+      animation: fx-squash var(--fx-slow) var(--fx-ease);
+    }
+
+    &:focus-visible {
+      @extend %fx-ring;
+    }
+  }
+
+  &:disabled label {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+// GlideList
+.fx-glide {
+  --fx-row: 48px;
+  @extend %fx-field;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 300px);
+  padding: 4px;
+  font-size: 1rem;
+  text-align: start;
+
+  &:focus-visible {
+    @extend %fx-ring;
+  }
+
+  [role="option"] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--fx-row);
+    padding: 0 12px;
+    cursor: pointer;
+
+    > span {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      transition: translate var(--fx-mid) var(--fx-spring);
+    }
+
+    &[data-active] > span {
+      translate: 4px 0;
+    }
+
+    small {
+      color: var(--label-secondary);
+    }
+
+    i {
+      display: grid;
+      width: 20px;
+      color: var(--fx-accent);
+    }
+  }
+}
+
+.fx-glide-light {
+  position: absolute;
+  z-index: -1;
+  inset: 4px 4px auto;
+  height: var(--fx-row);
+  border-radius: calc(var(--fx-radius) - 4px);
+  background: var(--fill);
+  translate: 0 calc(var(--fx-at) * var(--fx-row));
+  transition:
+    translate var(--fx-mid) var(--fx-spring),
+    background var(--fx-fast);
+
+  [data-pointed] > &,
+  .fx-glide:focus-visible > & {
+    background: color-mix(in srgb, var(--fx-accent) 14%, transparent);
+  }
+}
+
+// Slider
+.fx-slider {
+  --fx-knob: 26px;
+  width: min(100%, 320px);
+  font-size: 1rem;
+
+  &[data-disabled] {
+    opacity: 0.45;
+  }
+}
+
+.fx-slider-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+
+  output {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition: color var(--fx-fast);
+  }
+
+  [data-active] > & output {
+    color: var(--fx-accent);
+  }
+}
+
+.fx-slider-track {
+  position: relative;
+  height: 52px;
+}
+
+.fx-slider-bars {
+  position: absolute;
+  inset: 0 calc(var(--fx-knob) / 2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  i {
+    width: 3px;
+    height: 28px;
+    border-radius: 3px;
+    background: var(--label-tertiary);
+    scale: 1 calc(0.3 + var(--fx-near) * 0.35);
+    transition:
+      scale var(--fx-mid) var(--fx-spring),
+      background var(--fx-fast);
+
+    &[data-on] {
+      background: var(--fx-accent);
+    }
+
+    [data-active] & {
+      scale: 1 calc(0.3 + var(--fx-near) * 1);
+    }
+  }
+}
+
+.fx-slider-input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+
+  @mixin knob {
+    box-sizing: border-box;
+    width: var(--fx-knob);
+    height: var(--fx-knob);
+    border: 3px solid var(--fx-accent);
+    border-radius: 50%;
+    background: var(--bg-card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    cursor: grab;
+    pointer-events: auto;
+    transition: scale var(--fx-mid) var(--fx-spring);
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    @include knob;
+  }
+
+  &::-moz-range-thumb {
+    @include knob;
+  }
+
+  &:active::-webkit-slider-thumb {
+    scale: 1.2;
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::-webkit-slider-thumb {
+      @extend %fx-ring;
+    }
+
+    &::-moz-range-thumb {
+      outline: 2px solid var(--fx-accent);
+    }
+  }
+
+  &:disabled::-webkit-slider-thumb {
+    cursor: not-allowed;
+  }
+}
+
+// ScrubField
+.fx-scrub {
+  @extend %fx-field;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+  transition:
+    border-color var(--fx-fast),
+    box-shadow var(--fx-mid) var(--fx-ease);
+
+  label {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    min-height: var(--tap-target, 36px);
+    padding: 0 12px;
+    border-radius: var(--fx-radius) 0 0 var(--fx-radius);
+    background: var(--fill);
+    font-weight: 600;
+    cursor: ew-resize;
+    touch-action: none;
+    user-select: none;
+  }
+
+  input {
+    width: 5ch;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    outline: none;
+  }
+
+  &:focus-within,
+  &[data-scrubbing] {
+    border-color: var(--fx-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--fx-accent) 25%, transparent);
+  }
+
+  &[data-disabled] {
+    opacity: 0.45;
+
+    label {
+      cursor: not-allowed;
+    }
+  }
+}
+
+// CodeInput
+.fx-code {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--fx-slots), minmax(0, 46px));
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+
+  input {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    font-size: 16px; // smaller fields make iOS zoom in
+    cursor: text;
+  }
+
+  &[data-invalid] {
+    animation: fx-shake var(--fx-mid);
+  }
+
+  &[data-disabled] {
+    opacity: 0.45;
+  }
+}
+
+.fx-code-slot {
+  @extend %fx-field;
+  display: grid;
+  place-items: center;
+  height: 56px;
+  font-size: 1.5rem;
+  transition:
+    border-color var(--fx-fast),
+    translate var(--fx-mid) var(--fx-spring),
+    box-shadow var(--fx-mid) var(--fx-ease);
+
+  b {
+    animation: fx-pop var(--fx-mid) var(--fx-spring);
+  }
+
+  &[data-active] {
+    border-color: var(--fx-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--fx-accent) 25%, transparent);
+    translate: 0 -3px;
+
+    &:empty::after {
+      content: "";
+      width: 2px;
+      height: 1.2em;
+      background: var(--fx-accent);
+      animation: fx-caret 1s steps(1) infinite;
+    }
+  }
+
+  [data-complete] > & {
+    border-color: var(--green);
+    animation: fx-hop var(--fx-slow) var(--fx-ease) calc(var(--fx-at) * 50ms);
+  }
+
+  [data-invalid] > & {
+    border-color: var(--red);
+    color: var(--red);
+  }
+}
+
+@keyframes fx-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+@keyframes fx-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes fx-hop {
+  35% {
+    translate: 0 -8px;
+  }
+}
+
+// Rating
+.fx-rating {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1rem;
+
+  legend {
+    width: 100%;
+    text-align: center;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.fx-rating-stars {
+  display: flex;
+
+  label {
+    display: grid;
+    place-items: center;
+    width: var(--tap-target, 40px);
+    height: var(--tap-target, 40px);
+    color: var(--label-tertiary);
+    cursor: pointer;
+    transition:
+      color var(--fx-fast),
+      scale var(--fx-mid) var(--fx-spring),
+      rotate var(--fx-mid) var(--fx-spring);
+
+    &[data-on] {
+      color: var(--orange);
+
+      svg {
+        fill: currentcolor;
+      }
+    }
+
+    &[data-top] {
+      scale: 1.25;
+      rotate: -8deg;
+    }
+
+    &:has(:focus-visible) {
+      @extend %fx-ring;
+      border-radius: 8px;
+    }
+  }
+
+  :disabled label {
+    cursor: default;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  svg {
+    width: 28px;
+    height: 28px;
+    transition: fill var(--fx-fast);
+  }
+}
+
+.fx-rating-caption {
+  min-height: 1.4em;
+  color: var(--label-secondary);
+  font-size: 0.875rem;
+  animation: fx-rise-in var(--fx-mid) var(--fx-ease);
+}
+
+// SecretField
+.fx-secret {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: min(100%, 320px);
+  font-size: 1rem;
+
+  > label {
+    color: var(--label-secondary);
+    font-size: 0.875rem;
+  }
+
+  &[data-disabled] {
+    opacity: 0.45;
+  }
+}
+
+.fx-secret-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fx-secret-box {
+  @extend %fx-field;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+
+  &:focus-within {
+    border-color: var(--fx-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--fx-accent) 25%, transparent);
+  }
+
+  input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: var(--tap-target, 40px);
+    padding: 0 0 0 12px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 0.95rem ui-monospace, monospace;
+    outline: none;
+  }
+}
+
+.fx-secret-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fx-accent) 35%, transparent), transparent 70%);
+  translate: -100% 0;
+  pointer-events: none;
+  animation: fx-sweep var(--fx-slow) var(--fx-ease);
+}
+
+@keyframes fx-sweep {
+  to {
+    translate: 100% 0;
+  }
+}
+
+.fx-secret-eye {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap-target, 40px);
+  border: 0;
+  background: none;
+  color: var(--label-secondary);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--label);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fx-accent);
+    outline-offset: -2px;
+  }
+}
+
+@mixin fx-pickers-still {
+  .switch[data-variant="squish"] input,
+  .switch[data-variant="squish"] input::after,
+  .segmented[data-variant="rubber"]::before,
+  .fx-check *,
+  .fx-radio input,
+  .fx-glide *,
+  .fx-glide-light,
+  .fx-slider-bars i,
+  .fx-code,
+  .fx-code-slot,
+  .fx-code-slot b,
+  .fx-rating label,
+  .fx-rating-caption {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .fx-secret-sweep {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @include fx-pickers-still;
+}
+
+:root[data-motion="off"] {
+  @include fx-pickers-still;
+}
+
+@media (forced-colors: active) {
+  .fx-glide [data-active],
+  .fx-code-slot[data-active] {
+    outline: 2px solid Highlight;
+  }
+
+  .fx-check input:checked + svg {
+    background: Highlight;
+  }
+}

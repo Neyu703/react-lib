@@ -5043,6 +5043,622 @@ label.float > .select {
     transition: none;
   }
 }
+.fx-secret-box, .fx-code-slot, .fx-scrub, .fx-glide {
+  box-sizing: border-box;
+  border: 1px solid var(--separator);
+  border-radius: var(--fx-radius);
+  background: var(--bg-card);
+  color: var(--label);
+  font: inherit;
+}
+
+.fx-rating-stars label:has(:focus-visible), .fx-slider-input:focus-visible::-webkit-slider-thumb, .fx-glide:focus-visible, .fx-radio input:focus-visible, .fx-check input:focus-visible + svg {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+.switch[data-variant=squish] input {
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  transition: background var(--fx-mid);
+}
+.switch[data-variant=squish] input::after {
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform var(--fx-slow) var(--fx-spring), width var(--fx-fast) var(--fx-ease);
+}
+.switch[data-variant=squish] input:checked::after {
+  transform: translateX(22px);
+}
+.switch[data-variant=squish] input:active:not(:disabled)::after {
+  width: 30px;
+}
+.switch[data-variant=squish] input:checked:active:not(:disabled)::after {
+  transform: translateX(16px);
+}
+
+.segmented[data-variant=rubber]::before {
+  transform: none;
+  right: auto;
+  --fx-step: calc((100% - 4px * (var(--segment-count) + 1)) / var(--segment-count) + 4px);
+  width: auto;
+  left: calc(4px + var(--segment-index) * var(--fx-step));
+  right: calc(4px + (var(--segment-count) - 1 - var(--segment-index)) * var(--fx-step));
+  transition: left var(--fx-slow) var(--fx-spring), right var(--fx-mid) var(--fx-ease);
+}
+
+.fx-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-target, 36px);
+  cursor: pointer;
+}
+.fx-check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.fx-check svg {
+  box-sizing: border-box;
+  flex: none;
+  border: 2px solid var(--label-tertiary);
+  border-radius: 8px;
+  fill: none;
+  stroke: var(--on-tint);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: background var(--fx-fast), border-color var(--fx-fast), scale var(--fx-mid) var(--fx-spring);
+}
+.fx-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--fx-fast) var(--fx-ease);
+}
+.fx-check span {
+  background: linear-gradient(currentcolor, currentcolor) no-repeat left 55%/0 2px;
+  transition: background-size var(--fx-mid) var(--fx-ease), opacity var(--fx-mid);
+}
+.fx-check:hover input:not(:disabled) + svg {
+  border-color: var(--fx-accent);
+}
+.fx-check:active input:not(:disabled) + svg {
+  scale: 0.8;
+}
+.fx-check input:checked + svg {
+  border-color: var(--fx-accent);
+  background: var(--fx-accent);
+  animation: fx-squash var(--fx-slow) var(--fx-ease);
+}
+.fx-check input:checked + svg path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--fx-mid) var(--fx-ease) var(--fx-fast);
+}
+.fx-check[data-strike] input:checked ~ span {
+  background-size: 100% 2px;
+  opacity: 0.55;
+}
+.fx-check:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@keyframes fx-squash {
+  25% {
+    scale: 1.25 0.8;
+  }
+  50% {
+    scale: 0.85 1.15;
+  }
+  75% {
+    scale: 1.05 0.95;
+  }
+}
+.fx-radio {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.fx-radio legend {
+  padding: 0 0 4px;
+  color: var(--label-secondary);
+  font-size: 0.875rem;
+}
+.fx-radio label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-target, 36px);
+  cursor: pointer;
+}
+.fx-radio input {
+  appearance: none;
+  box-sizing: border-box;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid var(--label-tertiary);
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--on-tint) 96%, transparent) center/0 0 no-repeat;
+  cursor: pointer;
+  transition: background var(--fx-mid) var(--fx-spring), border-color var(--fx-fast);
+}
+.fx-radio input:hover:not(:disabled) {
+  border-color: var(--fx-accent);
+}
+.fx-radio input:checked {
+  border-color: var(--fx-accent);
+  background-color: var(--fx-accent);
+  background-size: 9px 9px;
+  animation: fx-squash var(--fx-slow) var(--fx-ease);
+}
+.fx-radio:disabled label {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fx-glide {
+  --fx-row: 48px;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 300px);
+  padding: 4px;
+  font-size: 1rem;
+  text-align: start;
+}
+.fx-glide [role=option] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--fx-row);
+  padding: 0 12px;
+  cursor: pointer;
+}
+.fx-glide [role=option] > span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: translate var(--fx-mid) var(--fx-spring);
+}
+.fx-glide [role=option][data-active] > span {
+  translate: 4px 0;
+}
+.fx-glide [role=option] small {
+  color: var(--label-secondary);
+}
+.fx-glide [role=option] i {
+  display: grid;
+  width: 20px;
+  color: var(--fx-accent);
+}
+
+.fx-glide-light {
+  position: absolute;
+  z-index: -1;
+  inset: 4px 4px auto;
+  height: var(--fx-row);
+  border-radius: calc(var(--fx-radius) - 4px);
+  background: var(--fill);
+  translate: 0 calc(var(--fx-at) * var(--fx-row));
+  transition: translate var(--fx-mid) var(--fx-spring), background var(--fx-fast);
+}
+[data-pointed] > .fx-glide-light, .fx-glide:focus-visible > .fx-glide-light {
+  background: color-mix(in srgb, var(--fx-accent) 14%, transparent);
+}
+
+.fx-slider {
+  --fx-knob: 26px;
+  width: min(100%, 320px);
+  font-size: 1rem;
+}
+.fx-slider[data-disabled] {
+  opacity: 0.45;
+}
+
+.fx-slider-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fx-slider-head output {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--fx-fast);
+}
+[data-active] > .fx-slider-head output {
+  color: var(--fx-accent);
+}
+
+.fx-slider-track {
+  position: relative;
+  height: 52px;
+}
+
+.fx-slider-bars {
+  position: absolute;
+  inset: 0 calc(var(--fx-knob) / 2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.fx-slider-bars i {
+  width: 3px;
+  height: 28px;
+  border-radius: 3px;
+  background: var(--label-tertiary);
+  scale: 1 calc(0.3 + var(--fx-near) * 0.35);
+  transition: scale var(--fx-mid) var(--fx-spring), background var(--fx-fast);
+}
+.fx-slider-bars i[data-on] {
+  background: var(--fx-accent);
+}
+[data-active] .fx-slider-bars i {
+  scale: 1 calc(0.3 + var(--fx-near) * 1);
+}
+
+.fx-slider-input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+}
+.fx-slider-input::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--fx-knob);
+  height: var(--fx-knob);
+  border: 3px solid var(--fx-accent);
+  border-radius: 50%;
+  background: var(--bg-card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  cursor: grab;
+  pointer-events: auto;
+  transition: scale var(--fx-mid) var(--fx-spring);
+}
+.fx-slider-input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--fx-knob);
+  height: var(--fx-knob);
+  border: 3px solid var(--fx-accent);
+  border-radius: 50%;
+  background: var(--bg-card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  cursor: grab;
+  pointer-events: auto;
+  transition: scale var(--fx-mid) var(--fx-spring);
+}
+.fx-slider-input:active::-webkit-slider-thumb {
+  scale: 1.2;
+  cursor: grabbing;
+}
+.fx-slider-input:focus-visible {
+  outline: none;
+}
+.fx-slider-input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--fx-accent);
+}
+.fx-slider-input:disabled::-webkit-slider-thumb {
+  cursor: not-allowed;
+}
+
+.fx-scrub {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+  transition: border-color var(--fx-fast), box-shadow var(--fx-mid) var(--fx-ease);
+}
+.fx-scrub label {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-target, 36px);
+  padding: 0 12px;
+  border-radius: var(--fx-radius) 0 0 var(--fx-radius);
+  background: var(--fill);
+  font-weight: 600;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+.fx-scrub input {
+  width: 5ch;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+.fx-scrub:focus-within, .fx-scrub[data-scrubbing] {
+  border-color: var(--fx-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fx-accent) 25%, transparent);
+}
+.fx-scrub[data-disabled] {
+  opacity: 0.45;
+}
+.fx-scrub[data-disabled] label {
+  cursor: not-allowed;
+}
+
+.fx-code {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--fx-slots), minmax(0, 46px));
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.fx-code input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: text;
+}
+.fx-code[data-invalid] {
+  animation: fx-shake var(--fx-mid);
+}
+.fx-code[data-disabled] {
+  opacity: 0.45;
+}
+
+.fx-code-slot {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  font-size: 1.5rem;
+  transition: border-color var(--fx-fast), translate var(--fx-mid) var(--fx-spring), box-shadow var(--fx-mid) var(--fx-ease);
+}
+.fx-code-slot b {
+  animation: fx-pop var(--fx-mid) var(--fx-spring);
+}
+.fx-code-slot[data-active] {
+  border-color: var(--fx-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fx-accent) 25%, transparent);
+  translate: 0 -3px;
+}
+.fx-code-slot[data-active]:empty::after {
+  content: "";
+  width: 2px;
+  height: 1.2em;
+  background: var(--fx-accent);
+  animation: fx-caret 1s steps(1) infinite;
+}
+[data-complete] > .fx-code-slot {
+  border-color: var(--green);
+  animation: fx-hop var(--fx-slow) var(--fx-ease) calc(var(--fx-at) * 50ms);
+}
+[data-invalid] > .fx-code-slot {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+@keyframes fx-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+@keyframes fx-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes fx-hop {
+  35% {
+    translate: 0 -8px;
+  }
+}
+.fx-rating {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1rem;
+}
+.fx-rating legend {
+  width: 100%;
+  text-align: center;
+}
+.fx-rating:disabled {
+  opacity: 0.6;
+}
+
+.fx-rating-stars {
+  display: flex;
+}
+.fx-rating-stars label {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target, 40px);
+  height: var(--tap-target, 40px);
+  color: var(--label-tertiary);
+  cursor: pointer;
+  transition: color var(--fx-fast), scale var(--fx-mid) var(--fx-spring), rotate var(--fx-mid) var(--fx-spring);
+}
+.fx-rating-stars label[data-on] {
+  color: var(--orange);
+}
+.fx-rating-stars label[data-on] svg {
+  fill: currentcolor;
+}
+.fx-rating-stars label[data-top] {
+  scale: 1.25;
+  rotate: -8deg;
+}
+.fx-rating-stars label:has(:focus-visible) {
+  border-radius: 8px;
+}
+.fx-rating-stars :disabled label {
+  cursor: default;
+}
+.fx-rating-stars input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.fx-rating-stars svg {
+  width: 28px;
+  height: 28px;
+  transition: fill var(--fx-fast);
+}
+
+.fx-rating-caption {
+  min-height: 1.4em;
+  color: var(--label-secondary);
+  font-size: 0.875rem;
+  animation: fx-rise-in var(--fx-mid) var(--fx-ease);
+}
+
+.fx-secret {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: min(100%, 320px);
+  font-size: 1rem;
+}
+.fx-secret > label {
+  color: var(--label-secondary);
+  font-size: 0.875rem;
+}
+.fx-secret[data-disabled] {
+  opacity: 0.45;
+}
+
+.fx-secret-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fx-secret-box {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.fx-secret-box:focus-within {
+  border-color: var(--fx-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fx-accent) 25%, transparent);
+}
+.fx-secret-box input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: var(--tap-target, 40px);
+  padding: 0 0 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 0.95rem ui-monospace, monospace;
+  outline: none;
+}
+
+.fx-secret-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fx-accent) 35%, transparent), transparent 70%);
+  translate: -100% 0;
+  pointer-events: none;
+  animation: fx-sweep var(--fx-slow) var(--fx-ease);
+}
+
+@keyframes fx-sweep {
+  to {
+    translate: 100% 0;
+  }
+}
+.fx-secret-eye {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap-target, 40px);
+  border: 0;
+  background: none;
+  color: var(--label-secondary);
+  cursor: pointer;
+}
+.fx-secret-eye:hover:not(:disabled) {
+  color: var(--label);
+}
+.fx-secret-eye:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch[data-variant=squish] input,
+  .switch[data-variant=squish] input::after,
+  .segmented[data-variant=rubber]::before,
+  .fx-check *,
+  .fx-radio input,
+  .fx-glide *,
+  .fx-glide-light,
+  .fx-slider-bars i,
+  .fx-code,
+  .fx-code-slot,
+  .fx-code-slot b,
+  .fx-rating label,
+  .fx-rating-caption {
+    animation: none !important;
+    transition: none !important;
+  }
+  .fx-secret-sweep {
+    display: none;
+  }
+}
+:root[data-motion=off] .switch[data-variant=squish] input,
+:root[data-motion=off] .switch[data-variant=squish] input::after,
+:root[data-motion=off] .segmented[data-variant=rubber]::before,
+:root[data-motion=off] .fx-check *,
+:root[data-motion=off] .fx-radio input,
+:root[data-motion=off] .fx-glide *,
+:root[data-motion=off] .fx-glide-light,
+:root[data-motion=off] .fx-slider-bars i,
+:root[data-motion=off] .fx-code,
+:root[data-motion=off] .fx-code-slot,
+:root[data-motion=off] .fx-code-slot b,
+:root[data-motion=off] .fx-rating label,
+:root[data-motion=off] .fx-rating-caption {
+  animation: none !important;
+  transition: none !important;
+}
+:root[data-motion=off] .fx-secret-sweep {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .fx-glide [data-active],
+  .fx-code-slot[data-active] {
+    outline: 2px solid Highlight;
+  }
+  .fx-check input:checked + svg {
+    background: Highlight;
+  }
+}
 .fx-draw path {
   stroke-dasharray: 1;
   animation: fx-draw var(--fx-mid) var(--fx-ease);

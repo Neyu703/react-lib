@@ -8,14 +8,17 @@ type Props = {
   className?: string;
   disabled?: boolean;
   children: ReactNode;
+  /** squish: a bigger thumb that stretches while pressed and springs over. */
+  variant?: "squish";
 };
 
 /** An on/off switch with its text beside it (a checkbox with the role switch). */
-export function Switch({ checked, onChange, id, title, className, disabled, children }: Props) {
+export function Switch({ checked, onChange, id, title, className, disabled, children, variant }: Props) {
   return (
     <label
       className={["switch", className ?? ""].filter(Boolean).join(" ")}
       title={title}
+      data-variant={variant}
     >
       <input
         type="checkbox"
