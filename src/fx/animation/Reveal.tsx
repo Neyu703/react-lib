@@ -5,7 +5,7 @@ import { classes, useInView } from "../motion.js";
 export type RevealProps = {
   children: ReactNode;
   /** Where the content comes from. */
-  from?: "below" | "left" | "right" | "scale" | "blur";
+  from?: "below" | "left" | "right" | "scale" | "blur" | "halftone" | "wipe";
   /** Delay in milliseconds. */
   delay?: number;
   className?: string;
