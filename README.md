@@ -14,7 +14,7 @@ Vor jeder eigenen Komponente, jedem Hook und jedem Helfer in einem React-Fronten
 | Datum und Zeit | `DateField`, `WeekField`, `TimeField`, `CalendarPopover`, `Wheel`; Helfer `formatDate`, `formatShort`, `nextMonday`, `weeksBetween`, `firstOfMonth`, `firstOfQuarter`, `isoWeekOf`, `mondayOf`, `addDays`, `toIso`/`parseIso`, `MONTH_NAMES`, `WEEKDAY_NAMES` → [Datum](#datum-kalenderwoche-und-uhrzeit) |
 | Flächen und Effekte | `CoverGlow`, SCSS `glass`, `texture-grain`, `texture-dither`, `texture-ascii`, `gradient-wash` (auch als Klassen) |
 | Pixelbild-Effekte | `EffectImage`, `RARITY_TIERS` (20 Seltenheiten), `MODIFIER_EFFECTS` (12 Muster), `shades` → [Pixelbild-Effekte](#pixelbild-effekte) |
-| Overlays | `Float`, `ContextMenu`, `CalendarPopover`, `Modal`/`DialogFrame` (Modul `dialogs`), `ConfirmView` (Modul `confirm`) |
+| Overlays | `Float`, `ContextMenu`, `CalendarPopover`, `Modal`/`DialogFrame` (Modul `dialogs`), `morphDialog` (Dialog wächst aus dem Knopf), `ConfirmView` (Modul `confirm`) |
 | Hooks | `useDismiss` (Außenklick/Escape), `useFocusScope`, `useInterval`, `useNow`, `useShortcut` (`"Mod+S"`), `useStickToEnd`, `useStoredState` (+ `readStored`/`writeStored`, JSON in `localStorage`), `useFlip`, `useOptimistic`, `useInputBuffer`, `useSystemDark` (Modul `theme`), `useAuth`, `useServerLifeline` → [Hilfsfunktionen](#hilfsfunktionen-hooks-und-store) |
 | Helfer | `copyText`, `formatDuration`, `durationText`, `createApiClient`/`ApiError`/`readLaunchToken` (JSON-Client lokaler Programme), `errorMessage`, `blockNativeContextMenu`, `motionMs` |
 | Redux-Module (je mit Slice und Handler) | `auth` (Microsoft-Anmeldung, `LoginGate`), `dialogs`, `confirm`, `tabs`, `colorField`, `theme` (`PaletteSelect`, `ThemeToggle`, `PALETTES`), `portalTheme`, `jobs` (`JobProgress`, `JobSteps`), `updater` (`UpdateDialog`, `ChangelogDialog`), `feedback` (`BannerStack`, `ToastStack`, `Notice`), `activity` (`ActivityIndicator`), `adminConsole` → [Redux](#redux-und-app-handler), [Module](#module-einbinden) |
@@ -297,6 +297,7 @@ export function StoreList({ busy, stores }: { busy: boolean; stores: string[] })
 | `.glass` / `@include glass` | Milchglas nur für schwebende Navigation und Popover; deckend ohne `backdrop-filter`, bei reduzierter Transparenz oder mehr Kontrast. |
 | `.texture-grain`, `.texture-dither`, `.texture-ascii`, `.gradient-wash` | Deko hinter dem Inhalt in der Markenfarbe `--tint`, zur Textseite hin ausgeblendet (Korn ausgenommen). Mixins gleichen Namens in `scss/mixins`. |
 | `CoverGlow` | Schein aus dem Cover selbst: `src` (Cover oder Video-Poster) und das Bild oder Video als Kind. Nur für Cover und Video. |
+| `morphDialog(knopf, update)` | `update` öffnet oder schließt einen Dialog; er wächst aus dem Knopf und läuft beim Schließen zurück (View Transitions), sonst sofort. Im Fenster-Modus ohne Wirkung. |
 | `ThemeToggle` | Das neue Theme breitet sich kreisförmig vom Schalter aus (View Transitions); sonst wechselt es sofort. |
 
 ## Redux und App-Handler
