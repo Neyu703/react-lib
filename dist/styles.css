@@ -6100,7 +6100,7 @@ label.float > .select {
 }
 [data-complete] > .fx-code-slot {
   border-color: var(--green);
-  animation: fx-hop var(--fx-slow) var(--fx-ease) calc(var(--fx-at) * 50ms);
+  animation: fx-code-hop var(--fx-slow) var(--fx-ease) calc(var(--fx-at) * 50ms);
 }
 [data-invalid] > .fx-code-slot {
   border-color: var(--red);
@@ -6118,7 +6118,7 @@ label.float > .select {
     opacity: 0;
   }
 }
-@keyframes fx-hop {
+@keyframes fx-code-hop {
   35% {
     translate: 0 -8px;
   }
@@ -6238,10 +6238,10 @@ label.float > .select {
   background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fx-accent) 35%, transparent), transparent 70%);
   translate: -100% 0;
   pointer-events: none;
-  animation: fx-sweep var(--fx-slow) var(--fx-ease);
+  animation: fx-reveal-sweep var(--fx-slow) var(--fx-ease);
 }
 
-@keyframes fx-sweep {
+@keyframes fx-reveal-sweep {
   to {
     translate: 100% 0;
   }
@@ -6354,54 +6354,54 @@ label.float > .select {
     scale: 0.6;
   }
 }
-.fx-mark {
+.fx-status {
   --fx-tone: var(--label-tertiary);
   display: inline-grid;
   color: var(--fx-tone);
   line-height: 0;
 }
-.fx-mark[data-status=busy] {
+.fx-status[data-status=busy] {
   --fx-tone: var(--fx-accent);
 }
-.fx-mark[data-status=success] {
+.fx-status[data-status=success] {
   --fx-tone: var(--green);
 }
-.fx-mark[data-status=warning] {
+.fx-status[data-status=warning] {
   --fx-tone: var(--orange);
 }
-.fx-mark[data-status=error] {
+.fx-status[data-status=error] {
   --fx-tone: var(--red);
 }
-.fx-mark svg {
+.fx-status svg {
   fill: none;
   stroke: currentcolor;
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.fx-mark circle {
+.fx-status circle {
   fill: color-mix(in srgb, currentcolor 14%, transparent);
   stroke-dasharray: 100 0;
   transform-origin: center;
   transition: stroke-dasharray var(--fx-mid) var(--fx-ease), fill var(--fx-mid);
 }
-.fx-mark[data-status=busy] circle {
+.fx-status[data-status=busy] circle {
   fill: transparent;
   stroke-dasharray: 70 30;
-  animation: fx-turn 0.8s linear infinite;
+  animation: fx-micro-spin 0.8s linear infinite;
 }
-.fx-mark path {
+.fx-status path {
   stroke-dasharray: 1;
-  animation: fx-draw var(--fx-mid) var(--fx-ease) var(--fx-fast) backwards;
+  animation: fx-stroke var(--fx-mid) var(--fx-ease) var(--fx-fast) backwards;
 }
-.fx-mark[data-status=success] svg, .fx-mark[data-status=warning] svg {
-  animation: fx-mark-pop var(--fx-slow) var(--fx-spring);
+.fx-status[data-status=success] svg, .fx-status[data-status=warning] svg {
+  animation: fx-status-pop var(--fx-slow) var(--fx-spring);
 }
-.fx-mark[data-status=error] svg {
+.fx-status[data-status=error] svg {
   animation: fx-shake var(--fx-mid);
 }
 
-@keyframes fx-mark-pop {
+@keyframes fx-status-pop {
   from {
     scale: 0.6;
   }
@@ -6455,7 +6455,7 @@ label.float > .select {
 }
 
 .fx-dial[data-turning] > :is(.fx-dial-tail, .fx-dial-head) {
-  animation: fx-turn 1.1s linear infinite;
+  animation: fx-micro-spin 1.1s linear infinite;
 }
 
 .fx-dial-text {
@@ -6554,7 +6554,7 @@ label.float > .select {
   background: var(--fx-accent);
   filter: blur(6px);
   opacity: 0.55;
-  animation: fx-turn 9s linear infinite, fx-breathe 3.6s ease-in-out infinite;
+  animation: fx-micro-spin 9s linear infinite, fx-swell 3.6s ease-in-out infinite;
 }
 .fx-orb i:nth-of-type(2) {
   background: var(--fx-accent-2);
@@ -6581,7 +6581,7 @@ label.float > .select {
   animation-duration: 3s, 0.6s;
 }
 
-@keyframes fx-breathe {
+@keyframes fx-swell {
   50% {
     scale: 1.12;
   }
@@ -6805,14 +6805,14 @@ label.float > .select {
 }
 .fx-thought-more li[data-current]::before {
   background: var(--fx-accent);
-  animation: fx-breathe 1.2s ease-in-out infinite;
+  animation: fx-swell 1.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fx-lattice i,
-  .fx-mark svg,
-  .fx-mark circle,
-  .fx-mark path,
+  .fx-status svg,
+  .fx-status circle,
+  .fx-status path,
   .fx-dial,
   .fx-tank-liquid,
   .fx-tank-liquid *,
@@ -6839,9 +6839,9 @@ label.float > .select {
   }
 }
 :root[data-motion=off] .fx-lattice i,
-:root[data-motion=off] .fx-mark svg,
-:root[data-motion=off] .fx-mark circle,
-:root[data-motion=off] .fx-mark path,
+:root[data-motion=off] .fx-status svg,
+:root[data-motion=off] .fx-status circle,
+:root[data-motion=off] .fx-status path,
 :root[data-motion=off] .fx-dial,
 :root[data-motion=off] .fx-tank-liquid,
 :root[data-motion=off] .fx-tank-liquid *,
@@ -7393,12 +7393,614 @@ label.float > .select {
     border: 1px solid;
   }
 }
-.fx-draw path {
-  stroke-dasharray: 1;
-  animation: fx-draw var(--fx-mid) var(--fx-ease);
+.fx-diff, .fx-refine, .fx-prompt-deck li, .fx-prompt, .fx-call, .fx-gate {
+  box-sizing: border-box;
+  border: 1px solid var(--separator);
+  border-radius: var(--fx-radius);
+  background: var(--bg-card);
+  color: var(--label);
+  text-align: start;
+  font-size: 0.9375rem;
 }
 
-@keyframes fx-draw {
+.fx-voice button:focus-visible, .fx-prompt-send:focus-visible, button.fx-call-head:focus-visible, .fx-diff-actions button:focus-visible, .fx-gate-actions button:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+.fx-diff-actions button, .fx-gate-actions button {
+  min-height: var(--tap-target, 36px);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: scale var(--fx-mid) var(--fx-spring);
+}
+.fx-diff-actions button:hover:not(:disabled), .fx-gate-actions button:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+.fx-diff-actions button:active:not(:disabled), .fx-gate-actions button:active:not(:disabled) {
+  scale: 0.94;
+}
+.fx-call-more, .fx-gate-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--fx-mid) var(--fx-ease), opacity var(--fx-mid);
+}
+.fx-call-more > div, .fx-gate-more > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.fx-gate {
+  width: min(100%, 360px);
+  padding: 12px 14px;
+  transition: border-color var(--fx-mid);
+}
+.fx-gate[data-state=asking] {
+  border-color: var(--orange);
+  animation: fx-gate-call 2s var(--fx-ease) 3;
+}
+.fx-gate code {
+  display: block;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--fill);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+@keyframes fx-gate-call {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--orange) 50%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+.fx-gate-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fx-gate-head strong {
+  flex: 1;
+  min-width: 0;
+}
+.fx-gate-head > span:last-child:not(.fx-status) {
+  color: var(--label-secondary);
+  animation: fx-rise-in var(--fx-mid) var(--fx-ease);
+}
+
+[data-state=asking] > .fx-gate-more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.fx-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 3px 3px;
+}
+.fx-gate-actions .fx-gate-deny {
+  margin-inline-end: auto;
+  color: var(--red);
+}
+.fx-gate-actions .fx-gate-allow,
+.fx-gate-actions .fx-gate-allow:hover:not(:disabled) {
+  background: var(--fx-accent);
+  color: var(--on-tint);
+}
+
+.fx-relay {
+  --fx-node: 36px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--fx-count), minmax(0, 1fr));
+  width: min(100%, 360px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 0.8125rem;
+}
+.fx-relay li[data-state] {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.fx-relay li[data-state] b,
+.fx-relay li[data-state] small {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fx-relay li[data-state] small {
+  color: var(--label-secondary);
+}
+.fx-relay::before, .fx-relay::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--fx-node) / 2 - 1px);
+  left: calc(50% / var(--fx-count));
+  height: 2px;
+  width: calc(100% - 100% / var(--fx-count));
+  background: var(--separator);
+}
+.fx-relay::after {
+  width: calc(var(--fx-at) * 100% / var(--fx-count));
+  background: var(--fx-accent);
+  transition: width var(--fx-slow) var(--fx-ease);
+}
+
+.fx-relay-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--fx-node);
+  height: var(--fx-node);
+  border: 2px solid var(--separator);
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--bg-card);
+  font-weight: 700;
+  transition: background var(--fx-mid), border-color var(--fx-mid), scale var(--fx-mid) var(--fx-spring);
+}
+[data-state=active] > .fx-relay-dot {
+  border-color: var(--fx-accent);
+  scale: 1.12;
+}
+[data-state=done] > .fx-relay-dot {
+  border-color: var(--fx-accent);
+  background: var(--fx-accent);
+  color: var(--on-tint);
+}
+
+.fx-relay-baton {
+  position: absolute;
+  top: -4px;
+  left: calc((var(--fx-at) + 0.5) * 100% / var(--fx-count) - var(--fx-node) / 2 - 4px);
+  width: calc(var(--fx-node) + 8px);
+  height: calc(var(--fx-node) + 8px);
+  border: 2px solid transparent;
+  border-top-color: var(--fx-accent);
+  border-radius: 50%;
+  box-sizing: border-box;
+  transition: left var(--fx-slow) var(--fx-spring);
+  animation: fx-micro-spin 1s linear infinite;
+}
+[data-done] > .fx-relay-baton {
+  display: none;
+}
+
+.fx-call {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  animation: fx-rise-in var(--fx-mid) var(--fx-ease);
+}
+.fx-call[data-status=error] {
+  border-color: color-mix(in srgb, var(--red) 50%, transparent);
+}
+.fx-call pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--separator);
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fx-call-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--tap-target, 36px);
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.fx-call-head b {
+  font-family: ui-monospace, monospace;
+}
+.fx-call-head span:last-child:not(.fx-status) {
+  color: var(--label-secondary);
+}
+
+button.fx-call-head {
+  cursor: pointer;
+}
+button.fx-call-head:hover {
+  background: var(--fill);
+}
+button.fx-call-head:focus-visible {
+  outline-offset: -3px;
+}
+
+[data-open] > .fx-call-more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.fx-prompt {
+  position: relative;
+  width: min(100%, 420px);
+  padding: 8px;
+  border-radius: 24px;
+  font-size: 1rem;
+  transition: border-color var(--fx-fast), box-shadow var(--fx-mid) var(--fx-ease);
+}
+.fx-prompt:focus-within {
+  border-color: var(--fx-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--fx-accent) 18%, transparent);
+}
+.fx-prompt[data-disabled] {
+  opacity: 0.45;
+}
+
+.fx-prompt-text {
+  position: relative;
+}
+.fx-prompt-text textarea,
+.fx-prompt-text .fx-prompt-ghost {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.fx-prompt-text textarea {
+  position: relative;
+  display: block;
+  max-height: 200px;
+  border: 0;
+  background: none;
+  color: inherit;
+  resize: none;
+  outline: none;
+}
+
+.fx-prompt-ghost {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: transparent;
+  pointer-events: none;
+}
+.fx-prompt-ghost em {
+  color: var(--label-secondary);
+  opacity: 0.7;
+  font-style: normal;
+}
+
+.fx-prompt-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.fx-prompt-tools > span {
+  display: flex;
+  gap: 6px;
+}
+
+.fx-prompt-send {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target, 40px);
+  height: var(--tap-target, 40px);
+  border: 0;
+  border-radius: 50%;
+  background: var(--fx-accent);
+  color: var(--on-tint);
+  cursor: pointer;
+  transition: scale var(--fx-mid) var(--fx-spring), rotate var(--fx-mid) var(--fx-spring), background var(--fx-fast);
+}
+.fx-prompt-send svg {
+  rotate: -90deg;
+}
+.fx-prompt-send i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: currentcolor;
+  animation: fx-swell 1.2s ease-in-out infinite;
+}
+.fx-prompt-send:disabled {
+  background: var(--fill);
+  color: var(--label-tertiary);
+  scale: 0.85;
+  cursor: default;
+}
+.fx-prompt-send:active:not(:disabled) {
+  scale: 0.9;
+}
+.fx-prompt-deck {
+  position: absolute;
+  z-index: 30;
+  inset: auto 8px calc(100% + 8px);
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fx-prompt-deck li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  animation: fx-rise-in var(--fx-mid) var(--fx-spring) backwards;
+  transition: translate var(--fx-mid) var(--fx-spring);
+}
+.fx-prompt-deck li:nth-child(1) {
+  animation-delay: 120ms;
+}
+.fx-prompt-deck li:nth-child(2) {
+  animation-delay: 90ms;
+}
+.fx-prompt-deck li:nth-child(3) {
+  animation-delay: 60ms;
+}
+.fx-prompt-deck li:nth-child(4) {
+  animation-delay: 30ms;
+}
+.fx-prompt-deck li:nth-child(5) {
+  animation-delay: 0ms;
+}
+.fx-prompt-deck li small {
+  color: var(--label-secondary);
+}
+.fx-prompt-deck li[aria-selected=true] {
+  border-color: var(--fx-accent);
+  translate: 0 -2px;
+}
+
+@property --fx-refine-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.fx-refine {
+  position: relative;
+  width: min(100%, 360px);
+  padding: 14px 16px;
+}
+.fx-refine::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--fx-refine-angle), transparent 55%, var(--fx-accent-2), var(--fx-accent), transparent);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fx-slow);
+}
+.fx-refine[data-busy]::after {
+  opacity: 1;
+  animation: fx-circle-light 1.6s linear infinite;
+}
+
+@keyframes fx-circle-light {
+  to {
+    --fx-refine-angle: 360deg;
+  }
+}
+.fx-refine-content {
+  transition: filter var(--fx-slow) var(--fx-ease), opacity var(--fx-slow);
+}
+[data-busy] > .fx-refine-content {
+  filter: blur(2px);
+  opacity: 0.55;
+}
+
+.fx-diff {
+  width: min(100%, 380px);
+  padding: 12px 14px;
+}
+.fx-diff p {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: 1.7;
+}
+.fx-diff del,
+.fx-diff ins {
+  border-radius: 4px;
+  box-decoration-break: clone;
+}
+.fx-diff del {
+  background: var(--red-soft);
+  color: var(--red);
+  text-decoration-thickness: 1.5px;
+}
+.fx-diff ins {
+  background: var(--green-soft);
+  color: var(--green);
+  text-decoration: none;
+  animation: fx-ins var(--fx-slow) var(--fx-ease) backwards;
+}
+.fx-diff[data-state=accepted] del, .fx-diff[data-state=rejected] ins {
+  display: none;
+}
+.fx-diff[data-state=accepted] ins, .fx-diff[data-state=rejected] del {
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  animation: none;
+  transition: background var(--fx-slow), color var(--fx-slow);
+}
+
+@keyframes fx-ins {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+.fx-diff-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+.fx-diff-actions .fx-diff-accept,
+.fx-diff-actions .fx-diff-accept:hover:not(:disabled) {
+  background: var(--fx-accent);
+  color: var(--on-tint);
+}
+
+.fx-voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 999px;
+  transition: background var(--fx-mid);
+}
+.fx-voice[data-recording] {
+  width: min(100%, 320px);
+  background: var(--fill);
+  animation: fx-voice-open var(--fx-slow) var(--fx-spring);
+}
+.fx-voice button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: scale var(--fx-mid) var(--fx-spring);
+}
+.fx-voice button:active:not(:disabled) {
+  scale: 0.9;
+}
+.fx-voice button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.fx-voice .fx-voice-main {
+  background: var(--fx-accent);
+  color: var(--on-tint);
+}
+.fx-voice .fx-voice-cancel {
+  background: var(--bg-card);
+  color: var(--red);
+}
+
+@keyframes fx-voice-open {
+  from {
+    width: 52px;
+  }
+}
+.fx-voice-wave {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  align-items: center;
+  overflow: hidden;
+  height: 32px;
+  min-width: 0;
+}
+.fx-voice-wave i {
+  width: 3px;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--fx-accent);
+  scale: 1 calc(0.1 + var(--fx-level) * 0.9);
+  transition: scale var(--fx-fast) var(--fx-ease);
+}
+
+.fx-voice-time {
+  color: var(--label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-gate,
+  .fx-gate-more,
+  .fx-gate-head *,
+  .fx-relay::after,
+  .fx-relay-dot,
+  .fx-relay-baton,
+  .fx-call,
+  .fx-call-more,
+  .fx-prompt,
+  .fx-prompt-send,
+  .fx-prompt-send i,
+  .fx-prompt-deck li,
+  .fx-refine::after,
+  .fx-refine-content,
+  .fx-diff ins,
+  .fx-voice,
+  .fx-voice button,
+  .fx-voice-wave i {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-motion=off] .fx-gate,
+:root[data-motion=off] .fx-gate-more,
+:root[data-motion=off] .fx-gate-head *,
+:root[data-motion=off] .fx-relay::after,
+:root[data-motion=off] .fx-relay-dot,
+:root[data-motion=off] .fx-relay-baton,
+:root[data-motion=off] .fx-call,
+:root[data-motion=off] .fx-call-more,
+:root[data-motion=off] .fx-prompt,
+:root[data-motion=off] .fx-prompt-send,
+:root[data-motion=off] .fx-prompt-send i,
+:root[data-motion=off] .fx-prompt-deck li,
+:root[data-motion=off] .fx-refine::after,
+:root[data-motion=off] .fx-refine-content,
+:root[data-motion=off] .fx-diff ins,
+:root[data-motion=off] .fx-voice,
+:root[data-motion=off] .fx-voice button,
+:root[data-motion=off] .fx-voice-wave i {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (forced-colors: active) {
+  .fx-voice-wave i,
+  .fx-relay::after {
+    background: Highlight;
+  }
+  .fx-prompt-deck [aria-selected=true] {
+    outline: 2px solid Highlight;
+  }
+}
+.fx-draw path {
+  stroke-dasharray: 1;
+  animation: fx-stroke var(--fx-mid) var(--fx-ease);
+}
+
+@keyframes fx-stroke {
   from {
     stroke-dashoffset: 1;
   }
@@ -7409,10 +8011,10 @@ label.float > .select {
   border: 2px solid currentcolor;
   border-inline-end-color: transparent;
   border-radius: 50%;
-  animation: fx-turn 0.7s linear infinite;
+  animation: fx-micro-spin 0.7s linear infinite;
 }
 
-@keyframes fx-turn {
+@keyframes fx-micro-spin {
   to {
     rotate: 1turn;
   }
@@ -7751,7 +8353,7 @@ label.float > .select {
 }
 
 .fx-toggle[data-kind=star] [data-burst] svg {
-  animation: fx-spin-in var(--fx-slow) var(--fx-spring);
+  animation: fx-micro-spin-in var(--fx-slow) var(--fx-spring);
 }
 
 @keyframes fx-beat {
@@ -7773,7 +8375,7 @@ label.float > .select {
     rotate: -6deg;
   }
 }
-@keyframes fx-spin-in {
+@keyframes fx-micro-spin-in {
   from {
     scale: 0.3;
     rotate: -144deg;

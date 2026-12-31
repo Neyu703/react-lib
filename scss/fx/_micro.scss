@@ -3,6 +3,7 @@
 @use "micro-pickers";
 @use "micro-gauges";
 @use "micro-dismiss";
+@use "micro-assistant";
 
 @mixin fx-surface {
   border: 1px solid var(--separator);
@@ -22,10 +23,10 @@
 
 .fx-draw path {
   stroke-dasharray: 1;
-  animation: fx-draw var(--fx-mid) var(--fx-ease);
+  animation: fx-stroke var(--fx-mid) var(--fx-ease);
 }
 
-@keyframes fx-draw {
+@keyframes fx-stroke {
   from {
     stroke-dashoffset: 1;
   }
@@ -37,10 +38,10 @@
   border: 2px solid currentcolor;
   border-inline-end-color: transparent;
   border-radius: 50%;
-  animation: fx-turn 0.7s linear infinite;
+  animation: fx-micro-spin 0.7s linear infinite;
 }
 
-@keyframes fx-turn {
+@keyframes fx-micro-spin {
   to {
     rotate: 1turn;
   }
@@ -417,7 +418,7 @@
 }
 
 .fx-toggle[data-kind="star"] [data-burst] svg {
-  animation: fx-spin-in var(--fx-slow) var(--fx-spring);
+  animation: fx-micro-spin-in var(--fx-slow) var(--fx-spring);
 }
 
 @keyframes fx-beat {
@@ -444,7 +445,7 @@
   }
 }
 
-@keyframes fx-spin-in {
+@keyframes fx-micro-spin-in {
   from {
     scale: 0.3;
     rotate: -144deg;
