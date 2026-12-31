@@ -7,7 +7,7 @@ export type Slide = {
 };
 /**
  * slide: one row that glides. depth: the neighbours stand behind, turned. ring: a 3D carousel.
- * arc: a row bent along a circle. morph: one place, the next one grows through it.
+ * arc: a row bent along a circle. morph: one place, the pixels melt into the next picture.
  * accordion: all side by side, the chosen one wide.
  */
 export type CarouselVariant = "slide" | "depth" | "ring" | "arc" | "morph" | "accordion";
