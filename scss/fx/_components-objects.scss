@@ -30,6 +30,7 @@
   width: 200px;
   min-height: 300px;
   align-content: start;
+  perspective: 700px;
 
   path {
     fill: none;
@@ -43,19 +44,50 @@
 }
 
 .fx-lanyard-badge {
-  margin-top: -8px;
   position: relative;
+  display: grid;
   width: 140px;
   min-height: 180px;
-  padding: 28px 12px 12px;
+  margin-top: -8px;
   border-radius: 16px;
-  background: var(--bg-card, Canvas);
-  box-shadow: 0 18px 36px -16px rgb(0 0 0 / 55%), 0 0 0 1px var(--separator, #8884);
   text-align: center;
   transform-origin: top center;
+  transform-style: preserve-3d;
   cursor: grab;
   touch-action: none;
   user-select: none;
+
+  // The edge of the card, seen when it turns
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--fx-accent) 60%, #000);
+    transform: translateZ(-3px);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fx-accent);
+    outline-offset: 3px;
+  }
+}
+
+.fx-lanyard-face {
+  grid-area: 1 / 1;
+  position: relative;
+  padding: 28px 12px 12px;
+  border-radius: inherit;
+  background:
+    linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 18%) 50%, transparent 65%) var(--fx-glare, 50%) 0 / 300% 100%,
+    var(--bg-card, Canvas);
+  box-shadow: 0 18px 36px -16px rgb(0 0 0 / 55%), inset 0 0 0 1px var(--separator, #8884);
+  backface-visibility: hidden;
+  transform: translateZ(1px);
 
   // The slot the clip goes through
   &::before {
@@ -68,15 +100,10 @@
     border-radius: 4px;
     background: var(--fill, #8884);
   }
+}
 
-  &:active {
-    cursor: grabbing;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--fx-accent);
-    outline-offset: 3px;
-  }
+.fx-lanyard-back {
+  transform: rotateY(180deg) translateZ(5px);
 }
 
 .fx-lens-area {

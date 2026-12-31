@@ -5,6 +5,7 @@ export { Carousel, type CarouselProps, type CarouselVariant, type Slide } from "
 export { DecayCard, type DecayCardProps } from "./DecayCard.js";
 export { Dock, type DockProps, type DockItem } from "./Dock.js";
 export { DriftWall, type DriftWallProps } from "./DriftWall.js";
+export { FlyingPosters, type FlyingPostersProps } from "./FlyingPosters.js";
 export { Folder, type FolderProps } from "./Folder.js";
 export { Masonry, type MasonryProps } from "./Masonry.js";
 export { ScrollStack, type ScrollStackProps } from "./ScrollStack.js";
@@ -20,4 +21,5 @@ export { OptionArc, type OptionArcProps } from "./OptionArc.js";
 export { RevealMenu, type MenuEntry, type RevealMenuProps } from "./RevealMenu.js";
 export { GlassLens, type GlassLensProps } from "./GlassLens.js";
 export { Lanyard, type LanyardProps } from "./Lanyard.js";
-export { ModelViewer, parseObj, type Mesh, type ModelViewerProps } from "./ModelViewer.js";
+export { parseGltf, parseObj, type Mesh, type Point } from "./mesh.js";
+export { ModelViewer, type ModelViewerProps } from "./ModelViewer.js";
