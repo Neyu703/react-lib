@@ -13,14 +13,18 @@ Jedes Python-Programm hat dieselbe Struktur: **React + Redux Toolkit + TypeScrip
 
 ```
 src/
-  *.tsx                 einfache Komponenten ohne Zustand (Segmented, IconButton, Button, StatusPill, Select, SearchField, DateField …)
-  core/                 REACT_LIB_STATE_KEY, reactLibReducer, createReactLibReducers, configureReactLib, Hooks
-  modules/<name>/       dialogs, portalTheme, jobs, colorField, auth, updater, confirm, tabs
+  *.tsx, use*.ts        Komponenten, Hooks und Helfer ohne eigenen Store-Zustand
+  core/                 REACT_LIB_STATE_KEY, reactLibReducer, createReactLibReducers, createAppStore, configureReactLib, http/
+  modules/<name>/       activity, adminConsole, auth, colorField, confirm, dialogs, feedback, jobs, portalTheme, tabs, theme, updater
     index.ts            exportiert <name>Module = { reducerKey?, reducer?, components }, Komponenten, Typen
     types.ts            REST-Verträge (das Python-Gegenstück spiegelt sie 1:1)
     slice.ts            Redux-Slice (falls das Modul Zustand hat)
+  fx/                   Effekte nach Gruppen (text, animation, components, micro), siehe docs/effects.md
+  backgrounds/          ShaderBackground und Szenen, eigener Einstieg ./backgrounds
+  messages/, i18n/      eigene Einstiege ./messages und ./i18n
   testing/              createTestStore, renderWithLibStore, libState, fakeAuthApi, installDomStubs, resetReactLib
 scss/                   _tokens, _reset, base.scss, styles.scss (alle Komponentenstile), auth-gate.scss, search-field-page.scss, _mixins
+demo/                   gallery/ (Übersicht aller Exporte), effects/ (Effekt-Blöcke, in die Galerie eingebunden)
 dist/                   gebautes JS/d.ts/CSS, gehört zu jedem Release-Commit (Git-Tag wird direkt installiert)
 ```
 

@@ -1,0 +1,46 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { CATALOG, type Module } from "../../demo/gallery/catalog.js";
+import * as backgrounds from "../backgrounds/index.js";
+import * as fx from "../fx/index.js";
+import * as i18n from "../i18n/index.js";
+import * as main from "../index.js";
+import * as messages from "../messages/index.js";
+import * as testing from "../testing/index.js";
+
+const ENTRY_POINTS: Record<Module, object> = {
+  "": main,
+  "/messages": messages,
+  "/backgrounds": backgrounds,
+  "/i18n": i18n,
+  "/testing": testing,
+};
+
+// The effects are listed by the gallery from their own indexes and documented in docs/fx.
+const exportsOf = (module: object): string[] =>
+  Object.keys(module)
+    .filter((name) => !(name in fx))
+    .sort();
+
+const entries = CATALOG.flatMap((category) => category.entries);
+
+describe("gallery and README stay complete", () => {
+  it.each(Object.entries(ENTRY_POINTS))("lists every export of react-lib%s once", (module, exports) => {
+    const listed = entries.filter((entry) => entry.module === module).flatMap((entry) => entry.names);
+    expect(listed.sort()).toEqual(exportsOf(exports));
+  });
+
+  it("names every export in the README", () => {
+    const readme = readFileSync(join(__dirname, "../../README.md"), "utf8");
+    const missing = Object.values(ENTRY_POINTS)
+      .flatMap(exportsOf)
+      .filter((name) => !new RegExp(`\\b${name}\\b`).test(readme));
+    expect(missing).toEqual([]);
+  });
+
+  it("has a unique id per card", () => {
+    expect(new Set(entries.map((entry) => entry.id)).size).toBe(entries.length);
+  });
+});

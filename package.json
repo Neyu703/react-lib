@@ -56,6 +56,8 @@
     "build:messages": "tsc --project tsconfig.messages.json && sass --no-source-map --style=expanded scss/messages.scss:dist/messages.css",
     "typecheck": "tsc --project tsconfig.json --noEmit",
     "test": "vitest run --coverage",
+    "gallery": "pnpm build && node demo/gallery/build.mjs",
+    "typecheck:gallery": "tsc --project demo/gallery/tsconfig.json",
     "build:i18n": "tsc --project tsconfig.i18n.json"
   },
   "peerDependencies": {
