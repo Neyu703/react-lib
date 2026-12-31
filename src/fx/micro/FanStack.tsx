@@ -27,7 +27,7 @@ export function FanStack({ label, items, variant = "cards", max = 5, className }
   const rest = items.length - shown.length;
   return (
     <div
-      className={classes("fx-fan", className)}
+      className={classes("fx-fanstack", className)}
       data-variant={variant}
       data-open={open || undefined}
       style={{ "--fx-count": shown.length } as CSSProperties}
@@ -42,7 +42,7 @@ export function FanStack({ label, items, variant = "cards", max = 5, className }
           return (
             <li key={item.label} style={{ "--fx-at": at } as CSSProperties}>
               <Tag
-                className="fx-fan-item"
+                className="fx-fanstack-item"
                 href={item.href}
                 title={item.label}
                 aria-label={item.label}
@@ -55,7 +55,7 @@ export function FanStack({ label, items, variant = "cards", max = 5, className }
           );
         })}
       </ul>
-      <button type="button" className="fx-fan-toggle fx-plain" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="fx-fanstack-toggle fx-plain" aria-expanded={open} onClick={() => setOpen(!open)}>
         {rest > 0 ? `+${rest} · ${label}` : label}
       </button>
     </div>

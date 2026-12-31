@@ -17,3 +17,4 @@ export const Heart = () => <Glyph path="M12 20s-8-4.800-8-10.700C4 6.400 6.100 4
 export const Bell = () => <Glyph path="M18 9a6 6 0 0 0-12 0c0 6-2.500 7.500-2.500 7.500h17S18 15 18 9M10 20a2.200 2.200 0 0 0 4 0" />;
 export const Star = () => <Glyph path="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800-4.300-4.100 5.900-.9z" />;
 export const Chevron = () => <Glyph path="M9 6l6 6-6 6" />;
+export const Mic = () => <Glyph path="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21" />;

@@ -23,7 +23,7 @@ const MARKS: Record<Status, string> = {
 /** One round mark for a state: the ring spins while busy, then closes and draws its tick or cross. */
 export function StatusMark({ status, label = LABELS[status], size = 28, className }: StatusMarkProps) {
   return (
-    <span className={classes("fx-mark", className)} data-status={status} role="status" title={label}>
+    <span className={classes("fx-status", className)} data-status={status} role="status" title={label}>
       <span className="fx-sr">{label}</span>
       <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
         <circle cx="12" cy="12" r="10" pathLength={100} />

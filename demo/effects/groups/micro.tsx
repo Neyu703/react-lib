@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { ChapterRail, Discard, Dodge, FanStack, FocusLens, SwipeToast, TearTicket, WarmTooltip, ActivityRibbon, CometDial, ContextMeter, LatticeLoader, SignalOrb, SloshGauge, StatusMark, ThoughtLine, Checkbox, CodeInput, FlipCard, GlideList, RadioGroup, Rating, ScrubField, SecretField, Slider, SendButton, SlideConfirm, ToggleBurst, UndoButton } from "../../../src/fx/index.js";
+import { AgentGate, AgentRelay, CallChip, PromptBar, RefineFrame, RewriteDiff, VoicePill, ChapterRail, Discard, Dodge, FanStack, FocusLens, SwipeToast, TearTicket, WarmTooltip, ActivityRibbon, CometDial, ContextMeter, LatticeLoader, SignalOrb, SloshGauge, StatusMark, ThoughtLine, Checkbox, CodeInput, FlipCard, GlideList, RadioGroup, Rating, ScrubField, SecretField, Slider, SendButton, SlideConfirm, ToggleBurst, UndoButton } from "../../../src/fx/index.js";
 import { Segmented } from "../../../src/Segmented.js";
 import { Switch } from "../../../src/Switch.js";
 import type { Group } from "../block.js";
@@ -192,6 +192,57 @@ function Hints() {
   );
 }
 
+function Agents() {
+  const [gate, setGate] = useState<"asking" | "allowed" | "denied">("asking");
+  const [at, setAt] = useState(1);
+  return (
+    <div className="column" style={{ inlineSize: "100%", gridTemplateColumns: "minmax(0, 1fr)", justifyItems: "center", gap: 20 }}>
+      <AgentGate title="Befehl ausführen?" detail="pnpm vitest run fx-micro" state={gate} onAllow={() => setGate("allowed")} onDeny={() => setGate("denied")} onAlways={() => setGate("allowed")} />
+      <AgentRelay label="Ablauf" active={at} agents={[{ name: "Planer", note: "Plan steht" }, { name: "Bauer", note: "schreibt" }, { name: "Prüfer" }]} />
+      <button type="button" onClick={() => (setAt((at + 1) % 4), setGate("asking"))}>
+        Nächster
+      </button>
+      <CallChip name="read_file" status="success" meta="0,2 s">
+        {"path: src/index.ts\n41 Zeilen"}
+      </CallChip>
+      <CallChip name="run_tests" status="busy" meta="läuft" />
+    </div>
+  );
+}
+
+function Chat() {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<"pending" | "accepted" | "rejected">("pending");
+  const [recording, setRecording] = useState(false);
+  const [level, setLevel] = useState(0.4);
+  useEffect(() => {
+    if (!recording) return undefined;
+    const timer = setInterval(() => setLevel(Math.random()), 90);
+    return () => clearInterval(timer);
+  }, [recording]);
+  return (
+    <div className="column" style={{ inlineSize: "100%", gridTemplateColumns: "minmax(0, 1fr)", justifyItems: "center", gap: 20, paddingBlockStart: 8 }}>
+      <RefineFrame busy={busy}>Wir melden uns zeitnah bei Ihnen.</RefineFrame>
+      <RewriteDiff before="Wir melden uns zeitnah bei Ihnen." after="Wir melden uns bis Freitag bei dir." state={state} onAccept={() => setState("accepted")} onReject={() => setState("rejected")} />
+      <button type="button" onClick={() => (setBusy(!busy), setState("pending"))}>
+        {busy ? "Fertig" : "Überarbeiten"}
+      </button>
+      <VoicePill recording={recording} level={level} onStart={() => setRecording(true)} onStop={() => setRecording(false)} onCancel={() => setRecording(false)} />
+      <PromptBar
+        label="Frag etwas, @ erwähnt jemanden"
+        value={text}
+        onChange={setText}
+        onSubmit={() => (setText(""), setBusy(true))}
+        busy={busy}
+        onStop={() => setBusy(false)}
+        suggest={(value) => ("Fasse die Änderungen zusammen".startsWith(value) ? "Fasse die Änderungen zusammen".slice(value.length) : "")}
+        mentions={[{ name: "planer", note: "plant" }, { name: "prüfer", note: "testet" }, { name: "schreiber", note: "Doku" }]}
+      />
+    </div>
+  );
+}
+
 export const micro: Group = {
   title: "Micro",
   blocks: [
@@ -232,5 +283,7 @@ export const micro: Group = {
     { name: "Wegwerfen", note: "SwipeToast, Discard, TearTicket, Dodge.", render: () => <Leaving /> },
     { name: "Stapel", note: "FanStack (pins, cards, folder) und ChapterRail.", render: () => <Piles /> },
     { name: "Hinweise", note: "WarmTooltip und FocusLens.", render: () => <Hints /> },
+    { name: "Agenten", note: "AgentGate, AgentRelay, CallChip.", render: () => <Agents /> },
+    { name: "Chat", note: "RefineFrame, RewriteDiff, VoicePill, PromptBar (tipp Fa, dann Tab).", render: () => <Chat /> },
   ],
 };

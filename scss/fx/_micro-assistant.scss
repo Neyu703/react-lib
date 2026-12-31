@@ -1,0 +1,708 @@
+// Chat and agent parts of src/fx/micro. "Reduce motion" and data-motion="off" stop them.
+@use "tokens";
+
+%fx-card {
+  box-sizing: border-box;
+  border: 1px solid var(--separator);
+  border-radius: var(--fx-radius);
+  background: var(--bg-card);
+  color: var(--label);
+  text-align: start;
+  font-size: 0.9375rem;
+}
+
+%fx-ring {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+%fx-button {
+  min-height: var(--tap-target, 36px);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: scale var(--fx-mid) var(--fx-spring);
+
+  &:hover:not(:disabled) {
+    background: var(--fill-hover);
+  }
+
+  &:active:not(:disabled) {
+    scale: 0.94;
+  }
+
+  &:focus-visible {
+    @extend %fx-ring;
+  }
+}
+
+// opens to the height of its only child
+%fx-unfold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--fx-mid) var(--fx-ease),
+    opacity var(--fx-mid);
+
+  > div {
+    overflow: hidden;
+    min-height: 0;
+  }
+}
+
+// AgentGate
+.fx-gate {
+  @extend %fx-card;
+  width: min(100%, 360px);
+  padding: 12px 14px;
+  transition: border-color var(--fx-mid);
+
+  &[data-state="asking"] {
+    border-color: var(--orange);
+    animation: fx-gate-call 2s var(--fx-ease) 3;
+  }
+
+  code {
+    display: block;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--fill);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+@keyframes fx-gate-call {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--orange) 50%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.fx-gate-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  strong {
+    flex: 1;
+    min-width: 0;
+  }
+
+  > span:last-child:not(.fx-status) {
+    color: var(--label-secondary);
+    animation: fx-rise-in var(--fx-mid) var(--fx-ease);
+  }
+}
+
+.fx-gate-more {
+  @extend %fx-unfold;
+
+  [data-state="asking"] > & {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+.fx-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 3px 3px;
+
+  button {
+    @extend %fx-button;
+  }
+
+  .fx-gate-deny {
+    margin-inline-end: auto;
+    color: var(--red);
+  }
+
+  .fx-gate-allow,
+  .fx-gate-allow:hover:not(:disabled) {
+    background: var(--fx-accent);
+    color: var(--on-tint);
+  }
+}
+
+// AgentRelay
+.fx-relay {
+  --fx-node: 36px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--fx-count), minmax(0, 1fr));
+  width: min(100%, 360px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 0.8125rem;
+
+  li[data-state] {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 4px;
+    min-width: 0;
+
+    b,
+    small {
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    small {
+      color: var(--label-secondary);
+    }
+  }
+
+  // one line behind all dots, filled up to the baton
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--fx-node) / 2 - 1px);
+    left: calc(50% / var(--fx-count));
+    height: 2px;
+    width: calc(100% - 100% / var(--fx-count));
+    background: var(--separator);
+  }
+
+  &::after {
+    width: calc(var(--fx-at) * 100% / var(--fx-count));
+    background: var(--fx-accent);
+    transition: width var(--fx-slow) var(--fx-ease);
+  }
+}
+
+.fx-relay-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--fx-node);
+  height: var(--fx-node);
+  border: 2px solid var(--separator);
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--bg-card);
+  font-weight: 700;
+  transition:
+    background var(--fx-mid),
+    border-color var(--fx-mid),
+    scale var(--fx-mid) var(--fx-spring);
+
+  [data-state="active"] > & {
+    border-color: var(--fx-accent);
+    scale: 1.12;
+  }
+
+  [data-state="done"] > & {
+    border-color: var(--fx-accent);
+    background: var(--fx-accent);
+    color: var(--on-tint);
+  }
+}
+
+.fx-relay-baton {
+  position: absolute;
+  top: -4px;
+  left: calc((var(--fx-at) + 0.5) * 100% / var(--fx-count) - var(--fx-node) / 2 - 4px);
+  width: calc(var(--fx-node) + 8px);
+  height: calc(var(--fx-node) + 8px);
+  border: 2px solid transparent;
+  border-top-color: var(--fx-accent);
+  border-radius: 50%;
+  box-sizing: border-box;
+  transition: left var(--fx-slow) var(--fx-spring);
+  animation: fx-micro-spin 1s linear infinite;
+
+  [data-done] > & {
+    display: none;
+  }
+}
+
+// CallChip
+.fx-call {
+  @extend %fx-card;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  animation: fx-rise-in var(--fx-mid) var(--fx-ease);
+
+  &[data-status="error"] {
+    border-color: color-mix(in srgb, var(--red) 50%, transparent);
+  }
+
+  pre {
+    margin: 0;
+    padding: 10px 12px;
+    border-top: 1px solid var(--separator);
+    font-size: 0.8125rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.fx-call-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--tap-target, 36px);
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+
+  b {
+    font-family: ui-monospace, monospace;
+  }
+
+  span:last-child:not(.fx-status) {
+    color: var(--label-secondary);
+  }
+}
+
+button.fx-call-head {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fill);
+  }
+
+  &:focus-visible {
+    @extend %fx-ring;
+    outline-offset: -3px;
+  }
+}
+
+.fx-call-more {
+  @extend %fx-unfold;
+
+  [data-open] > & {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+// PromptBar
+.fx-prompt {
+  @extend %fx-card;
+  position: relative;
+  width: min(100%, 420px);
+  padding: 8px;
+  border-radius: 24px;
+  font-size: 1rem;
+  transition:
+    border-color var(--fx-fast),
+    box-shadow var(--fx-mid) var(--fx-ease);
+
+  &:focus-within {
+    border-color: var(--fx-accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--fx-accent) 18%, transparent);
+  }
+
+  &[data-disabled] {
+    opacity: 0.45;
+  }
+}
+
+.fx-prompt-text {
+  position: relative;
+
+  textarea,
+  .fx-prompt-ghost {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 10px;
+    font: inherit;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  textarea {
+    position: relative;
+    display: block;
+    max-height: 200px;
+    border: 0;
+    background: none;
+    color: inherit;
+    resize: none;
+    outline: none;
+  }
+}
+
+.fx-prompt-ghost {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: transparent;
+  pointer-events: none;
+
+  em {
+    color: var(--label-secondary);
+    opacity: 0.7;
+    font-style: normal;
+  }
+}
+
+.fx-prompt-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+
+  > span {
+    display: flex;
+    gap: 6px;
+  }
+}
+
+.fx-prompt-send {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target, 40px);
+  height: var(--tap-target, 40px);
+  border: 0;
+  border-radius: 50%;
+  background: var(--fx-accent);
+  color: var(--on-tint);
+  cursor: pointer;
+  transition:
+    scale var(--fx-mid) var(--fx-spring),
+    rotate var(--fx-mid) var(--fx-spring),
+    background var(--fx-fast);
+
+  svg {
+    rotate: -90deg;
+  }
+
+  i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: currentcolor;
+    animation: fx-gauge-breathe 1.2s ease-in-out infinite;
+  }
+
+  &:disabled {
+    background: var(--fill);
+    color: var(--label-tertiary);
+    scale: 0.85;
+    cursor: default;
+  }
+
+  &:active:not(:disabled) {
+    scale: 0.9;
+  }
+
+  &:focus-visible {
+    @extend %fx-ring;
+  }
+}
+
+.fx-prompt-deck {
+  position: absolute;
+  z-index: 30;
+  inset: auto 8px calc(100% + 8px);
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    @extend %fx-card;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    cursor: pointer;
+    animation: fx-rise-in var(--fx-mid) var(--fx-spring) backwards;
+    transition: translate var(--fx-mid) var(--fx-spring);
+
+    @for $at from 1 through 5 {
+      &:nth-child(#{$at}) {
+        animation-delay: #{(5 - $at) * 30}ms;
+      }
+    }
+
+    small {
+      color: var(--label-secondary);
+    }
+
+    &[aria-selected="true"] {
+      border-color: var(--fx-accent);
+      translate: 0 -2px;
+    }
+  }
+}
+
+// RefineFrame
+@property --fx-refine-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.fx-refine {
+  @extend %fx-card;
+  position: relative;
+  width: min(100%, 360px);
+  padding: 14px 16px;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--fx-refine-angle), transparent 55%, var(--fx-accent-2), var(--fx-accent), transparent);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--fx-slow);
+  }
+
+  &[data-busy]::after {
+    opacity: 1;
+    animation: fx-circle-light 1.6s linear infinite;
+  }
+}
+
+@keyframes fx-circle-light {
+  to {
+    --fx-refine-angle: 360deg;
+  }
+}
+
+.fx-refine-content {
+  transition:
+    filter var(--fx-slow) var(--fx-ease),
+    opacity var(--fx-slow);
+
+  [data-busy] > & {
+    filter: blur(2px);
+    opacity: 0.55;
+  }
+}
+
+// RewriteDiff
+.fx-diff {
+  @extend %fx-card;
+  width: min(100%, 380px);
+  padding: 12px 14px;
+
+  p {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+    line-height: 1.7;
+  }
+
+  del,
+  ins {
+    border-radius: 4px;
+    box-decoration-break: clone;
+  }
+
+  del {
+    background: var(--red-soft);
+    color: var(--red);
+    text-decoration-thickness: 1.5px;
+  }
+
+  ins {
+    background: var(--green-soft);
+    color: var(--green);
+    text-decoration: none;
+    animation: fx-ins var(--fx-slow) var(--fx-ease) backwards;
+  }
+
+  &[data-state="accepted"] del,
+  &[data-state="rejected"] ins {
+    display: none;
+  }
+
+  &[data-state="accepted"] ins,
+  &[data-state="rejected"] del {
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
+    animation: none;
+    transition:
+      background var(--fx-slow),
+      color var(--fx-slow);
+  }
+}
+
+@keyframes fx-ins {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+.fx-diff-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+
+  button {
+    @extend %fx-button;
+  }
+
+  .fx-diff-accept,
+  .fx-diff-accept:hover:not(:disabled) {
+    background: var(--fx-accent);
+    color: var(--on-tint);
+  }
+}
+
+// VoicePill
+.fx-voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 999px;
+  transition: background var(--fx-mid);
+
+  &[data-recording] {
+    width: min(100%, 320px);
+    background: var(--fill);
+    animation: fx-voice-open var(--fx-slow) var(--fx-spring);
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: scale var(--fx-mid) var(--fx-spring);
+
+    &:active:not(:disabled) {
+      scale: 0.9;
+    }
+
+    &:focus-visible {
+      @extend %fx-ring;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  .fx-voice-main {
+    background: var(--fx-accent);
+    color: var(--on-tint);
+  }
+
+  .fx-voice-cancel {
+    background: var(--bg-card);
+    color: var(--red);
+  }
+}
+
+@keyframes fx-voice-open {
+  from {
+    width: 52px;
+  }
+}
+
+.fx-voice-wave {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  align-items: center;
+  overflow: hidden;
+  height: 32px;
+  min-width: 0;
+
+  i {
+    width: 3px;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--fx-accent);
+    scale: 1 calc(0.1 + var(--fx-level) * 0.9);
+    transition: scale var(--fx-fast) var(--fx-ease);
+  }
+}
+
+.fx-voice-time {
+  color: var(--label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+@mixin fx-assistant-still {
+  .fx-gate,
+  .fx-gate-more,
+  .fx-gate-head *,
+  .fx-relay::after,
+  .fx-relay-dot,
+  .fx-relay-baton,
+  .fx-call,
+  .fx-call-more,
+  .fx-prompt,
+  .fx-prompt-send,
+  .fx-prompt-send i,
+  .fx-prompt-deck li,
+  .fx-refine::after,
+  .fx-refine-content,
+  .fx-diff ins,
+  .fx-voice,
+  .fx-voice button,
+  .fx-voice-wave i {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @include fx-assistant-still;
+}
+
+:root[data-motion="off"] {
+  @include fx-assistant-still;
+}
+
+@media (forced-colors: active) {
+  .fx-voice-wave i,
+  .fx-relay::after {
+    background: Highlight;
+  }
+
+  .fx-prompt-deck [aria-selected="true"] {
+    outline: 2px solid Highlight;
+  }
+}

@@ -3,6 +3,7 @@
 @use "micro-pickers";
 @use "micro-gauges";
 @use "micro-dismiss";
+@use "micro-assistant";
 
 @mixin fx-surface {
   border: 1px solid var(--separator);
@@ -22,10 +23,10 @@
 
 .fx-draw path {
   stroke-dasharray: 1;
-  animation: fx-draw var(--fx-mid) var(--fx-ease);
+  animation: fx-stroke var(--fx-mid) var(--fx-ease);
 }
 
-@keyframes fx-draw {
+@keyframes fx-stroke {
   from {
     stroke-dashoffset: 1;
   }
@@ -37,10 +38,10 @@
   border: 2px solid currentcolor;
   border-inline-end-color: transparent;
   border-radius: 50%;
-  animation: fx-turn 0.7s linear infinite;
+  animation: fx-micro-spin 0.7s linear infinite;
 }
 
-@keyframes fx-turn {
+@keyframes fx-micro-spin {
   to {
     rotate: 1turn;
   }
@@ -66,7 +67,7 @@
 }
 
 // SlideConfirm
-.fx-slide {
+.fx-confirm {
   --fx-thumb: 48px;
   --fx-tone: var(--fx-accent);
   @include fx-surface;
@@ -99,7 +100,7 @@
   }
 }
 
-.fx-slide-fill {
+.fx-confirm-fill {
   position: absolute;
   z-index: -1;
   inset-block: 0;
@@ -112,7 +113,7 @@
     background var(--fx-fast);
 }
 
-.fx-slide-label {
+.fx-confirm-label {
   padding-inline: calc(var(--fx-thumb) + 8px);
   text-align: center;
   font-size: 0.875rem;
@@ -126,21 +127,21 @@
   }
 }
 
-.fx-slide[data-state="idle"] .fx-slide-label {
+.fx-confirm[data-state="idle"] .fx-confirm-label {
   background: linear-gradient(100deg, var(--label-secondary) 40%, var(--label) 50%, var(--label-secondary) 60%) 100% / 300% 100%;
   background-clip: text;
   color: transparent;
   opacity: calc(1 - var(--fx-at));
-  animation: fx-slide-glint 2.6s linear infinite;
+  animation: fx-confirm-glint 2.6s linear infinite;
 }
 
-@keyframes fx-slide-glint {
+@keyframes fx-confirm-glint {
   to {
     background-position: -50% 0;
   }
 }
 
-.fx-slide-thumb {
+.fx-confirm-thumb {
   @include fx-focus;
   position: absolute;
   inset-block-start: 4px;
@@ -165,14 +166,14 @@
   }
 }
 
-.fx-slide[data-dragging] {
-  .fx-slide-thumb {
+.fx-confirm[data-dragging] {
+  .fx-confirm-thumb {
     scale: 1.06;
     cursor: grabbing;
     transition: scale var(--fx-fast);
   }
 
-  .fx-slide-fill {
+  .fx-confirm-fill {
     transition: none;
   }
 }
@@ -417,7 +418,7 @@
 }
 
 .fx-toggle[data-kind="star"] [data-burst] svg {
-  animation: fx-spin-in var(--fx-slow) var(--fx-spring);
+  animation: fx-micro-spin-in var(--fx-slow) var(--fx-spring);
 }
 
 @keyframes fx-beat {
@@ -444,7 +445,7 @@
   }
 }
 
-@keyframes fx-spin-in {
+@keyframes fx-micro-spin-in {
   from {
     scale: 0.3;
     rotate: -144deg;
@@ -536,10 +537,10 @@
 }
 
 @mixin fx-micro-still {
-  .fx-slide,
-  .fx-slide-fill,
-  .fx-slide-thumb,
-  .fx-slide-label,
+  .fx-confirm,
+  .fx-confirm-fill,
+  .fx-confirm-thumb,
+  .fx-confirm-label,
   .fx-fuse,
   .fx-fuse-face,
   .fx-send,
@@ -559,7 +560,7 @@
     display: none;
   }
 
-  .fx-slide[data-state="idle"] .fx-slide-label {
+  .fx-confirm[data-state="idle"] .fx-confirm-label {
     background: none;
     color: var(--label-secondary);
   }
@@ -574,7 +575,7 @@
 }
 
 @media (forced-colors: active) {
-  .fx-slide-thumb,
+  .fx-confirm-thumb,
   .fx-send,
   .fx-toggle[aria-pressed="true"] {
     border: 2px solid Highlight;

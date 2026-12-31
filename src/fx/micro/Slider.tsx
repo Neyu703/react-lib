@@ -47,17 +47,17 @@ export function Slider({
 
   return (
     <div
-      className={classes("fx-slider", className)}
+      className={classes("fx-range", className)}
       data-active={active === null ? undefined : true}
       data-disabled={disabled || undefined}
       style={{ "--fx-low": low, "--fx-high": high } as CSSProperties}
     >
-      <div className="fx-slider-head">
+      <div className="fx-range-head">
         <span>{label}</span>
         <output>{values.map(format).join(" – ")}</output>
       </div>
-      <div className="fx-slider-track">
-        <span className="fx-slider-bars" aria-hidden="true">
+      <div className="fx-range-track">
+        <span className="fx-range-bars" aria-hidden="true">
           {Array.from({ length: BARS }, (_, at) => {
             const spot = at / (BARS - 1);
             const near = Math.max(0, ...values.map((of) => 1 - Math.abs(spot - share(of)) * 7));
@@ -68,7 +68,7 @@ export function Slider({
           <input
             key={at}
             type="range"
-            className="fx-slider-input"
+            className="fx-range-input"
             aria-label={values.length > 1 ? `${label} ${thumbLabels[at]}` : label}
             aria-valuetext={format(of)}
             min={min}
