@@ -23,6 +23,10 @@ export interface TabsProps {
   label: string;
   orientation?: "horizontal" | "vertical";
   className?: string;
+  /** `folder`: the active tab is a surface that flows into the panel below (`.tabs-panel`). Horizontal bars only. */
+  variant?: "line" | "folder";
+  /** The mark under the active tab glides to the next one. Horizontal `line` bars only. */
+  slide?: boolean;
   /** Auswahl einer bereits von der App gesteuerten Navigation. */
   activeTab?: string;
   onTabChange?: (id: string) => void;

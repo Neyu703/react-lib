@@ -1,6 +1,7 @@
-import type { KeyboardEvent } from "react";
+import { type KeyboardEvent, useRef } from "react";
 import { useReactLibDispatch, useReactLibSelector } from "../../core/hooks.js";
 import { tabSelected } from "./slice.js";
+import { useTabIndicator } from "./useTabIndicator.js";
 import type { TabItem, TabsProps } from "./types.js";
 
 /** The active tab id of `group`, or `fallback` until a tab was picked. */
@@ -27,10 +28,15 @@ function targetIndex(key: string, index: number, count: number, vertical: boolea
 }
 
 /** A tab bar that keeps its selection in the store (`tabs` slice); read it elsewhere with `useActiveTab`. */
-export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal", className, activeTab, onTabChange }: TabsProps) {
+export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal", className, variant = "line", slide = false, activeTab, onTabChange }: TabsProps) {
   const dispatch = useReactLibDispatch();
   const storedActive = useActiveTab(group, defaultTab ?? effectiveTab(tabs, ""));
   const active = effectiveTab(tabs, activeTab ?? storedActive);
+  const horizontal = orientation === "horizontal";
+  const sliding = slide && horizontal && variant === "line";
+  const list = useRef<HTMLDivElement>(null);
+  const indicator = useRef<HTMLSpanElement>(null);
+  useTabIndicator(list, indicator, sliding);
   const select = (id: string): void => {
     if (activeTab === undefined) dispatch(tabSelected({ group, tab: id }));
     onTabChange?.(id);
@@ -52,10 +58,13 @@ export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal
 
   return (
     <div
+      ref={list}
       role="tablist"
       aria-label={label}
       aria-orientation={orientation}
-      className={className ? `tabs ${className}` : "tabs"}
+      className={["tabs", variant === "folder" && horizontal ? "tabs-folder" : "", sliding ? "tabs-slide" : "", className ?? ""]
+        .filter(Boolean)
+        .join(" ")}
     >
       {tabs.map((tab) => {
         const selected = tab.id === active;
@@ -80,6 +89,7 @@ export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal
           </button>
         );
       })}
+      {sliding ? <span ref={indicator} className="tabs-indicator" aria-hidden="true" /> : null}
     </div>
   );
 }

@@ -15,6 +15,10 @@ type Props = {
 
 const ENABLED_ITEMS = '[role="menuitem"]:not(:disabled):not([hidden])';
 
+/** The enabled items of this menu level, without those of submenus inside it. */
+export const ownItems = (menu: HTMLElement): HTMLElement[] =>
+  [...menu.querySelectorAll<HTMLElement>(ENABLED_ITEMS)].filter((item) => item.closest('[role="menu"]') === menu);
+
 /** The right-click menu: buttons with `role="menuitem"` as children. Closes on a click outside, Escape, Tab and when the window loses focus.
  *  By keyboard: the menu takes the focus when it opens; arrow keys, Home and End move between the enabled items, Enter and Space press one,
  *  and the focus returns to where it was when the menu closes. */
@@ -30,7 +34,8 @@ export function ContextMenu({ x, y, onClose, title, id, titleId, className, chil
     };
     // capture: Escape closes only the menu, not a surrounding dialog
     const key = (event: KeyboardEvent): void => {
-      if (event.key !== "Escape") return;
+      // an open submenu closes itself first
+      if (event.key !== "Escape" || (event.target as Element).closest?.(".context-submenu-menu")) return;
       event.preventDefault();
       event.stopPropagation();
       onClose();
@@ -52,7 +57,7 @@ export function ContextMenu({ x, y, onClose, title, id, titleId, className, chil
       onClose();
       return;
     }
-    const items = [...event.currentTarget.querySelectorAll<HTMLElement>(ENABLED_ITEMS)];
+    const items = ownItems(event.currentTarget);
     if (!items.length || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
     const at = items.indexOf(document.activeElement as HTMLElement);
