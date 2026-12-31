@@ -6,5 +6,5 @@ import { classes } from "../motion.js";
 export function NeonMark({ children, variant = "neon", className }) {
     const id = useId().replaceAll(":", "");
     const electric = variant === "electric";
-    return (_jsxs("span", { className: classes("fx-mark", `fx-mark-${variant}`, className), children: [electric && _jsx(ElectricFilter, { id: id, duration: 3, scale: 6 }), _jsx("span", { style: electric ? { "--fx-filter": `url(#${id})` } : undefined, children: children })] }));
+    return (_jsxs("span", { className: classes("fx-neonmark", `fx-neonmark-${variant}`, className), children: [electric && _jsx(ElectricFilter, { id: id, duration: 3, scale: 6 }), _jsx("span", { style: electric ? { "--fx-filter": `url(#${id})` } : undefined, children: children })] }));
 }

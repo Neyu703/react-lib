@@ -1,0 +1,407 @@
+// Carousel, SphereGallery, DriftWall and Masonry. Slide size: --fx-slide-width / --fx-slide-height.
+
+.fx-carousel {
+  --fx-w: min(var(--fx-slide-width, 220px), 70cqi);
+  --fx-h: var(--fx-slide-height, 150px);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.fx-carousel-view {
+  position: relative;
+  overflow: hidden;
+  padding-block: 20px;
+  border-radius: var(--radius-card, 12px);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  perspective: 900px;
+
+  &:focus-visible {
+    outline: 2px solid var(--fx-accent);
+    outline-offset: -2px;
+  }
+}
+
+.fx-dragging .fx-carousel-view {
+  cursor: grabbing;
+}
+
+.fx-carousel-track {
+  display: grid;
+  justify-content: center;
+  height: var(--fx-h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+}
+
+.fx-slide {
+  grid-area: 1 / 1;
+  width: var(--fx-w);
+  height: var(--fx-h);
+  overflow: hidden;
+  border-radius: var(--radius-card, 12px);
+  cursor: pointer;
+  transition:
+    transform var(--fx-slow) var(--fx-ease),
+    opacity var(--fx-mid),
+    filter var(--fx-mid),
+    clip-path var(--fx-slow) var(--fx-ease);
+
+  &[aria-current] {
+    cursor: inherit;
+  }
+}
+
+.fx-slide-content {
+  width: 100%;
+  height: 100%;
+}
+
+.fx-jump,
+.fx-dragging .fx-slide,
+.fx-dragging .fx-carousel-track {
+  transition: none;
+}
+
+.fx-carousel-slide .fx-slide {
+  transform: translateX(calc(var(--fx-o) * (100% + 14px))) scale(calc(1 - min(var(--fx-abs), 1) * 0.08));
+  opacity: calc(2 - var(--fx-abs));
+}
+
+.fx-carousel-depth,
+.fx-carousel-arc {
+  --fx-w: min(var(--fx-slide-width, 190px), 55cqi);
+}
+
+.fx-carousel-depth .fx-slide {
+  z-index: calc(100 - round(var(--fx-abs), 1));
+  transform: translateX(calc(var(--fx-o) * 62%)) translateZ(calc(var(--fx-abs) * -130px))
+    rotateY(calc(clamp(-1, var(--fx-o), 1) * -38deg));
+  opacity: calc(3 - var(--fx-abs));
+  filter: brightness(calc(1 - min(var(--fx-abs), 2) * 0.22));
+}
+
+.fx-carousel-arc .fx-slide {
+  transform-origin: 50% 450%;
+  transform: rotate(calc(var(--fx-o) * 20deg));
+  opacity: calc(3 - var(--fx-abs));
+  filter: brightness(calc(1 - min(var(--fx-abs), 2) * 0.18));
+}
+
+.fx-carousel-ring {
+  --fx-w: min(var(--fx-slide-width, 160px), 45cqi);
+  // Far enough out that neighbours do not cut into each other
+  --fx-radius-ring: calc(var(--fx-w) / 2 / tan(180deg / max(var(--fx-count), 3)) + 24px);
+
+  .fx-carousel-track {
+    --fx-radius-ring: calc(var(--fx-w) / 2 / tan(180deg / max(var(--fx-count), 3)) + 24px);
+
+    transform: translateZ(calc(-1 * var(--fx-radius-ring))) rotateY(calc(var(--fx-turn) * -360deg / var(--fx-count)));
+    transition: transform var(--fx-slow) var(--fx-ease);
+  }
+
+  &.fx-dragging .fx-carousel-track {
+    transition: none;
+  }
+
+  .fx-slide {
+    transform: rotateY(calc(var(--fx-at) * 360deg / var(--fx-count))) translateZ(var(--fx-radius-ring));
+    filter: brightness(calc(1 - min(var(--fx-abs), 2) * 0.25));
+    backface-visibility: hidden;
+  }
+}
+
+.fx-carousel-morph {
+  --fx-w: min(var(--fx-slide-width, 320px), 100cqi);
+
+  .fx-slide {
+    clip-path: circle(0% at 50% 50%);
+    transform: scale(1.15);
+    filter: blur(8px);
+    opacity: 0;
+  }
+
+  .fx-slide[aria-current] {
+    z-index: 1;
+    clip-path: circle(75% at 50% 50%);
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+}
+
+.fx-carousel-accordion {
+  .fx-carousel-track {
+    display: flex;
+    justify-content: stretch;
+    gap: 6px;
+  }
+
+  .fx-slide {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 24px;
+    transition: flex-grow var(--fx-slow) var(--fx-ease), filter var(--fx-mid);
+    filter: saturate(0.5) brightness(0.8);
+  }
+
+  .fx-slide[aria-current] {
+    flex-grow: 6;
+    filter: none;
+  }
+
+  @media (hover: hover) {
+    .fx-slide:hover {
+      filter: none;
+    }
+  }
+}
+
+.fx-carousel-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+
+  > button {
+    width: var(--tap-target, 44px);
+    height: var(--tap-target, 44px);
+    border: 0;
+    border-radius: 50%;
+    background: var(--fill, ButtonFace);
+    color: inherit;
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: scale var(--fx-mid) var(--fx-spring), background var(--fx-fast);
+
+    &:hover:enabled {
+      background: var(--fill-hover, ButtonFace);
+    }
+
+    &:active:enabled {
+      scale: 0.88;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--fx-accent);
+    outline-offset: 2px;
+  }
+}
+
+.fx-carousel-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+// The hit area is larger than the visible dot
+.fx-dot {
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &::before {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: auto;
+    border-radius: 4px;
+    background: var(--label-tertiary, GrayText);
+    transition: width var(--fx-mid) var(--fx-spring), background var(--fx-mid);
+  }
+
+  &[aria-current]::before {
+    width: 20px;
+    background: var(--fx-accent);
+  }
+}
+
+.fx-sphere {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--fx-sphere-height, 300px);
+  overflow: hidden;
+  perspective: 1100px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  container-type: inline-size;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  ul {
+    --fx-radius-ball: min(230px, 40cqi);
+
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(-1 * var(--fx-radius-ball))) rotateY(var(--fx-turn, 0deg));
+  }
+
+  li {
+    grid-area: 1 / 1;
+    width: 26cqi;
+    max-width: 110px;
+    aspect-ratio: 4 / 3;
+    transform: translateY(var(--fx-lift)) rotateY(var(--fx-at-turn)) rotateX(var(--fx-at-tilt)) translateZ(var(--fx-radius-ball));
+  }
+
+  button {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 10px;
+    background: var(--fill, ButtonFace);
+    color: inherit;
+    cursor: pointer;
+    backface-visibility: hidden;
+    transition: scale var(--fx-mid) var(--fx-spring);
+
+    &:hover,
+    &:focus-visible {
+      scale: 1.12;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--fx-accent);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.fx-drift {
+  height: var(--fx-drift-height, 300px);
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-card, 12px);
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  perspective: 700px;
+}
+
+.fx-drift-plane {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.fx-drift-tilted {
+  .fx-drift-plane {
+    transform: rotateX(24deg) rotateZ(-9deg) scale(1.3);
+  }
+}
+
+.fx-drift-lane {
+  animation: fx-drift var(--fx-duration) linear infinite;
+
+  ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0 0 10px;
+    list-style: none;
+  }
+
+  li {
+    height: 110px;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  &:nth-child(even) {
+    animation-direction: reverse;
+  }
+}
+
+.fx-drift:is(:hover, :focus-within) .fx-drift-lane {
+  animation-play-state: paused;
+}
+
+@keyframes fx-drift {
+  to {
+    translate: 0 -50%;
+  }
+}
+
+.fx-masonry {
+  column-gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    break-inside: avoid;
+    margin-bottom: 10px;
+    overflow: hidden;
+    border-radius: 10px;
+    opacity: 0;
+    translate: 0 24px;
+    scale: 0.96;
+    transition:
+      opacity var(--fx-mid),
+      translate var(--fx-slow) var(--fx-ease),
+      scale var(--fx-slow) var(--fx-ease);
+    transition-delay: var(--fx-delay);
+  }
+
+  &.fx-in li {
+    opacity: 1;
+    translate: none;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-slide,
+  .fx-carousel-ring .fx-carousel-track,
+  .fx-dot::before,
+  .fx-masonry li,
+  .fx-sphere button {
+    transition: none;
+  }
+
+  .fx-masonry li {
+    opacity: 1;
+    translate: none;
+    scale: 1;
+  }
+
+  .fx-drift {
+    overflow-y: auto;
+    mask-image: none;
+
+    [aria-hidden="true"] {
+      display: none;
+    }
+  }
+
+  .fx-drift-lane {
+    animation: none;
+  }
+}

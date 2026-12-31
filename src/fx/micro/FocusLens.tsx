@@ -10,7 +10,7 @@ export type FocusLensProps = {
 /** A list where whatever you point at or tab to stays sharp while the rest steps back. */
 export function FocusLens({ items, className }: FocusLensProps) {
   return (
-    <ul className={classes("fx-lens", className)}>
+    <ul className={classes("fx-focuslens", className)}>
       {items.map((item) => (
         <li key={item.key}>{item.content}</li>
       ))}

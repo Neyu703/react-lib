@@ -399,7 +399,7 @@ button.fx-call-head {
     height: 12px;
     border-radius: 3px;
     background: currentcolor;
-    animation: fx-swell 1.2s ease-in-out infinite;
+    animation: fx-gauge-breathe 1.2s ease-in-out infinite;
   }
 
   &:disabled {

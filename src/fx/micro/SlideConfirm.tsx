@@ -74,19 +74,19 @@ export function SlideConfirm({
   const text = state === "done" ? doneLabel : state === "error" ? errorLabel : label;
   return (
     <div
-      className={classes("fx-slide", className)}
+      className={classes("fx-confirm", className)}
       data-state={state}
       data-tone={tone}
       data-dragging={dragging || undefined}
       data-disabled={disabled || undefined}
       style={{ "--fx-at": shown } as CSSProperties}
     >
-      <span className="fx-slide-fill" aria-hidden="true" />
-      <span className="fx-slide-label" role="status">
+      <span className="fx-confirm-fill" aria-hidden="true" />
+      <span className="fx-confirm-label" role="status">
         {text}
       </span>
       <div
-        className="fx-slide-thumb"
+        className="fx-confirm-thumb"
         role="slider"
         tabIndex={disabled ? -1 : 0}
         aria-label={label}

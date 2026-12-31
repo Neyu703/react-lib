@@ -277,7 +277,7 @@
 }
 
 // Slider
-.fx-slider {
+.fx-range {
   --fx-knob: 26px;
   width: min(100%, 320px);
   font-size: 1rem;
@@ -287,7 +287,7 @@
   }
 }
 
-.fx-slider-head {
+.fx-range-head {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -303,12 +303,12 @@
   }
 }
 
-.fx-slider-track {
+.fx-range-track {
   position: relative;
   height: 52px;
 }
 
-.fx-slider-bars {
+.fx-range-bars {
   position: absolute;
   inset: 0 calc(var(--fx-knob) / 2);
   display: flex;
@@ -335,7 +335,7 @@
   }
 }
 
-.fx-slider-input {
+.fx-range-input {
   appearance: none;
   position: absolute;
   inset: 0;
@@ -499,7 +499,7 @@
 
   [data-complete] > & {
     border-color: var(--green);
-    animation: fx-code-hop var(--fx-slow) var(--fx-ease) calc(var(--fx-at) * 50ms);
+    animation: fx-pick-hop var(--fx-slow) var(--fx-ease) calc(var(--fx-at) * 50ms);
   }
 
   [data-invalid] > & {
@@ -521,7 +521,7 @@
   }
 }
 
-@keyframes fx-code-hop {
+@keyframes fx-pick-hop {
   35% {
     translate: 0 -8px;
   }
@@ -663,10 +663,10 @@
   background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fx-accent) 35%, transparent), transparent 70%);
   translate: -100% 0;
   pointer-events: none;
-  animation: fx-reveal-sweep var(--fx-slow) var(--fx-ease);
+  animation: fx-pick-sweep var(--fx-slow) var(--fx-ease);
 }
 
-@keyframes fx-reveal-sweep {
+@keyframes fx-pick-sweep {
   to {
     translate: 100% 0;
   }
@@ -700,7 +700,7 @@
   .fx-radio input,
   .fx-glide *,
   .fx-glide-light,
-  .fx-slider-bars i,
+  .fx-range-bars i,
   .fx-code,
   .fx-code-slot,
   .fx-code-slot b,

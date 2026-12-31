@@ -1,5 +1,7 @@
 /** Never more canvas pixels than this, whatever the window and the scale. */
 const MAX_PIXELS = 2_000_000;
+/** A ground brighter than this is paper. */
+const LIGHT_FROM = 0.55;
 /** The moment shown when the scene stands still. */
 const STILL_TIME = 12;
 const VERTEX = `#version 300 es
@@ -8,6 +10,25 @@ void main() {
   gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
 }
 `;
+/**
+ * Wraps a scene's `main` so that every scene gets intensity and a light ground. On a light
+ * ground the scene is drawn over black and its light is then laid onto the paper as ink.
+ */
+const FINISH = `
+uniform float uIntensity;
+uniform vec3 uPaper;
+
+void main() {
+  scene();
+  vec3 color = clamp(fragColor.rgb, 0.0, 1.0);
+  if (uLight > 0.5) {
+    float ink = max(max(color.r, color.g), color.b);
+    color = mix(uPaper, color / max(ink, 0.001) * 0.72, clamp(pow(ink, 0.8) * 1.1, 0.0, 1.0));
+  }
+  fragColor = vec4(mix(uLight > 0.5 ? uPaper : uBase, color, uIntensity), 1.0);
+}
+`;
+export const finish = (fragment) => fragment.replace("void main()", "void scene()") + FINISH;
 export function hexToRgb(hex) {
     const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex.trim());
     if (!match)
@@ -43,17 +64,26 @@ export function createRenderer(canvas, fragment, initial) {
     });
     if (!gl)
         throw new Error("WebGL2 is not available");
-    const program = buildProgram(gl, fragment);
-    gl.useProgram(program);
-    const at = (name) => gl.getUniformLocation(program, name);
-    const uniforms = {
-        resolution: at("uResolution"),
-        time: at("uTime"),
-        pointer: at("uPointer"),
-        base: at("uBase"),
-        accent: at("uAccent"),
-        secondary: at("uSecondary"),
+    const names = {
+        resolution: "uResolution",
+        time: "uTime",
+        pointer: "uPointer",
+        base: "uBase",
+        accent: "uAccent",
+        secondary: "uSecondary",
+        paper: "uPaper",
+        light: "uLight",
+        intensity: "uIntensity",
+        variant: "uVariant",
     };
+    const source = finish(fragment);
+    const prepare = () => {
+        const program = buildProgram(gl, source);
+        gl.useProgram(program);
+        return Object.fromEntries(Object.entries(names).map(([key, name]) => [key, gl.getUniformLocation(program, name)]));
+    };
+    let uniforms = prepare();
+    let lost = false;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let settings = initial;
     let frame = 0;
@@ -62,13 +92,21 @@ export function createRenderer(canvas, fragment, initial) {
     let onScreen = true;
     const pointer = [0.5, 0.5];
     const target = [0.5, 0.5];
-    const running = () => onScreen && !document.hidden && !settings.paused && !reducedMotion.matches;
+    const running = () => !lost && onScreen && !document.hidden && !settings.paused && !reducedMotion.matches;
     const draw = () => {
+        if (lost)
+            return;
         const [base, accent, secondary] = settings.colors.map(hexToRgb);
         gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
         gl.uniform1f(uniforms.time, reducedMotion.matches ? STILL_TIME : elapsed);
         gl.uniform2f(uniforms.pointer, pointer[0], pointer[1]);
-        gl.uniform3f(uniforms.base, ...base);
+        const isLight = 0.299 * base[0] + 0.587 * base[1] + 0.114 * base[2] > LIGHT_FROM;
+        const ground = isLight ? [0, 0, 0] : base;
+        gl.uniform3f(uniforms.base, ...ground);
+        gl.uniform3f(uniforms.paper, ...base);
+        gl.uniform1f(uniforms.light, isLight ? 1 : 0);
+        gl.uniform1f(uniforms.intensity, Math.min(1, Math.max(0, settings.intensity)));
+        gl.uniform1f(uniforms.variant, settings.variant);
         gl.uniform3f(uniforms.accent, ...accent);
         gl.uniform3f(uniforms.secondary, ...secondary);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -119,6 +157,19 @@ export function createRenderer(canvas, fragment, initial) {
         draw();
         schedule();
     };
+    const contextLost = (event) => {
+        event.preventDefault(); // without it the browser never hands the context back
+        lost = true;
+        schedule();
+    };
+    const contextRestored = () => {
+        uniforms = prepare();
+        lost = false;
+        resize();
+        schedule();
+    };
+    canvas.addEventListener("webglcontextlost", contextLost);
+    canvas.addEventListener("webglcontextrestored", contextRestored);
     const sizes = new ResizeObserver(resize);
     sizes.observe(canvas);
     const sight = new IntersectionObserver((entries) => {
@@ -144,6 +195,8 @@ export function createRenderer(canvas, fragment, initial) {
         },
         destroy() {
             cancelAnimationFrame(frame);
+            canvas.removeEventListener("webglcontextlost", contextLost);
+            canvas.removeEventListener("webglcontextrestored", contextRestored);
             sizes.disconnect();
             sight.disconnect();
             document.removeEventListener("visibilitychange", schedule);

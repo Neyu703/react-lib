@@ -6,7 +6,7 @@ import { sceneOf } from "./scenes.js";
  * An animated WebGL2 background that fills its parent. Decorative only: hidden from assistive
  * technology, takes no clicks, and stands still with reduced motion.
  */
-export function ShaderBackground({ scene, colors, speed = 1, fps = 30, renderScale = 0.75, paused = false, interactive = true, className, onError, }) {
+export function ShaderBackground({ scene, colors, speed = 1, fps = 30, renderScale = 0.75, paused = false, intensity = 1, variant, interactive = true, className, onError, }) {
     const box = useRef(null);
     const renderer = useRef(null);
     const settings = {
@@ -15,6 +15,8 @@ export function ShaderBackground({ scene, colors, speed = 1, fps = 30, renderSca
         fps,
         renderScale,
         paused,
+        intensity,
+        variant: Math.max(0, sceneOf(scene).variants?.indexOf(variant ?? "") ?? 0),
         interactive,
     };
     const latest = useRef({ settings, onError });
@@ -30,17 +32,20 @@ export function ShaderBackground({ scene, colors, speed = 1, fps = 30, renderSca
         }
         catch (error) {
             canvas.remove();
+            const [ground, first, second] = latest.current.settings.colors;
+            host.style.background = `radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, ${first} 30%, transparent), transparent 70%), radial-gradient(100% 80% at 90% 100%, color-mix(in srgb, ${second} 26%, transparent), transparent 70%), ${ground}`;
             latest.current.onError?.(error);
         }
         return () => {
             renderer.current?.destroy();
             renderer.current = null;
             canvas.remove();
+            host.style.background = "";
         };
     }, [scene]);
     const [base, accent, secondary] = settings.colors;
     useEffect(() => {
         renderer.current?.update(latest.current.settings);
-    }, [base, accent, secondary, speed, fps, renderScale, paused, interactive]);
+    }, [base, accent, secondary, speed, fps, renderScale, paused, intensity, settings.variant, interactive]);
     return (_jsx("div", { ref: box, className: className, "aria-hidden": "true", style: { width: "100%", height: "100%", overflow: "hidden", pointerEvents: "none" } }));
 }

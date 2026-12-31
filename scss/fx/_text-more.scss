@@ -398,12 +398,12 @@
 
   &.fx-in text {
     animation:
-      fx-draw 2.4s ease-in-out forwards,
+      fx-stroke-draw 2.4s ease-in-out forwards,
       fx-ink 0.9s var(--fx-ease) 1.9s forwards;
   }
 }
 
-@keyframes fx-draw {
+@keyframes fx-stroke-draw {
   to {
     stroke-dashoffset: 0;
   }
@@ -552,6 +552,46 @@
   }
 }
 
+// ShuffleText
+.fx-shuffle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  line-height: 1.3;
+}
+
+.fx-shuffle-window {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  text-align: center;
+
+  > span:first-child {
+    visibility: hidden;
+  }
+
+  > span + span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: 100%;
+    grid-auto-rows: 1.3em;
+    justify-items: center;
+    width: 100%;
+  }
+}
+
+.fx-shuffle.fx-in .fx-shuffle-window > span + span {
+  translate: 0 calc(var(--fx-turns) * -1.3em);
+  animation: fx-shuffle 0.9s var(--fx-ease) var(--fx-delay) backwards;
+}
+
+@keyframes fx-shuffle {
+  from {
+    translate: 0 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fx-wheel > span,
   .fx-rotate [aria-hidden] > span,
@@ -563,6 +603,7 @@
     transition: none !important;
   }
 
+  .fx-shuffle .fx-shuffle-window > span + span,
   .fx-tile > span,
   .fx-glitch::before,
   .fx-glitch::after,

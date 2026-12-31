@@ -287,7 +287,7 @@
     opacity: 0.55;
     animation:
       fx-micro-spin 9s linear infinite,
-      fx-swell 3.6s ease-in-out infinite;
+      fx-gauge-breathe 3.6s ease-in-out infinite;
 
     &:nth-of-type(2) {
       background: var(--fx-accent-2);
@@ -322,7 +322,7 @@
   }
 }
 
-@keyframes fx-swell {
+@keyframes fx-gauge-breathe {
   50% {
     scale: 1.12;
   }
@@ -545,7 +545,7 @@
     color: transparent;
     animation:
       fx-rise-in var(--fx-mid) var(--fx-ease),
-      fx-slide-glint 2s linear infinite;
+      fx-confirm-glint 2s linear infinite;
   }
 }
 
@@ -597,7 +597,7 @@
 
       &::before {
         background: var(--fx-accent);
-        animation: fx-swell 1.2s ease-in-out infinite;
+        animation: fx-gauge-breathe 1.2s ease-in-out infinite;
       }
     }
   }

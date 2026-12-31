@@ -142,11 +142,11 @@
       linear-gradient(#000 0 0);
     mask-composite: exclude;
     pointer-events: none;
-    animation: fx-turn var(--fx-duration, 4s) linear infinite;
+    animation: fx-circle-turn var(--fx-duration, 4s) linear infinite;
   }
 }
 
-@keyframes fx-turn {
+@keyframes fx-circle-turn {
   to {
     --fx-angle: 360deg;
   }
