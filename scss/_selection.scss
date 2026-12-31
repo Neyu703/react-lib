@@ -1,0 +1,80 @@
+.selection-checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-target, 36px);
+  min-height: var(--tap-target, 36px);
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--tint);
+    cursor: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--tint);
+      outline-offset: 2px;
+    }
+  }
+
+  &:has(:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.bulk-bar {
+  position: sticky;
+  bottom: var(--safe-bottom, 0px);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card, 12px);
+  background: var(--bg-card);
+  color: var(--label);
+  box-shadow: var(--shadow-card);
+
+  &[data-empty] {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+.bulk-bar-count {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.bulk-bar-clear {
+  min-height: var(--tap-target, 36px);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-control, 8px);
+  background: transparent;
+  color: var(--tint);
+  font: inherit;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--fill-hover);
+    }
+  }
+
+  &:active {
+    background: var(--fill);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 2px;
+  }
+}
