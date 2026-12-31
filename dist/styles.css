@@ -4215,7 +4215,14 @@ label.float > .select {
 }
 
 :root {
-  --fx-accent: var(--tint, #5b8def);
+  --fx-fast: 140ms;
+  --fx-mid: 320ms;
+  --fx-slow: 640ms;
+  --fx-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fx-spring: linear(0, 0.22 7%, 0.62 16%, 0.94 26%, 1.07 35%, 1.08 43%, 1.02 56%, 0.99 70%, 1);
+  --fx-accent: var(--tint, #0a6cff);
+  --fx-accent-2: color-mix(in oklab, var(--fx-accent) 45%, #19c3a6);
+  --fx-radius: var(--radius-card, 14px);
 }
 
 .fx-sr {
@@ -4232,24 +4239,18 @@ label.float > .select {
   white-space: nowrap;
 }
 
-.fx-part,
-.fx-reveal {
+.fx-part {
+  display: inline-block;
   opacity: 0;
-  transition: opacity 0.5s ease-out, translate 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2), rotate 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2), scale 0.6s ease-out, filter 0.5s ease-out;
+  transition: opacity var(--fx-slow) var(--fx-ease), translate var(--fx-slow) var(--fx-spring), rotate var(--fx-slow) var(--fx-spring), filter var(--fx-slow) var(--fx-ease);
   transition-delay: var(--fx-delay, 0ms);
 }
 
-.fx-part {
-  display: inline-block;
-}
-
-.fx-rise .fx-part,
-.fx-from-below {
+.fx-rise .fx-part {
   translate: 0 0.8em;
 }
 
-.fx-blur .fx-part,
-.fx-from-blur {
+.fx-blur .fx-part {
   filter: blur(10px);
 }
 
@@ -4258,24 +4259,10 @@ label.float > .select {
   transform-origin: bottom;
 }
 
-.fx-from-left {
-  translate: -32px 0;
-}
-
-.fx-from-right {
-  translate: 32px 0;
-}
-
-.fx-from-scale {
-  scale: 0.9;
-}
-
-.fx-in .fx-part,
-.fx-reveal.fx-in {
+.fx-in .fx-part {
   opacity: 1;
   translate: none;
   rotate: none;
-  scale: none;
   filter: none;
 }
 
@@ -4301,6 +4288,8 @@ label.float > .select {
 .fx-shine,
 .fx-gradient {
   --fx-base: var(--fx-color, var(--label, #888));
+  padding-block: 0.1em;
+  line-height: 1.3;
   color: transparent;
   background: linear-gradient(110deg, var(--fx-base) 40%, var(--fx-accent) 50%, var(--fx-base) 60%) 0 0/250% 100%;
   background-clip: text;
@@ -4331,6 +4320,52 @@ label.float > .select {
     text-shadow: 0 0 0.2em currentcolor;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .fx-part {
+    transition: none;
+    opacity: 1;
+    translate: none;
+    rotate: none;
+    filter: none;
+  }
+  .fx-caret,
+  .fx-shimmer {
+    animation: none;
+  }
+}
+.fx-reveal {
+  opacity: 0;
+  transition: opacity var(--fx-slow) var(--fx-ease), translate var(--fx-slow) var(--fx-spring), scale var(--fx-slow) var(--fx-ease), filter var(--fx-slow) var(--fx-ease);
+  transition-delay: var(--fx-delay, 0ms);
+}
+
+.fx-from-below {
+  translate: 0 0.8em;
+}
+
+.fx-from-blur {
+  filter: blur(10px);
+}
+
+.fx-from-left {
+  translate: -32px 0;
+}
+
+.fx-from-right {
+  translate: 32px 0;
+}
+
+.fx-from-scale {
+  scale: 0.9;
+}
+
+.fx-reveal.fx-in {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  filter: none;
+}
+
 .fx-marquee {
   display: flex;
   gap: var(--fx-gap, 24px);
@@ -4367,7 +4402,7 @@ label.float > .select {
 }
 .fx-magnet > span {
   display: inline-block;
-  transition: translate 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  transition: translate 0.25s var(--fx-spring);
 }
 
 .fx-spark-area {
@@ -4428,6 +4463,29 @@ label.float > .select {
 @keyframes fx-turn {
   to {
     --fx-angle: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-reveal,
+  .fx-magnet > span {
+    transition: none;
+  }
+  .fx-reveal {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    filter: none;
+  }
+  .fx-marquee-row,
+  .fx-beam::after {
+    animation: none;
+  }
+  .fx-marquee {
+    overflow-x: auto;
+    mask-image: none;
+  }
+  .fx-marquee [aria-hidden=true] {
+    display: none;
   }
 }
 .fx-spotlight {
@@ -4493,42 +4551,14 @@ label.float > .select {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fx-part,
-  .fx-reveal,
-  .fx-magnet > span,
   .fx-spotlight,
   .fx-dock button {
     transition: none;
   }
-  .fx-part,
-  .fx-reveal {
-    opacity: 1;
-    translate: none;
-    rotate: none;
-    scale: none;
-    filter: none;
-  }
-  .fx-caret,
-  .fx-shimmer,
-  .fx-marquee-row,
-  .fx-beam::after {
-    animation: none;
-  }
-  .fx-marquee {
-    overflow-x: auto;
-    mask-image: none;
-  }
-  .fx-marquee [aria-hidden=true] {
-    display: none;
-  }
 }
-:root {
-  --fx-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
 .fx-draw path {
   stroke-dasharray: 1;
-  animation: fx-draw 0.4s var(--motion-ease, ease-out);
+  animation: fx-draw var(--fx-mid) var(--fx-ease);
 }
 
 @keyframes fx-draw {
@@ -4566,7 +4596,7 @@ label.float > .select {
 }
 .fx-slide {
   --fx-thumb: 48px;
-  --fx-tone: var(--tint);
+  --fx-tone: var(--fx-accent);
   border: 1px solid var(--separator);
   border-radius: var(--radius-card);
   background: var(--bg-card);
@@ -4592,7 +4622,7 @@ label.float > .select {
 }
 .fx-slide[data-state=error] {
   --fx-tone: var(--red);
-  animation: fx-shake 0.4s;
+  animation: fx-shake var(--fx-mid);
 }
 .fx-slide[data-disabled] {
   opacity: 0.45;
@@ -4606,7 +4636,7 @@ label.float > .select {
   inline-size: calc(var(--fx-thumb) + 8px + var(--fx-at) * (100% - var(--fx-thumb) - 8px));
   border-radius: 999px;
   background: color-mix(in srgb, var(--fx-tone) calc(12% + var(--fx-at) * 20%), transparent);
-  transition: inline-size 0.45s var(--fx-spring), background var(--motion, 0.2s);
+  transition: inline-size var(--fx-mid) var(--fx-spring), background var(--fx-fast);
 }
 
 .fx-slide-label {
@@ -4635,7 +4665,7 @@ label.float > .select {
   }
 }
 .fx-slide-thumb:focus-visible {
-  outline: 2px solid var(--tint);
+  outline: 2px solid var(--fx-accent);
   outline-offset: 3px;
 }
 .fx-slide-thumb {
@@ -4652,7 +4682,7 @@ label.float > .select {
   box-shadow: 0 4px 12px color-mix(in srgb, var(--fx-tone) 40%, transparent);
   cursor: grab;
   touch-action: pan-y;
-  transition: inset-inline-start 0.45s var(--fx-spring), background var(--motion, 0.2s), scale var(--motion, 0.2s);
+  transition: inset-inline-start var(--fx-mid) var(--fx-spring), background var(--fx-fast), scale var(--fx-fast);
 }
 .fx-slide-thumb[aria-disabled=true] {
   cursor: default;
@@ -4661,7 +4691,7 @@ label.float > .select {
 .fx-slide[data-dragging] .fx-slide-thumb {
   scale: 1.06;
   cursor: grabbing;
-  transition: scale var(--motion, 0.2s);
+  transition: scale var(--fx-fast);
 }
 .fx-slide[data-dragging] .fx-slide-fill {
   transition: none;
@@ -4676,7 +4706,7 @@ label.float > .select {
   font-weight: 600;
 }
 .fx-fuse:focus-visible {
-  outline: 2px solid var(--tint);
+  outline: 2px solid var(--fx-accent);
   outline-offset: 3px;
 }
 .fx-fuse {
@@ -4687,7 +4717,7 @@ label.float > .select {
   min-block-size: var(--tap-target);
   padding: 0 20px;
   cursor: pointer;
-  transition: scale var(--motion, 0.2s) var(--fx-spring), background var(--motion, 0.2s);
+  transition: scale var(--fx-fast) var(--fx-spring), background var(--fx-fast);
 }
 .fx-fuse:active {
   scale: 0.96;
@@ -4704,7 +4734,7 @@ label.float > .select {
 .fx-fuse-face {
   grid-area: 1/1;
   white-space: nowrap;
-  transition: opacity var(--motion, 0.2s), translate 0.35s var(--fx-spring);
+  transition: opacity var(--fx-fast), translate var(--fx-mid) var(--fx-spring);
 }
 .fx-fuse-face[data-face=armed] {
   font-variant-numeric: tabular-nums;
@@ -4736,7 +4766,7 @@ label.float > .select {
   }
 }
 .fx-send:focus-visible {
-  outline: 2px solid var(--tint);
+  outline: 2px solid var(--fx-accent);
   outline-offset: 3px;
 }
 .fx-send {
@@ -4749,13 +4779,13 @@ label.float > .select {
   padding: 0 22px;
   border: 0;
   border-radius: 999px;
-  background: var(--tint);
+  background: var(--fx-accent);
   color: var(--on-tint);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
-  transition: translate 0.5s var(--fx-spring), scale var(--motion, 0.2s) var(--fx-spring), border-radius 0.35s var(--motion-ease, ease), background var(--motion, 0.2s);
+  transition: translate var(--fx-mid) var(--fx-spring), scale var(--fx-fast) var(--fx-spring), border-radius var(--fx-mid) var(--fx-ease), background var(--fx-fast);
 }
 .fx-send:active {
   scale: 0.96;
@@ -4769,7 +4799,7 @@ label.float > .select {
 }
 .fx-send[data-pulling] {
   cursor: grabbing;
-  transition: scale var(--motion, 0.2s);
+  transition: scale var(--fx-fast);
 }
 .fx-send[data-pulling=ready] {
   scale: 1.08;
@@ -4779,7 +4809,7 @@ label.float > .select {
 }
 .fx-send[data-state=error] {
   background: var(--red);
-  animation: fx-shake 0.4s;
+  animation: fx-shake var(--fx-mid);
 }
 
 .fx-send-icon {
@@ -4787,7 +4817,7 @@ label.float > .select {
 }
 
 .fx-send-label {
-  animation: fx-rise-in 0.3s var(--motion-ease, ease-out);
+  animation: fx-rise-in var(--fx-mid) var(--fx-ease);
 }
 
 .fx-send[data-state=busy] .fx-send-icon {
@@ -4796,7 +4826,7 @@ label.float > .select {
 
 .fx-send[data-variant=fold][data-state=busy] {
   border-radius: 6px 999px 999px 6px;
-  animation: fx-fold 1s var(--motion-ease, ease) infinite alternate;
+  animation: fx-fold 1s var(--fx-ease) infinite alternate;
 }
 
 @keyframes fx-fold {
@@ -4823,7 +4853,7 @@ label.float > .select {
   --fx-on: var(--red);
 }
 .fx-toggle:focus-visible {
-  outline: 2px solid var(--tint);
+  outline: 2px solid var(--fx-accent);
   outline-offset: 3px;
 }
 .fx-toggle {
@@ -4841,10 +4871,10 @@ label.float > .select {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: background var(--motion, 0.2s), color var(--motion, 0.2s), scale var(--motion, 0.2s) var(--fx-spring);
+  transition: background var(--fx-fast), color var(--fx-fast), scale var(--fx-fast) var(--fx-spring);
 }
 .fx-toggle[data-kind=bell] {
-  --fx-on: var(--tint);
+  --fx-on: var(--fx-accent);
 }
 .fx-toggle[data-kind=star] {
   --fx-on: var(--orange);
@@ -4872,10 +4902,10 @@ label.float > .select {
   display: inline-flex;
 }
 .fx-toggle-icon svg {
-  transition: fill var(--motion, 0.2s);
+  transition: fill var(--fx-fast);
 }
 .fx-toggle-icon[data-burst] svg {
-  animation: fx-beat 0.55s var(--fx-spring);
+  animation: fx-beat var(--fx-slow) var(--fx-spring);
 }
 
 .fx-toggle[data-kind=bell] [data-burst] svg {
@@ -4884,7 +4914,7 @@ label.float > .select {
 }
 
 .fx-toggle[data-kind=star] [data-burst] svg {
-  animation: fx-spin-in 0.6s var(--fx-spring);
+  animation: fx-spin-in var(--fx-slow) var(--fx-spring);
 }
 
 @keyframes fx-beat {
@@ -4936,7 +4966,7 @@ label.float > .select {
 }
 .fx-toggle-count {
   font-variant-numeric: tabular-nums;
-  animation: fx-rise-in 0.3s var(--fx-spring);
+  animation: fx-rise-in var(--fx-mid) var(--fx-spring);
 }
 
 .fx-flipcard {
@@ -4949,7 +4979,7 @@ label.float > .select {
   display: grid;
   min-block-size: 160px;
   transform-style: preserve-3d;
-  transition: transform 0.7s cubic-bezier(0.4, 0.1, 0.2, 1.15);
+  transition: transform var(--fx-slow) var(--fx-spring);
   cursor: pointer;
 }
 [data-flipped] > .fx-flipcard-inner {
@@ -4977,7 +5007,7 @@ label.float > .select {
 }
 
 .fx-flipcard-turn:focus-visible {
-  outline: 2px solid var(--tint);
+  outline: 2px solid var(--fx-accent);
   outline-offset: 3px;
 }
 .fx-flipcard-turn {
@@ -4992,7 +5022,7 @@ label.float > .select {
   background: var(--fill);
   color: var(--label);
   cursor: pointer;
-  transition: rotate 0.5s var(--fx-spring);
+  transition: rotate var(--fx-mid) var(--fx-spring);
 }
 [data-flipped] > .fx-flipcard-turn {
   rotate: -180deg;

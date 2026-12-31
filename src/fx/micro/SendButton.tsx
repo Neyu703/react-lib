@@ -54,7 +54,7 @@ export function SendButton({
   return (
     <button
       type="button"
-      className={classes("fx-send", className)}
+      className={classes("fx-send fx-plain", className)}
       data-state={state}
       data-variant={variant}
       data-pulling={pull ? (stretch >= FIRE_PX ? "ready" : "true") : undefined}

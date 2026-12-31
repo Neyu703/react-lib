@@ -35,7 +35,7 @@ export function UndoButton({ onCommit, children, undoLabel = "Rückgängig", del
   return (
     <button
       type="button"
-      className={classes("fx-fuse", className)}
+      className={classes("fx-fuse fx-plain", className)}
       data-armed={armed || undefined}
       disabled={disabled}
       style={{ "--fx-time": `${delayMs}ms` } as CSSProperties}

@@ -9,7 +9,7 @@ export function ToggleBurst({ pressed, onChange, label, kind = "heart", count, d
     /** Counts the presses that switched on, so each one restarts the animation and loading stays quiet. */
     const [burst, setBurst] = useState(0);
     const Icon = ICONS[kind];
-    return (_jsxs("button", { type: "button", className: classes("fx-toggle", className), "data-kind": kind, "aria-pressed": pressed, "aria-label": count === undefined ? label : `${label}, ${count}`, title: label, disabled: disabled, onClick: () => {
+    return (_jsxs("button", { type: "button", className: classes("fx-toggle fx-plain", className), "data-kind": kind, "aria-pressed": pressed, "aria-label": count === undefined ? label : `${label}, ${count}`, title: label, disabled: disabled, onClick: () => {
             if (!pressed)
                 setBurst(burst + 1);
             onChange(!pressed);

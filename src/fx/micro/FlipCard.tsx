@@ -38,7 +38,7 @@ export function FlipCard({ front, back, flipped, onFlip, label = "Karte umdrehen
           {back}
         </div>
       </div>
-      <button type="button" className="fx-flipcard-turn" aria-pressed={shown} aria-label={label} title={label} onClick={flip}>
+      <button type="button" className="fx-flipcard-turn fx-plain" aria-pressed={shown} aria-label={label} title={label} onClick={flip}>
         <Turn />
       </button>
     </div>

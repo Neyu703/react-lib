@@ -16,5 +16,5 @@ export function FlipCard({ front, back, flipped, onFlip, label = "Karte umdrehen
         if (!hit && !window.getSelection()?.toString())
             flip();
     };
-    return (_jsxs("div", { className: classes("fx-flipcard", className), "data-flipped": shown || undefined, children: [_jsxs("div", { className: "fx-flipcard-inner", onClick: press, children: [_jsx("div", { className: "fx-flipcard-face", "data-side": "front", inert: shown, children: front }), _jsx("div", { className: "fx-flipcard-face", "data-side": "back", inert: !shown, children: back })] }), _jsx("button", { type: "button", className: "fx-flipcard-turn", "aria-pressed": shown, "aria-label": label, title: label, onClick: flip, children: _jsx(Turn, {}) })] }));
+    return (_jsxs("div", { className: classes("fx-flipcard", className), "data-flipped": shown || undefined, children: [_jsxs("div", { className: "fx-flipcard-inner", onClick: press, children: [_jsx("div", { className: "fx-flipcard-face", "data-side": "front", inert: shown, children: front }), _jsx("div", { className: "fx-flipcard-face", "data-side": "back", inert: !shown, children: back })] }), _jsx("button", { type: "button", className: "fx-flipcard-turn fx-plain", "aria-pressed": shown, "aria-label": label, title: label, onClick: flip, children: _jsx(Turn, {}) })] }));
 }

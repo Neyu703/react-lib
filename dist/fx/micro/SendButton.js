@@ -25,7 +25,7 @@ export function SendButton({ onSend, label = "Senden", busyLabel = "Wird gesende
         origin.current = null;
         setPull(null);
     };
-    return (_jsxs("button", { type: "button", className: classes("fx-send", className), "data-state": state, "data-variant": variant, "data-pulling": pull ? (stretch >= FIRE_PX ? "ready" : "true") : undefined, "aria-busy": state === "busy", disabled: disabled, style: pull ? { translate: `${pull.x}px ${pull.y}px` } : undefined, onPointerDown: (event) => {
+    return (_jsxs("button", { type: "button", className: classes("fx-send fx-plain", className), "data-state": state, "data-variant": variant, "data-pulling": pull ? (stretch >= FIRE_PX ? "ready" : "true") : undefined, "aria-busy": state === "busy", disabled: disabled, style: pull ? { translate: `${pull.x}px ${pull.y}px` } : undefined, onPointerDown: (event) => {
             dragged.current = false;
             if (variant !== "sling" || state !== "idle" || event.button > 0 || reducedMotion())
                 return;

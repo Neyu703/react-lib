@@ -26,7 +26,7 @@ export function ToggleBurst({ pressed, onChange, label, kind = "heart", count, d
   return (
     <button
       type="button"
-      className={classes("fx-toggle", className)}
+      className={classes("fx-toggle fx-plain", className)}
       data-kind={kind}
       aria-pressed={pressed}
       aria-label={count === undefined ? label : `${label}, ${count}`}

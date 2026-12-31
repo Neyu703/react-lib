@@ -1,14 +1,8 @@
-export { BorderBeam } from "./BorderBeam.js";
-export { ClickSpark } from "./ClickSpark.js";
-export { CountUp } from "./CountUp.js";
-export { Dock } from "./Dock.js";
-export { Magnet } from "./Magnet.js";
-export { Marquee } from "./Marquee.js";
-export { useInView } from "./motion.js";
-export { Reveal } from "./Reveal.js";
-export { ScrambleText } from "./ScrambleText.js";
-export { ShimmerText } from "./ShimmerText.js";
-export { SpotlightCard } from "./SpotlightCard.js";
-export { TextReveal } from "./TextReveal.js";
-export { TypeText } from "./TypeText.js";
+// One index per group, so that work on different groups does not meet in one file.
+export * from "./animation/index.js";
+export * from "./backgrounds/index.js";
+export * from "./components/index.js";
 export * from "./micro/index.js";
+export * from "./text/index.js";
+export { useCanvas } from "./canvas.js";
+export { useInView } from "./motion.js";
