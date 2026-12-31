@@ -4,7 +4,7 @@ Stand pro Zeile: abgedeckt, teilweise oder offen. Ein Baustein deckt selten auf 
 
 ## Exporte
 
-Noch keine.
+`SlideConfirm` (schieben zum Bestätigen), `UndoButton` (Aktion mit Rücknahmefrist), `SendButton` (`plane`/`fold`/`sling`), `ToggleBurst` (Herz, Glocke, Stern), `FlipCard`.
 
 ## Zuordnung
 
@@ -15,3 +15,7 @@ Noch keine.
 | Gauges: Status, Lader, Anzeigen | LatticeLoader, StatusMark, CometDial, SloshGauge, SignalOrb, ContextMeter, ActivityRibbon, ThoughtLine | Kokonut liquid-gauge/ai-context-meter (MIT), Rest selbst |
 | Dismiss: Listen, Wegwischen, Hinweise | SwipeRow, SwipeToast, Shredder, PaperCrumple, TearTicket, DodgeField, PinCluster, SourceStack, FolderFloat, ChapterRail, WarmTooltip, FocusLens, BranchedMenu | selbst; SwipeRow, InfoTip, ContextSubmenu gibt es schon |
 | Assistant: Chat- und Agent-Bausteine | AgentGate, AgentRelay, CallChip, GhostComplete, MentionDeck, PromptBar, RefineFrame, RewriteDiff, VoicePill | Kokonut ai-* (MIT), Rest selbst |
+
+Stand:
+
+- Knöpfe (#83): **abgedeckt.** HoldButton = `HoldButton`, FuseButton = `UndoButton`, FlyingButton/SlingButton/FoldSend = `SendButton`, SlideCommit = `SlideConfirm`, BellToggle/PulseHeart = `ToggleBurst`, FlipCard = `FlipCard`. Alles selbst geschrieben.
