@@ -10186,3 +10186,81 @@ button.fx-call-head:focus-visible {
     border: 2px solid Highlight;
   }
 }
+.fx-pit,
+.fx-ink {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+.fx-wall {
+  container-type: size;
+  display: grid;
+  place-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.fx-wall-plane {
+  display: grid;
+  gap: 12px;
+  width: 160cqi;
+  min-width: 640px;
+  rotate: var(--fx-wall-tilt);
+}
+.fx-wall-row {
+  translate: calc(var(--fx-wall-x, 0) * -80px) 0;
+  transition: translate var(--fx-slow) var(--fx-ease);
+}
+.fx-wall-row:nth-child(even) {
+  translate: calc(var(--fx-wall-x, 0) * 80px) 0;
+}
+.fx-wall-row:nth-child(even) .fx-wall-track {
+  animation-direction: reverse;
+}
+.fx-wall-track {
+  display: flex;
+  width: max-content;
+  animation: fx-wall-pass var(--fx-wall-time) linear infinite;
+}
+.fx-wall-track ul {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0 12px 0 0;
+  list-style: none;
+}
+.fx-wall li {
+  display: grid;
+  place-items: center;
+  min-width: 140px;
+  min-height: 88px;
+  padding: 12px 16px;
+  border: 1px solid var(--separator);
+  border-radius: var(--fx-radius);
+  background: var(--bg-card);
+  color: var(--label);
+  transition: scale var(--fx-mid) var(--fx-spring);
+}
+.fx-wall li:hover, .fx-wall li:focus-within {
+  scale: 1.05;
+}
+.fx-wall:focus-within .fx-wall-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-wall-track {
+    animation: none;
+  }
+}
+
+:root[data-motion=off] .fx-wall-track {
+  animation: none;
+}
+
+@keyframes fx-wall-pass {
+  to {
+    translate: -50% 0;
+  }
+}
