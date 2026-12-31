@@ -1,0 +1,12 @@
+// morphDialog: the view transition moves the dialog, so its own entrance stays off meanwhile
+:root[data-dialog-morph] {
+  dialog[open],
+  dialog[open]::backdrop {
+    animation: none;
+  }
+
+  &::view-transition-group(dialog-morph) {
+    animation-duration: var(--motion, 0.22s);
+    animation-timing-function: var(--motion-ease-in-out, ease);
+  }
+}
