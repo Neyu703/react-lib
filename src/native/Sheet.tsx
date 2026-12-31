@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Animated, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import type { SheetContract } from "../shared/contracts.js";
-import { CLOSE, SHEET_MAX_WIDTH } from "../shared/defaults.js";
+import { SHEET_MAX_WIDTH } from "../shared/defaults.js";
 import { IconButton } from "./IconButton.js";
 import { usePresence, useReducedMotion } from "./motion.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
@@ -51,9 +51,9 @@ const useStyles = nativeStyles((colors) =>
  * A dialog with title and close button: at the bottom edge on a phone, centred on wider windows. It is unmounted after
  * closing, not just hidden: react-native-web's `Modal` can stay visible with old content otherwise.
  */
-export function Sheet({ open, onClose, title, closeLabel = CLOSE, tall = false, children }: SheetContract) {
+export function Sheet({ open, onClose, title, closeLabel, tall = false, children }: SheetContract) {
   const styles = useStyles();
-  const { bottomInset } = useNativeUi();
+  const { bottomInset, texts } = useNativeUi();
   const reduced = useReducedMotion();
   const isSheet = useWindowDimensions().width < SHEET_MAX_WIDTH;
   const { isMounted, progress } = usePresence(open);
@@ -83,7 +83,7 @@ export function Sheet({ open, onClose, title, closeLabel = CLOSE, tall = false, 
                 <Text style={styles.title} numberOfLines={2} role="heading">
                   {last.current.title}
                 </Text>
-                <IconButton icon="close" label={closeLabel} onClick={onClose} />
+                <IconButton icon="close" label={closeLabel ?? texts.close} onClick={onClose} />
               </View>
               {tall ? (
                 last.current.children

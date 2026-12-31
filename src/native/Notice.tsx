@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import type { NoticeContract } from "../shared/contracts.js";
-import { CLOSE, isUrgent } from "../shared/defaults.js";
+import { isUrgent } from "../shared/defaults.js";
 import { Button } from "./Button.js";
 import { Glyph } from "./Glyph.js";
 import { IconButton } from "./IconButton.js";
@@ -17,9 +17,9 @@ const useStyles = nativeStyles((colors) =>
 );
 
 /** One message with a tone; the icon carries the colour, the text stays readable. */
-export function Notice({ tone, children, action, onDismiss, dismissLabel = CLOSE }: NoticeContract) {
+export function Notice({ tone, children, action, onDismiss, dismissLabel }: NoticeContract) {
   const styles = useStyles();
-  const { colors } = useNativeUi();
+  const { colors, texts } = useNativeUi();
   const color = { info: colors.labelTertiary, ok: colors.green, warning: colors.orange, error: colors.red }[tone];
   return (
     <View style={[styles.notice, (action || onDismiss) && styles.withControls]}>
@@ -32,7 +32,7 @@ export function Notice({ tone, children, action, onDismiss, dismissLabel = CLOSE
           {action.label}
         </Button>
       )}
-      {onDismiss && <IconButton icon="close" label={dismissLabel} onClick={onDismiss} />}
+      {onDismiss && <IconButton icon="close" label={dismissLabel ?? texts.close} onClick={onDismiss} />}
     </View>
   );
 }

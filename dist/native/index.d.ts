@@ -1,5 +1,5 @@
 export { configureNativeUi, nativeStyles, useNativeUi } from "./ui.js";
-export type { IconNames, NativeColors, NativeIconName, NativeIconProps, NativeUi, SystemIcon } from "./ui.js";
+export type { IconNames, NativeColors, NativeIconName, NativeIconProps, NativeTexts, NativeUi, SystemIcon } from "./ui.js";
 export type { NativeIcon } from "./Glyph.js";
 export { withFeedback, withTint } from "./feedback.js";
 export { usePresence, useReducedMotion } from "./motion.js";

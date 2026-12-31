@@ -1,9 +1,8 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { StyleSheet, Text, View } from "react-native";
-import { UNDO } from "../shared/defaults.js";
 import { Button } from "./Button.js";
 import { RADIUS_CONTROL } from "./feedback.js";
-import { nativeStyles } from "./ui.js";
+import { nativeStyles, useNativeUi } from "./ui.js";
 const useStyles = nativeStyles((colors) => StyleSheet.create({
     bar: {
         flexDirection: "row",
@@ -21,7 +20,8 @@ const useStyles = nativeStyles((colors) => StyleSheet.create({
     text: { flex: 1, color: colors.label, fontSize: 14 },
 }));
 /** Says what was just removed and brings it back, in place of a question beforehand. It has no timer: the app takes it away. */
-export function UndoBar({ children, onUndo, undoLabel = UNDO }) {
+export function UndoBar({ children, onUndo, undoLabel }) {
     const styles = useStyles();
-    return (_jsxs(View, { style: styles.bar, "aria-live": "polite", children: [_jsx(Text, { style: styles.text, children: children }), _jsx(Button, { variant: "plain", onClick: onUndo, children: undoLabel })] }));
+    const { texts } = useNativeUi();
+    return (_jsxs(View, { style: styles.bar, "aria-live": "polite", children: [_jsx(Text, { style: styles.text, children: children }), _jsx(Button, { variant: "plain", onClick: onUndo, children: undoLabel ?? texts.undo })] }));
 }

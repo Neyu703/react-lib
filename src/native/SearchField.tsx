@@ -1,7 +1,6 @@
 import { StyleSheet, TextInput, View } from "react-native";
 
 import type { SearchFieldContract } from "../shared/contracts.js";
-import { CLEAR_SEARCH } from "../shared/defaults.js";
 import { Field } from "./Field.js";
 import { Glyph } from "./Glyph.js";
 import { IconButton } from "./IconButton.js";
@@ -10,8 +9,8 @@ import { useNativeUi } from "./ui.js";
 const styles = StyleSheet.create({ sign: { marginLeft: 14 } });
 
 /** A search field with a magnifier and a button that empties it. */
-export function SearchField({ id, label, value, onChange, placeholder = label, clearLabel = `${label}: ${CLEAR_SEARCH}` }: SearchFieldContract) {
-  const { colors } = useNativeUi();
+export function SearchField({ id, label, value, onChange, placeholder = label, clearLabel }: SearchFieldContract) {
+  const { colors, texts } = useNativeUi();
   return (
     <Field>
       {(input) => (
@@ -31,7 +30,7 @@ export function SearchField({ id, label, value, onChange, placeholder = label, c
             returnKeyType="search"
             clearButtonMode="never"
           />
-          {value !== "" && <IconButton icon="clear" label={clearLabel} onClick={() => onChange("")} />}
+          {value !== "" && <IconButton icon="clear" label={clearLabel ?? `${label}: ${texts.clearSearch}`} onClick={() => onChange("")} />}
         </>
       )}
     </Field>

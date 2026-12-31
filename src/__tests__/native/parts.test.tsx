@@ -7,7 +7,10 @@ import { nativeColors, PALETTES } from "../../native/palettes.js";
 import type { Palette } from "../../shared/palettes.js";
 import { press } from "./helpers.js";
 
-const start = { colors: nativeColors(PALETTES[1]!, "dark") };
+const start = {
+  colors: nativeColors(PALETTES[1]!, "dark"),
+  texts: { close: "Schließen", clearSearch: "Suche leeren", undo: "Rückgängig" },
+};
 const css = (element: Element): CSSStyleDeclaration => getComputedStyle(element);
 const rgb = (hex: string): string => `rgb(${[1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)).join(", ")})`;
 
@@ -46,6 +49,26 @@ describe("look of the app", () => {
       expect(make).toHaveBeenCalledTimes(2);
       unmount();
     });
+  });
+
+  it("takes the words of its parts from the app, unless a part names its own", () => {
+    const nothing = (): void => undefined;
+    native.configureNativeUi({ texts: { close: "Close", clearSearch: "Clear", undo: "Undo" } });
+    render(
+      <>
+        <native.Sheet open onClose={nothing} title="Report" />
+        <native.Notice tone="info" onDismiss={nothing}>
+          Saved
+        </native.Notice>
+        <native.Notice tone="info" onDismiss={nothing} dismissLabel="Hide">
+          Sent
+        </native.Notice>
+        <native.SearchField id="q" label="Search" value="x" onChange={nothing} />
+        <native.UndoBar onUndo={nothing}>Removed</native.UndoBar>
+      </>,
+    );
+    const names = screen.getAllByRole("button", { hidden: true }).map((button) => button.getAttribute("aria-label"));
+    expect(names.sort()).toEqual(["Close", "Close", "Hide", "Search: Clear", "Undo"]);
   });
 
   it("falls back to the other mode of a palette", () => {
