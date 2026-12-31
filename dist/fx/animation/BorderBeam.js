@@ -5,7 +5,7 @@ import { classes, reducedMotion } from "../motion.js";
 export function BorderBeam({ children, variant = "beam", duration = 4, width = 2, className }) {
     const id = useId().replaceAll(":", "");
     const electric = variant === "electric";
-    return (_jsxs("div", { className: classes("fx-beam", `fx-beam-${variant}`, className), style: { "--fx-duration": `${duration}s`, "--fx-width": `${width}px` }, children: [children, electric && (_jsxs(_Fragment, { children: [_jsx(ElectricFilter, { id: id, duration: duration }), _jsx("span", { className: "fx-arc", "aria-hidden": "true", style: { filter: `url(#${id})` } })] }))] }));
+    return (_jsxs("div", { className: classes("fx-beam", `fx-beam-${variant}`, className), style: { "--fx-duration": `${duration}s`, "--fx-width": `${width}px` }, children: [children, electric && (_jsxs(_Fragment, { children: [_jsx(ElectricFilter, { id: id, duration: duration }), _jsx("span", { className: "fx-beam-arc", "aria-hidden": "true", style: { filter: `url(#${id})` } })] }))] }));
 }
 /** An SVG filter that shakes what it is applied to like a discharge. */
 export function ElectricFilter({ id, duration, scale = 9 }) {
