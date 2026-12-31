@@ -1,5 +1,6 @@
 import { useSyncExternalStore, type ComponentType } from "react";
 
+import { CLEAR_SEARCH, CLOSE, UNDO } from "../shared/defaults.js";
 import { FallbackIcon } from "./FallbackIcon.js";
 
 /** Every colour the native parts paint with; the names follow the tokens of the web styles. */
@@ -46,6 +47,13 @@ export interface NativeIconProps {
   color: string;
 }
 
+/** Words the parts bring themselves, for an app in another language. A prop such as `closeLabel` wins over them. */
+export interface NativeTexts {
+  close: string;
+  clearSearch: string;
+  undo: string;
+}
+
 export interface NativeUi {
   /** Pass the same object until a colour changes: styles are built once per object. */
   colors: NativeColors;
@@ -53,6 +61,7 @@ export interface NativeUi {
   Icon: ComponentType<NativeIconProps>;
   /** Room the system bar takes at the lower edge, which a `Sheet` keeps clear. */
   bottomInset: number;
+  texts: NativeTexts;
 }
 
 /** The palette "Blue" in dark, until the app sets its own. Spelled out, so that no app ships palettes it does not use. */
@@ -81,6 +90,7 @@ let ui: NativeUi = {
   colors: STARTING_COLORS,
   Icon: FallbackIcon,
   bottomInset: 0,
+  texts: { close: CLOSE, clearSearch: CLEAR_SEARCH, undo: UNDO },
 };
 const listeners = new Set<() => void>();
 

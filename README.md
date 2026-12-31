@@ -156,6 +156,7 @@ export function Screen({ bottomInset, save }: { bottomInset: number; save: () =>
 
 - **Icons:** `icon` nimmt einen Namen aus den Icons der App oder ein eigenes Element. Die Lib selbst fragt nach `clear`, `close`, `search`, `expand`, `open`, `check`, `info`, `ok`, `warning` und `error`. Geprüfte Namen: `declare module "@neyu703/react-lib/native" { interface IconNames extends Record<MeineIcons, true> {} }`.
 - **`bottomInset`** hält ein `Sheet` von der Systemleiste frei, meist aus `react-native-safe-area-context`.
+- **`texts`** (`close`, `clearSearch`, `undo`) übersetzt die eigenen Wörter der Teile an einer Stelle; vorbelegt ist Deutsch. Ein Prop wie `closeLabel` geht vor.
 - **Nur nativ:** `scale` an `Button`, `Select`, `Segmented` und `ProgressBar` für eine vom Nutzer gewählte Größe, `style` an `Button` und `IconButton`, `tinted` an `IconButton`.
 - **Nur im Web:** `className`, `ref`, die nativen HTML-Props sowie `badge`, `done`, `progress` und `onCancel` am `Button`.
 - **Eigene Teile im selben Look:** `nativeStyles((colors) => StyleSheet.create({ … }))` baut einen Hook mit gemeinsamem Zwischenspeicher, `useNativeUi()` liefert Farben und Icon-Komponente. `withFeedback(style)` und `withTint(style, aktiv)` geben einem `Pressable` das Druckgefühl der Lib, `usePresence(offen)` hält Inhalte bis zum Ende der Schließbewegung im Baum, `useReducedMotion()` folgt der Systemeinstellung.

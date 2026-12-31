@@ -39,6 +39,12 @@ export interface NativeIconProps {
     size: number;
     color: string;
 }
+/** Words the parts bring themselves, for an app in another language. A prop such as `closeLabel` wins over them. */
+export interface NativeTexts {
+    close: string;
+    clearSearch: string;
+    undo: string;
+}
 export interface NativeUi {
     /** Pass the same object until a colour changes: styles are built once per object. */
     colors: NativeColors;
@@ -46,6 +52,7 @@ export interface NativeUi {
     Icon: ComponentType<NativeIconProps>;
     /** Room the system bar takes at the lower edge, which a `Sheet` keeps clear. */
     bottomInset: number;
+    texts: NativeTexts;
 }
 /** Hands the app's look to all native parts, at the start and again whenever it changes. Names left out keep their value. */
 export declare function configureNativeUi(next: Partial<NativeUi>): void;

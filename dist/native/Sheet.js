@@ -1,7 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useRef } from "react";
 import { Animated, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { CLOSE, SHEET_MAX_WIDTH } from "../shared/defaults.js";
+import { SHEET_MAX_WIDTH } from "../shared/defaults.js";
 import { IconButton } from "./IconButton.js";
 import { usePresence, useReducedMotion } from "./motion.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
@@ -45,9 +45,9 @@ const useStyles = nativeStyles((colors) => StyleSheet.create({
  * A dialog with title and close button: at the bottom edge on a phone, centred on wider windows. It is unmounted after
  * closing, not just hidden: react-native-web's `Modal` can stay visible with old content otherwise.
  */
-export function Sheet({ open, onClose, title, closeLabel = CLOSE, tall = false, children }) {
+export function Sheet({ open, onClose, title, closeLabel, tall = false, children }) {
     const styles = useStyles();
-    const { bottomInset } = useNativeUi();
+    const { bottomInset, texts } = useNativeUi();
     const reduced = useReducedMotion();
     const isSheet = useWindowDimensions().width < SHEET_MAX_WIDTH;
     const { isMounted, progress } = usePresence(open);
@@ -64,5 +64,5 @@ export function Sheet({ open, onClose, title, closeLabel = CLOSE, tall = false, 
                             tall && styles.tall,
                             isSheet && [styles.sheet, { paddingBottom: PADDING_BOTTOM + bottomInset }],
                             { opacity: progress, transform: [{ translateY }] },
-                        ], children: _jsxs(Pressable, { style: tall ? styles.bodyTall : styles.body, onPress: () => undefined, role: "none", children: [_jsxs(View, { style: styles.header, children: [_jsx(Text, { style: styles.title, numberOfLines: 2, role: "heading", children: last.current.title }), _jsx(IconButton, { icon: "close", label: closeLabel, onClick: onClose })] }), tall ? (last.current.children) : (_jsx(ScrollView, { style: styles.scroll, contentContainerStyle: styles.content, keyboardShouldPersistTaps: "handled", children: last.current.children }))] }) }) }) })] }));
+                        ], children: _jsxs(Pressable, { style: tall ? styles.bodyTall : styles.body, onPress: () => undefined, role: "none", children: [_jsxs(View, { style: styles.header, children: [_jsx(Text, { style: styles.title, numberOfLines: 2, role: "heading", children: last.current.title }), _jsx(IconButton, { icon: "close", label: closeLabel ?? texts.close, onClick: onClose })] }), tall ? (last.current.children) : (_jsx(ScrollView, { style: styles.scroll, contentContainerStyle: styles.content, keyboardShouldPersistTaps: "handled", children: last.current.children }))] }) }) }) })] }));
 }

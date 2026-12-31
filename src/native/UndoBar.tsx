@@ -1,10 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import type { UndoBarContract } from "../shared/contracts.js";
-import { UNDO } from "../shared/defaults.js";
 import { Button } from "./Button.js";
 import { RADIUS_CONTROL } from "./feedback.js";
-import { nativeStyles } from "./ui.js";
+import { nativeStyles, useNativeUi } from "./ui.js";
 
 const useStyles = nativeStyles((colors) =>
   StyleSheet.create({
@@ -26,13 +25,14 @@ const useStyles = nativeStyles((colors) =>
 );
 
 /** Says what was just removed and brings it back, in place of a question beforehand. It has no timer: the app takes it away. */
-export function UndoBar({ children, onUndo, undoLabel = UNDO }: UndoBarContract) {
+export function UndoBar({ children, onUndo, undoLabel }: UndoBarContract) {
   const styles = useStyles();
+  const { texts } = useNativeUi();
   return (
     <View style={styles.bar} aria-live="polite">
       <Text style={styles.text}>{children}</Text>
       <Button variant="plain" onClick={onUndo}>
-        {undoLabel}
+        {undoLabel ?? texts.undo}
       </Button>
     </View>
   );

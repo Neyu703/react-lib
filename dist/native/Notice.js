@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { StyleSheet, Text, View } from "react-native";
-import { CLOSE, isUrgent } from "../shared/defaults.js";
+import { isUrgent } from "../shared/defaults.js";
 import { Button } from "./Button.js";
 import { Glyph } from "./Glyph.js";
 import { IconButton } from "./IconButton.js";
@@ -12,9 +12,9 @@ const useStyles = nativeStyles((colors) => StyleSheet.create({
     text: { flex: 1, color: colors.label, fontSize: 14, lineHeight: 19 },
 }));
 /** One message with a tone; the icon carries the colour, the text stays readable. */
-export function Notice({ tone, children, action, onDismiss, dismissLabel = CLOSE }) {
+export function Notice({ tone, children, action, onDismiss, dismissLabel }) {
     const styles = useStyles();
-    const { colors } = useNativeUi();
+    const { colors, texts } = useNativeUi();
     const color = { info: colors.labelTertiary, ok: colors.green, warning: colors.orange, error: colors.red }[tone];
-    return (_jsxs(View, { style: [styles.notice, (action || onDismiss) && styles.withControls], children: [_jsx(Glyph, { icon: tone, size: 18, color: color }), _jsx(Text, { style: styles.text, role: isUrgent(tone) ? "alert" : undefined, "aria-live": "polite", children: children }), action && (_jsx(Button, { size: "small", onClick: action.onClick, children: action.label })), onDismiss && _jsx(IconButton, { icon: "close", label: dismissLabel, onClick: onDismiss })] }));
+    return (_jsxs(View, { style: [styles.notice, (action || onDismiss) && styles.withControls], children: [_jsx(Glyph, { icon: tone, size: 18, color: color }), _jsx(Text, { style: styles.text, role: isUrgent(tone) ? "alert" : undefined, "aria-live": "polite", children: children }), action && (_jsx(Button, { size: "small", onClick: action.onClick, children: action.label })), onDismiss && _jsx(IconButton, { icon: "close", label: dismissLabel ?? texts.close, onClick: onDismiss })] }));
 }

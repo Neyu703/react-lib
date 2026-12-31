@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { CLEAR_SEARCH, CLOSE, UNDO } from "../shared/defaults.js";
 import { FallbackIcon } from "./FallbackIcon.js";
 /** The palette "Blue" in dark, until the app sets its own. Spelled out, so that no app ships palettes it does not use. */
 const STARTING_COLORS = {
@@ -25,6 +26,7 @@ let ui = {
     colors: STARTING_COLORS,
     Icon: FallbackIcon,
     bottomInset: 0,
+    texts: { close: CLOSE, clearSearch: CLEAR_SEARCH, undo: UNDO },
 };
 const listeners = new Set();
 const subscribe = (listener) => {
