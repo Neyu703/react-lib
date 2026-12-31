@@ -18,3 +18,6 @@ export { FlowingMenu, type FlowingMenuProps } from "./FlowingMenu.js";
 export { GlidingNav, type GlidingNavProps, type NavEntry } from "./GlidingNav.js";
 export { OptionArc, type OptionArcProps } from "./OptionArc.js";
 export { RevealMenu, type MenuEntry, type RevealMenuProps } from "./RevealMenu.js";
+export { GlassLens, type GlassLensProps } from "./GlassLens.js";
+export { Lanyard, type LanyardProps } from "./Lanyard.js";
+export { ModelViewer, parseObj, type Mesh, type ModelViewerProps } from "./ModelViewer.js";

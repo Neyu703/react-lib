@@ -110,6 +110,19 @@ function ListDemo() {
   );
 }
 
+// A cut gem: two pyramids on an octagon, so the page needs no model file
+const gem: fx.Mesh = {
+  points: [
+    ...Array.from({ length: 8 }, (_, at): [number, number, number] => [Math.cos((at * Math.PI) / 4), 0.15, Math.sin((at * Math.PI) / 4)]),
+    [0, 0.8, 0],
+    [0, -1.1, 0],
+  ],
+  faces: Array.from({ length: 8 }, (_, at) => [
+    [8, (at + 1) % 8, at],
+    [9, at, (at + 1) % 8],
+  ]).flat(),
+};
+
 export const components: Group = {
   title: "Komponenten",
   blocks: [
@@ -221,6 +234,28 @@ export const components: Group = {
     { name: "OptionArc", note: "Ziehen, Mausrad, Pfeiltasten.", render: () => <ArcDemo /> },
     { name: "Regler", note: "Elastisch, flüssig, gebogen.", render: () => <SliderDemo /> },
     { name: "AnimatedList", note: "Zeilen wachsen beim Scrollen herein.", render: () => <ListDemo /> },
+    { name: "ModelViewer", note: "OBJ-Modell drehen, ohne 3D-Bibliothek.", render: () => <fx.ModelViewer label="Edelstein" model={gem} /> },
+    {
+      name: "Lanyard",
+      note: "Anfassen und schwingen lassen.",
+      render: () => (
+        <fx.Lanyard label="Ausweis">
+          <span className="avatar" style={{ background: picture(200) }} />
+          <strong>Neyu</strong>
+        </fx.Lanyard>
+      ),
+    },
+    {
+      name: "GlassLens",
+      note: "Ein Glastropfen folgt dem Zeiger.",
+      render: () => (
+        <fx.GlassLens className="fill">
+          <div className="poster wide-poster" style={{ background: picture(280) }}>
+            DURCHSICHT
+          </div>
+        </fx.GlassLens>
+      ),
+    },
     {
       name: "ScrollStack",
       note: "Beim Scrollen stapeln sie sich.",
