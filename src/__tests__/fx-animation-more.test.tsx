@@ -362,7 +362,7 @@ describe("decoration", () => {
     );
     expect(container.querySelectorAll("filter")).toHaveLength(2);
     expect(container.querySelectorAll("animate")).toHaveLength(2);
-    expect(container.querySelector(".fx-mark-electric > span")).toBeInTheDocument();
+    expect(container.querySelector(".fx-neonmark-electric > span")).toBeInTheDocument();
     expect(container.querySelectorAll(".fx-edge-blur i")).toHaveLength(10);
     expect(container.querySelectorAll(".fx-live")).toHaveLength(1);
     expect(container.querySelectorAll(".fx-orbit-item")).toHaveLength(3);

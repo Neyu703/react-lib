@@ -15,7 +15,7 @@ export function NeonMark({ children, variant = "neon", className }: NeonMarkProp
   const id = useId().replaceAll(":", "");
   const electric = variant === "electric";
   return (
-    <span className={classes("fx-mark", `fx-mark-${variant}`, className)}>
+    <span className={classes("fx-neonmark", `fx-neonmark-${variant}`, className)}>
       {electric && <ElectricFilter id={id} duration={3} scale={6} />}
       <span style={electric ? ({ "--fx-filter": `url(#${id})` } as CSSProperties) : undefined}>{children}</span>
     </span>
