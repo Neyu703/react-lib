@@ -22,3 +22,4 @@ export { TechText, type TechTextProps } from "./TechText.js";
 export { TextTrail, type TextTrailProps } from "./TextTrail.js";
 export { VelocityRows, type VelocityRowsProps } from "./VelocityRows.js";
 export { WarpText, type WarpTextProps } from "./WarpText.js";
+export { ShuffleText, type ShuffleTextProps } from "./ShuffleText.js";

@@ -4,7 +4,7 @@ Stand pro Zeile: abgedeckt, teilweise oder offen. Ein Baustein deckt selten auf 
 
 ## Exporte
 
-`TextReveal`, `CountUp`, `RollingNumber`, `TypeText`, `RotatingWords`, `ScrambleText`, `SplitFlap`, `ShimmerText`, `GlitchText`, `WarpText`, `CircleText`, `CurvedText`, `ProximityText`, `FocusWords`, `TextTrail`, `ScrollWords`, `VelocityRows`, `MaskedText`, `DepthText`, `StrokeText`, `ParticleText`, `AsciiText`, `FallingText`, `TechText`
+`TextReveal`, `CountUp`, `RollingNumber`, `TypeText`, `RotatingWords`, `ScrambleText`, `SplitFlap`, `ShuffleText`, `ShimmerText`, `GlitchText`, `WarpText`, `CircleText`, `CurvedText`, `ProximityText`, `FocusWords`, `TextTrail`, `ScrollWords`, `VelocityRows`, `MaskedText`, `DepthText`, `StrokeText`, `ParticleText`, `AsciiText`, `FallingText`, `TechText`
 
 ## Zuordnung
 
@@ -20,7 +20,7 @@ Stand pro Zeile: abgedeckt, teilweise oder offen. Ein Baustein deckt selten auf 
 | TextLoop, CurvedLoop | `CurvedText` | abgedeckt |
 | DecryptedText, ScrambledText | `ScrambleText` | abgedeckt |
 | SplitFlapText | `SplitFlap` | abgedeckt |
-| Shuffle | `ScrambleText`, `RotatingWords` | teilweise: kein Durchschieben je Buchstabe |
+| Shuffle | `ShuffleText` | abgedeckt |
 | ShinyText, GradientText, NeonText | `ShimmerText` | abgedeckt |
 | GlitchText | `GlitchText` | abgedeckt |
 | FuzzyText | `WarpText variant="fuzz"` | abgedeckt |

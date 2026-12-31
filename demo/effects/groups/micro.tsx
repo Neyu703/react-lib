@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { ActivityRibbon, CometDial, ContextMeter, LatticeLoader, SignalOrb, SloshGauge, StatusMark, ThoughtLine, Checkbox, CodeInput, FlipCard, GlideList, RadioGroup, Rating, ScrubField, SecretField, Slider, SendButton, SlideConfirm, ToggleBurst, UndoButton } from "../../../src/fx/index.js";
+import { ChapterRail, Discard, Dodge, FanStack, FocusLens, SwipeToast, TearTicket, WarmTooltip, ActivityRibbon, CometDial, ContextMeter, LatticeLoader, SignalOrb, SloshGauge, StatusMark, ThoughtLine, Checkbox, CodeInput, FlipCard, GlideList, RadioGroup, Rating, ScrubField, SecretField, Slider, SendButton, SlideConfirm, ToggleBurst, UndoButton } from "../../../src/fx/index.js";
 import { Segmented } from "../../../src/Segmented.js";
 import { Switch } from "../../../src/Switch.js";
 import type { Group } from "../block.js";
@@ -130,6 +130,68 @@ function Assistant() {
   );
 }
 
+const NAMES = ["Ada", "Bo", "Cem", "Dana", "Eli", "Fay", "Gus"];
+
+function Leaving() {
+  const [toasts, setToasts] = useState([1]);
+  const [gone, setGone] = useState<Record<string, boolean>>({});
+  const [torn, setTorn] = useState(false);
+  return (
+    <div className="column" style={{ inlineSize: "100%", gridTemplateColumns: "minmax(0, 1fr)", justifyItems: "center" }}>
+      {toasts.map((id) => (
+        <SwipeToast key={id} tone="success" onDismiss={() => setToasts((all) => all.filter((other) => other !== id))}>
+          Gespeichert. Wisch mich weg.
+        </SwipeToast>
+      ))}
+      <button type="button" onClick={() => setToasts([...toasts, (toasts[toasts.length - 1] ?? 0) + 1])}>
+        Neuer Toast
+      </button>
+      <div className="row">
+        {(["shred", "crumple"] as const).map((effect) => (
+          <Discard key={effect} effect={effect} gone={gone[effect] === true} onGone={() => setTimeout(() => setGone((all) => ({ ...all, [effect]: false })), 900)}>
+            <button type="button" className="box" onClick={() => setGone((all) => ({ ...all, [effect]: true }))}>
+              {effect === "shred" ? "Rechnung.pdf" : "Entwurf.txt"}
+            </button>
+          </Discard>
+        ))}
+      </div>
+      <TearTicket stubLabel={torn ? "" : "Abreißen"} torn={torn} onTear={() => (setTorn(true), setTimeout(() => setTorn(false), 1800))}>
+        <strong>Kino, Saal 3</strong>
+      </TearTicket>
+      <Dodge>
+        <button type="button">Fang mich</button>
+      </Dodge>
+    </div>
+  );
+}
+
+function Piles() {
+  const [chapter, setChapter] = useState("b");
+  return (
+    <div className="column" style={{ inlineSize: "100%", gap: 24 }}>
+      <FanStack label="Team" variant="pins" items={NAMES.map((name) => ({ label: name, content: name.slice(0, 2) }))} />
+      <FanStack label="3 Quellen" items={["MDN", "Wiki", "Docs"].map((name) => ({ label: name, content: <strong>{name}</strong>, href: "#quelle" }))} />
+      <FanStack label="Ordner" variant="folder" items={["a.ts", "b.ts", "c.ts"].map((name) => ({ label: name, content: name }))} />
+      <ChapterRail current={chapter} onSelect={setChapter} chapters={["Einleitung", "Aufbau", "Zustände", "Tests", "Fazit"].map((label, at) => ({ id: "abcde"[at]!, label }))} />
+    </div>
+  );
+}
+
+function Hints() {
+  return (
+    <div className="column" style={{ inlineSize: "100%", paddingBlockStart: 40 }}>
+      <div className="row">
+        {["Fett", "Kursiv", "Link"].map((tip) => (
+          <WarmTooltip key={tip} content={`${tip} setzen`}>
+            <button type="button">{tip}</button>
+          </WarmTooltip>
+        ))}
+      </div>
+      <FocusLens items={["Build ist grün", "2 Reviews offen", "Deploy um 17 Uhr"].map((text) => ({ key: text, content: text }))} />
+    </div>
+  );
+}
+
 export const micro: Group = {
   title: "Micro",
   blocks: [
@@ -167,5 +229,8 @@ export const micro: Group = {
     { name: "Eingaben", note: "CodeInput (richtig ist 123456) und SecretField.", render: () => <Fields /> },
     { name: "Anzeigen", note: "LatticeLoader, StatusMark, CometDial, SloshGauge.", render: () => <Gauges /> },
     { name: "Assistent", note: "SignalOrb, ThoughtLine, ContextMeter, ActivityRibbon.", render: () => <Assistant /> },
+    { name: "Wegwerfen", note: "SwipeToast, Discard, TearTicket, Dodge.", render: () => <Leaving /> },
+    { name: "Stapel", note: "FanStack (pins, cards, folder) und ChapterRail.", render: () => <Piles /> },
+    { name: "Hinweise", note: "WarmTooltip und FocusLens.", render: () => <Hints /> },
   ],
 };
