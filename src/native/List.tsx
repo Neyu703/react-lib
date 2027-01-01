@@ -28,7 +28,8 @@ const useStyles = nativeStyles((colors) =>
     labelLarge: { flexGrow: 0 },
     valueLarge: { maxWidth: "100%" },
     action: { color: colors.tintLabel },
-    value: { flexShrink: 1, maxWidth: "55%", color: colors.labelSecondary, fontSize: 15, ...NO_SELECT },
+    // Keeps its width: the label can wrap, a short value would end up as "O…".
+    value: { flexShrink: 0, maxWidth: "55%", color: colors.labelSecondary, fontSize: 15, ...NO_SELECT },
   }),
 );
 
