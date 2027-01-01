@@ -41,6 +41,23 @@ describe("Tabs variants", () => {
     expect(disconnect).toHaveBeenCalled();
   });
 
+  it("keeps one resize observer across renders until the tabs change", () => {
+    const created = vi.fn();
+    const observed = vi.fn();
+    vi.stubGlobal("ResizeObserver", class {
+      constructor() { created(); }
+      observe = observed;
+      disconnect(): void {}
+    });
+    const view = setup({ slide: true });
+    view.rerender(<Tabs group="g" label="other" tabs={tabs} slide />);
+    expect(created).toHaveBeenCalledTimes(1);
+    observed.mockClear();
+    view.rerender(<Tabs group="g" label="L" tabs={[...tabs, { id: "c", label: "C" }]} slide />);
+    expect(created).toHaveBeenCalledTimes(2);
+    expect(observed).toHaveBeenCalledTimes(4);
+  });
+
   it("copes without ResizeObserver and without any enabled tab", () => {
     vi.stubGlobal("ResizeObserver", undefined);
     const view = setup({ slide: true, tabs: [{ id: "a", label: "A", disabled: true }] });
