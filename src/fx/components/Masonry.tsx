@@ -1,6 +1,6 @@
 import { type CSSProperties, type HTMLAttributes, useRef } from "react";
 
-import { useFlip } from "../../useFlip.js";
+import { useFlip } from "../../web/hooks/useFlip.js";
 import { classes, useInView } from "../motion.js";
 import type { Slide } from "./Carousel.js";
 

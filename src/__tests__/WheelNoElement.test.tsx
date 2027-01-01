@@ -22,7 +22,7 @@ vi.mock("react", async (importOriginal) => {
   };
 });
 
-const { Wheel } = await import("../Wheel.js");
+const { Wheel } = await import("../web/inputs/Wheel.js");
 
 describe("Wheel without a mounted element", () => {
   it("ignores scroll, keys and pointer events instead of throwing", () => {

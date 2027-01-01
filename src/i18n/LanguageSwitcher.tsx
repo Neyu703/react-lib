@@ -1,7 +1,7 @@
 // Language switch as a Segmented control; the controller and the labels come from the app (subpath ./i18n).
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
-import { Segmented } from "../Segmented.js";
+import { Segmented } from "../web/inputs/Segmented.js";
 import type { I18nController } from "./createI18n.js";
 
 type Props<Language extends string> = {

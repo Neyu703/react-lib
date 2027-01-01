@@ -9,7 +9,7 @@ import {
 } from "react";
 import { PRESETS, HEX, type Hsv, hexToHsv, hsvToHex, clamp } from "./colors.js";
 import { customColorsSet } from "./slice.js";
-import { useDismiss } from "../../useDismiss.js";
+import { useDismiss } from "../../web/hooks/useDismiss.js";
 import { reactLibHandlers } from "../../core/host.js";
 import { useReactLibDispatch, useReactLibSelector } from "../../core/hooks.js";
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReactLibDispatch } from "../../core/hooks.js";
-import { motionMs } from "../../useFlip.js";
+import { motionMs } from "../../web/hooks/useFlip.js";
 import { Notice } from "./Notice.js";
 import type { FeedbackItem, NoticeStackProps } from "./types.js";
 

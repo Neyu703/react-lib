@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAppHooks, createAppStore } from "../core/createAppStore.js";
 import { REACT_LIB_STATE_KEY } from "../core/stateKey.js";
 import { useInterval } from "../shared/useInterval.js";
-import { matchesShortcut, useShortcut } from "../useShortcut.js";
+import { matchesShortcut, useShortcut } from "../web/hooks/useShortcut.js";
 import { useNow } from "../shared/useNow.js";
-import { useStickToEnd } from "../useStickToEnd.js";
+import { useStickToEnd } from "../web/hooks/useStickToEnd.js";
 import { renderHookWithStore } from "../testing/renderWithStore.js";
 import { useRef } from "react";
 

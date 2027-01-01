@@ -1,7 +1,7 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { glassMap } from "../glassMap.js";
-import { GlassSurface } from "../GlassSurface.js";
+import { glassMap } from "../web/display/glassMap.js";
+import { GlassSurface } from "../web/display/GlassSurface.js";
 
 const pane = (container: HTMLElement) => container.firstElementChild as HTMLElement;
 

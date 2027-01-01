@@ -15,7 +15,7 @@ Jedes Python-Programm hat dieselbe Struktur: **React + Redux Toolkit + TypeScrip
 src/
   shared/               für React und React Native: Props, Standardtexte, Paletten; ohne DOM und ohne React Native
   native/               Darstellung für React Native, Einstiege . (Bedingung react-native), ./native und ./native/*
-  *.tsx, use*.ts        Komponenten, Hooks und Helfer ohne eigenen Store-Zustand
+  web/<thema>/          Komponenten, Hooks und Helfer ohne eigenen Store-Zustand: inputs, buttons, overlays, layout, display, hooks
   core/                 REACT_LIB_STATE_KEY, reactLibReducer, createReactLibReducers, createAppStore, configureReactLib, http/
   modules/<name>/       activity, adminConsole, auth, colorField, confirm, dialogs, feedback, jobs, portalTheme, tabs, theme, updater
     index.ts            exportiert <name>Module = { reducerKey?, reducer?, components }, Komponenten, Typen
@@ -25,7 +25,8 @@ src/
   backgrounds/          ShaderBackground und Szenen, eigener Einstieg ./backgrounds
   messages/, i18n/      eigene Einstiege ./messages und ./i18n
   testing/              createTestStore, renderWithLibStore, libState, fakeAuthApi, installDomStubs, resetReactLib
-scss/                   _tokens, _reset, base.scss, styles.scss (alle Komponentenstile), auth-gate.scss, search-field-page.scss, _mixins
+scss/                   Einstiege (base, styles, auth-gate, messages, search-field-page) und geteilte Partials (_tokens, _reset, _mixins …);
+                        Komponentenstile je Thema wie in src/web, dazu modules/, fx/ und messages/
 demo/                   gallery/ (Übersicht aller Exporte), effects/ (Effekt-Blöcke, in die Galerie eingebunden)
 dist/                   gebautes JS/d.ts/CSS, gehört zu jedem Release-Commit (Git-Tag wird direkt installiert)
 ```

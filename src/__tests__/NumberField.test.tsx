@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { NumberField, parseNumber, type NumberFieldProps } from "../NumberField.js";
+import { NumberField, parseNumber, type NumberFieldProps } from "../web/inputs/NumberField.js";
 
 const onChange = vi.fn();
 function Harness({ start = null, ...props }: Partial<NumberFieldProps> & { start?: number | null }) {

@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ContextMenu } from "../ContextMenu.js";
-import { ContextSubmenu, SUBMENU_REST_MS } from "../ContextSubmenu.js";
-import { inSafeTriangle } from "../safeTriangle.js";
+import { ContextMenu } from "../web/overlays/ContextMenu.js";
+import { ContextSubmenu, SUBMENU_REST_MS } from "../web/overlays/ContextSubmenu.js";
+import { inSafeTriangle } from "../web/overlays/safeTriangle.js";
 
 const item = (name: string) => screen.queryByRole("menuitem", { name });
 const trigger = () => screen.getByRole("menuitem", { name: "Senden" });

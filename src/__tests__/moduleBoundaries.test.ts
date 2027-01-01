@@ -33,10 +33,7 @@ describe("module boundaries", () => {
 
   it("keeps core and the shared components free of module internals", () => {
     const violations: string[] = [];
-    const files = readdirSync(SRC)
-      .filter((name) => /\.(ts|tsx)$/.test(name))
-      .map((name) => join(SRC, name))
-      .concat(sourcesOf(join(SRC, "core")));
+    const files = [join(SRC, "index.ts"), ...sourcesOf(join(SRC, "web")), ...sourcesOf(join(SRC, "core"))];
     for (const file of files) {
       for (const target of importsOf(file).filter((spec) => spec.includes("modules/"))) {
         if (!/modules\/\w+\/index\.js$/.test(target)) violations.push(`${relative(SRC, file)} -> ${target}`);

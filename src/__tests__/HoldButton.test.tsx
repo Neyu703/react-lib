@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HOLD_ARMED_MS, HoldButton } from "../HoldButton.js";
+import { HOLD_ARMED_MS, HoldButton } from "../web/buttons/HoldButton.js";
 
 const main = () => screen.getByRole("button", { name: "Löschen" });
 const confirm = () => screen.queryByRole("button", { name: "Bestätigen" });

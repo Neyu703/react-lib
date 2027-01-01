@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { InfoTip } from "../../../InfoTip.js";
+import { InfoTip } from "../../../web/overlays/InfoTip.js";
 import { Modal } from "../../../modules/dialogs/Modal.js";
 import {
   dialogBoxesLoaded,

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Button } from "../Button.js";
-import { CoverGlow } from "../CoverGlow.js";
+import { Button } from "../web/buttons/Button.js";
+import { CoverGlow } from "../web/display/CoverGlow.js";
 import { configureReactLib } from "../core/host.js";
 import { revealTheme } from "../modules/theme/revealTheme.js";
 import { ThemeToggle } from "../modules/theme/index.js";

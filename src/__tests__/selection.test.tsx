@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { BulkBar } from "../BulkBar.js";
+import { BulkBar } from "../web/layout/BulkBar.js";
 import { selectionState, toggleAllSelected, toggleSelected } from "../shared/selection.js";
-import { SelectionCheckbox } from "../SelectionCheckbox.js";
+import { SelectionCheckbox } from "../web/inputs/SelectionCheckbox.js";
 
 describe("selection helpers", () => {
   it("describes the header checkbox and picks only listed rows", () => {

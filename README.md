@@ -113,7 +113,7 @@ Bausteine für beide Plattformen heißen gleich und nehmen dieselben Props. Daru
 |---|---|---|
 | `src/shared` | Props (`contracts.ts`), Standardtexte, Paletten, Hooks und Helfer ohne Oberfläche | nur React |
 | `src/native` | Darstellung mit React Native | `shared`, React Native |
-| übriges `src` | Darstellung mit HTML und SCSS, Redux-Module | `shared`, Web-Pakete |
+| übriges `src` (Bausteine in `src/web/<Thema>`) | Darstellung mit HTML und SCSS, Redux-Module | `shared`, Web-Pakete |
 
 `src/__tests__/moduleBoundaries.test.ts` prüft diese Grenzen.
 

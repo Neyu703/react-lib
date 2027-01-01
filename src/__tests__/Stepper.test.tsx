@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Stepper, STEPPER_DELAY_MS, type StepperProps } from "../Stepper.js";
+import { Stepper, STEPPER_DELAY_MS, type StepperProps } from "../web/inputs/Stepper.js";
 
 function Harness({ start = 5, onChange, ...props }: Partial<StepperProps> & { start?: number }) {
   const [value, setValue] = useState(start);

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
 import { AgentGate, AgentRelay, CallChip, PromptBar, RefineFrame, RewriteDiff, VoicePill, ChapterRail, Discard, Dodge, FanStack, FocusLens, SwipeToast, TearTicket, WarmTooltip, ActivityRibbon, CometDial, ContextMeter, LatticeLoader, SignalOrb, SloshGauge, StatusMark, ThoughtLine, Checkbox, CodeInput, FlipCard, GlideList, RadioGroup, Rating, ScrubField, SecretField, Slider, SendButton, SlideConfirm, ToggleBurst, UndoButton } from "../../../src/fx/index.js";
-import { Segmented } from "../../../src/Segmented.js";
-import { Switch } from "../../../src/Switch.js";
+import { Segmented } from "../../../src/web/inputs/Segmented.js";
+import { Switch } from "../../../src/web/inputs/Switch.js";
 import type { Group } from "../block.js";
 
 const later = (fail = false) => () =>

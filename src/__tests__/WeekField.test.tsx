@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { formatWeek, parseWeek, WeekField } from "../WeekField.js";
+import { formatWeek, parseWeek, WeekField } from "../web/inputs/WeekField.js";
 
 type Props = Partial<Parameters<typeof WeekField>[0]>;
 const setup = (initial = "", props: Props = {}) => {

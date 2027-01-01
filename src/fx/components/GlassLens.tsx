@@ -1,6 +1,6 @@
 import { type HTMLAttributes, type PointerEvent, useEffect, useRef } from "react";
 
-import { GlassSurface } from "../../GlassSurface.js";
+import { GlassSurface } from "../../web/display/GlassSurface.js";
 import { animate, classes, reducedMotion } from "../motion.js";
 
 export type GlassLensProps = HTMLAttributes<HTMLDivElement> & {

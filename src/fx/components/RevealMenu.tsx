@@ -1,6 +1,6 @@
 import { type CSSProperties, type ReactNode, useId, useRef, useState } from "react";
 
-import { useDismiss } from "../../useDismiss.js";
+import { useDismiss } from "../../web/hooks/useDismiss.js";
 import { classes } from "../motion.js";
 
 export type MenuEntry = {

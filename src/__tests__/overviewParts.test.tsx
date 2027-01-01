@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { EmptyState } from "../EmptyState.js";
-import { Sparkline } from "../Sparkline.js";
-import { StatGrid, StatTile } from "../StatTile.js";
+import { EmptyState } from "../web/display/EmptyState.js";
+import { Sparkline } from "../web/display/Sparkline.js";
+import { StatGrid, StatTile } from "../web/display/StatTile.js";
 
 describe("EmptyState", () => {
   it("shows title, text, icon and action", () => {

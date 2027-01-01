@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
-import { TimeField } from "../TimeField.js";
+import { TimeField } from "../web/inputs/TimeField.js";
 
 const ITEM = 36;
 

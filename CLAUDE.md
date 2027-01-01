@@ -2,7 +2,7 @@
 
 Gemeinsame Bausteine für React und React Native und Basis-Styles (`@neyu703/react-lib`), `dist` wird mitcommittet.
 
-Drei Bereiche: `src/shared` (beides: Props und Logik), `src/native` (nur React Native), übriges `src` (nur React). Ergibt ein Baustein auf dem Handy Sinn, bekommt er beide Darstellungen mit denselben Props aus `src/shared/contracts.ts`. `shared` importiert nie aus den anderen beiden.
+Drei Bereiche: `src/shared` (beides: Props und Logik), `src/native` (nur React Native), übriges `src` (nur React, Bausteine in `src/web/<thema>`). Ergibt ein Baustein auf dem Handy Sinn, bekommt er beide Darstellungen mit denselben Props aus `src/shared/contracts.ts`. `shared` importiert nie aus den anderen beiden.
 
 ## Was die Lib kann
 

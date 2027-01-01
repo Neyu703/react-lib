@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { RichText } from "../RichText.js";
+import { RichText } from "../web/display/RichText.js";
 
 const html = (text: string): string =>
   render(<RichText text={text} />).container.firstElementChild?.innerHTML ?? "";

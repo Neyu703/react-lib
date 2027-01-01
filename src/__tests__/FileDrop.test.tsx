@@ -1,6 +1,6 @@
 import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { acceptsFile, FileDrop } from "../FileDrop.js";
+import { acceptsFile, FileDrop } from "../web/inputs/FileDrop.js";
 
 const csv = new File(["a"], "Daten.CSV", { type: "text/csv" });
 const png = new File(["b"], "bild.png", { type: "image/png" });

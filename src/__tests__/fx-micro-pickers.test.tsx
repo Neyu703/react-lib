@@ -3,8 +3,8 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Checkbox, CodeInput, GlideList, RadioGroup, Rating, ScrubField, SecretField, Slider, type SliderProps } from "../fx/index.js";
-import { Segmented } from "../Segmented.js";
-import { Switch } from "../Switch.js";
+import { Segmented } from "../web/inputs/Segmented.js";
+import { Switch } from "../web/inputs/Switch.js";
 import { pointer, tick, useFakeFrames } from "./fxHelpers.js";
 
 useFakeFrames();
