@@ -67,6 +67,11 @@ describe("unstyledUses", () => {
   };
   const imports = 'import { Select, type IconName, useShortcut as keys } from "@neyu703/react-lib";\n';
 
+  it("is part of the published package", () => {
+    const { files } = JSON.parse(readFileSync("package.json", "utf8")) as { files: string[] };
+    expect(files).toEqual(expect.arrayContaining(["scripts/check-pick.mjs", "scripts/check-pick.d.mts", "scripts/selectors.mjs"]));
+  });
+
   it("is empty when every styled import is named", () => {
     expect(app('"Select",', { "App.tsx": imports })).toEqual([]);
   });
