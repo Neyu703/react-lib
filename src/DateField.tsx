@@ -1,18 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { CALENDAR_ROOM, CalendarPopover } from "./CalendarPopover.js";
+import { CalendarPopover } from "./CalendarPopover.js";
 import { CalendarToggleButton } from "./CalendarToggleButton.js";
-import { useDismiss } from "./useDismiss.js";
 import { autoDateText, completeDateText } from "./dateTyping.js";
+import { formatDate as dotted, toIso } from "./shared/dates.js";
+import { useCalendarField } from "./useCalendarField.js";
 
-const pad = (value: number): string => String(value).padStart(2, "0");
-
-const toIso = (year: number, month: number, day: number): string =>
-  `${year}-${pad(month + 1)}-${pad(day)}`;
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /** "2026-03-07" → "07.03.2026"; "" for anything else. */
 export function formatDate(iso: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  return match ? `${match[3]}.${match[2]}.${match[1]}` : "";
+  return ISO.test(iso) ? dotted(iso) : "";
 }
 
 /** "7.3.2026" or "07.03.2026" → "2026-03-07"; "" when not a real calendar date. */
@@ -22,7 +18,7 @@ export function parseDate(text: string): string {
   const [day, month, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
   const probe = new Date(year, month - 1, day);
   return probe.getFullYear() === year && probe.getMonth() === month - 1 && probe.getDate() === day
-    ? toIso(year, month - 1, day)
+    ? toIso(probe)
     : "";
 }
 
@@ -37,40 +33,15 @@ interface DateFieldProps {
 
 /** Text input for TT.MM.JJJJ plus a calendar popover (replaces the native date picker). Value is ISO yyyy-mm-dd or "". */
 export function DateField({ value, onChange, id, min, required, disabled }: DateFieldProps) {
-  const [text, setText] = useState(formatDate(value));
-  const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState({ top: 0, left: 0 });
-  const rootRef = useRef<HTMLSpanElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => setText(formatDate(value)), [value]);
-
-  const close = useCallback(() => setOpen(false), []);
-  useDismiss(open, close, rootRef, popoverRef);
-
-  const toggle = (): void => {
-    if (!open && rootRef.current) {
-      const rect = rootRef.current.getBoundingClientRect();
-      setPosition({
-        top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - CALENDAR_ROOM)),
-        left: Math.min(rect.left, window.innerWidth - 260),
-      });
-    }
-    setOpen(!open);
-  };
+  const { text, setText, open, close, position, rootRef, popoverRef, toggle, commit, onKeyDown } = useCalendarField({
+    value,
+    onChange,
+    format: formatDate,
+    parse: (raw) => parseDate(completeDateText(raw)),
+  });
   const choose = (iso: string): void => {
     onChange(iso);
-    setOpen(false);
-  };
-  const commit = (raw: string): void => {
-    const iso = parseDate(completeDateText(raw));
-    if (iso) {
-      if (iso !== value) onChange(iso);
-      setText(formatDate(iso));
-    } else if (raw.trim() === "") {
-      if (value) onChange("");
-      setText("");
-    } else setText(formatDate(value));
+    close();
   };
 
   return (
@@ -97,12 +68,7 @@ export function DateField({ value, onChange, id, min, required, disabled }: Date
           if (iso && next.length === 10) onChange(iso);
         }}
         onBlur={(event) => commit(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowDown" && event.altKey) {
-            event.preventDefault();
-            toggle();
-          }
-        }}
+        onKeyDown={onKeyDown}
       />
       <CalendarToggleButton
         open={open}

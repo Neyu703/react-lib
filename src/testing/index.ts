@@ -3,15 +3,15 @@ import {
   type EnhancedStore,
   type ReducersMapObject,
 } from "@reduxjs/toolkit";
-import { render, type RenderResult } from "@testing-library/react";
-import { createElement, type ReactElement, type ReactNode } from "react";
-import { Provider } from "react-redux";
+import type { RenderResult } from "@testing-library/react";
+import type { ReactElement } from "react";
 import {
   reactLibReducer,
   REACT_LIB_STATE_KEY,
   selectReactLib,
   type ReactLibState,
 } from "../core/index.js";
+import { renderWithStore } from "./renderWithStore.js";
 
 /** What a store from `createTestStore` holds: the lib state under `REACT_LIB_STATE_KEY` plus whatever the app added. */
 export type TestRootState = { [REACT_LIB_STATE_KEY]: ReactLibState } & Record<string, unknown>;
@@ -39,9 +39,7 @@ export function renderWithLibStore(
   ui: ReactElement,
   store: TestStore = createTestStore(),
 ): RenderResult & { store: TestStore } {
-  const wrapper = ({ children }: { children: ReactNode }) =>
-    createElement(Provider, { store, children });
-  return { store, ...(render(ui, { wrapper }) as RenderResult) };
+  return renderWithStore(ui, store);
 }
 
 export { fakeAuthApi } from "./fakeAuthApi.js";

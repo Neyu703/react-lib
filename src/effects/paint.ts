@@ -1,9 +1,7 @@
-import { EDGE_INNER, EDGE_OUTLINE, type ToneMap } from "./tones.js";
+import { channels, EDGE_INNER, EDGE_OUTLINE, type Rgb, type ToneMap } from "./tones.js";
 import type { EffectLook, EffectPattern, EffectShape, MarkPattern } from "./types.js";
 
 export const FRAMES = 8;
-
-type Rgb = readonly [number, number, number];
 
 interface Pixel {
   readonly x: number;
@@ -164,7 +162,7 @@ const marked = (pattern: MarkPattern, pixel: Pixel): Rgb => {
 
 export const isMarkPattern = (pattern: EffectPattern): pattern is MarkPattern => pattern in MARKS;
 
-const SHADERS: Readonly<Record<EffectPattern, Shader>> = {
+const SHADERS: Readonly<Record<Exclude<EffectPattern, MarkPattern>, Shader>> = {
   plain: ({ tone, ramp }) => ramp(tone),
   facets: ({ x, y, tone, edge, frame, ramp }) => {
     const glint = hash(x >> 1, y >> 1, 3);
@@ -220,23 +218,6 @@ const SHADERS: Readonly<Record<EffectPattern, Shader>> = {
     const star = hash(x, y, 41);
     return star > 0.93 && (Math.floor(star * 991) + frame) % 8 < 5 ? WHITE : ramp(tone);
   },
-  blotch: (pixel) => marked("blotch", pixel),
-  drip: (pixel) => marked("drip", pixel),
-  petals: (pixel) => marked("petals", pixel),
-  dust: (pixel) => marked("dust", pixel),
-  embers: (pixel) => marked("embers", pixel),
-  cap: (pixel) => marked("cap", pixel),
-  cracks: (pixel) => marked("cracks", pixel),
-  sparks: (pixel) => marked("sparks", pixel),
-  glitch: (pixel) => marked("glitch", pixel),
-  web: (pixel) => marked("web", pixel),
-  halo: (pixel) => marked("halo", pixel),
-  twinkle: (pixel) => marked("twinkle", pixel),
-};
-
-const channels = (hex: string): Rgb => {
-  const value = Number.parseInt(hex.slice(1), 16);
-  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 };
 
 /** Turns five colour stops into a smooth gradient. */
@@ -315,10 +296,13 @@ export const overlay = (
   });
 
 /** Fills `target` (RGBA, as large as the image) with one animation frame of a look. */
-export const paint = (tones: ToneMap, look: EffectLook, frame: number, target: Uint8ClampedArray): void =>
+export const paint = (tones: ToneMap, look: EffectLook, frame: number, target: Uint8ClampedArray): void => {
+  const { pattern } = look;
+  const shade: Shader = isMarkPattern(pattern) ? (pixel) => marked(pattern, pixel) : SHADERS[pattern];
   eachPixel(tones, look, frame, (at, pixel) => {
-    const base = pixel && SHADERS[look.pattern](pixel);
+    const base = pixel && shade(pixel);
     const shaped = look.shape && pixel && !pixel.rim && SHAPES[look.shape](pixel.x, pixel.y);
     const colour = base && shaped ? mix(base, WHITE, 0.4) : base;
     target.set(colour ? [...colour, 255] : [0, 0, 0, 0], at);
   });
+};

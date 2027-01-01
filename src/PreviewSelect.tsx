@@ -19,12 +19,16 @@ export function PreviewSelect({ id, label, value, options, onChange, onPreview }
   const selected = options.findIndex((option) => option.value === value);
   const close = (): void => {
     setOpen(false);
-    setActive(-1);
-    onPreview(null);
+    preview(-1);
   };
+  /** -1 previews nothing. */
   const preview = (at: number): void => {
     setActive(at);
     onPreview(options[at]?.value ?? null);
+  };
+  const openAtSelected = (): void => {
+    setOpen(true);
+    preview(Math.max(selected, 0));
   };
   const pick = (at: number): void => {
     const option = options[at];
@@ -79,10 +83,7 @@ export function PreviewSelect({ id, label, value, options, onChange, onPreview }
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       if (open && active >= 0) pick(active);
-      else {
-        setOpen(true);
-        preview(Math.max(selected, 0));
-      }
+      else openAtSelected();
     }
   };
 
@@ -90,10 +91,7 @@ export function PreviewSelect({ id, label, value, options, onChange, onPreview }
     <div
       className="preview-select"
       ref={root}
-      onMouseLeave={() => {
-        setActive(-1);
-        onPreview(null);
-      }}
+      onMouseLeave={() => preview(-1)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close();
       }}
@@ -112,10 +110,7 @@ export function PreviewSelect({ id, label, value, options, onChange, onPreview }
         onKeyDown={onKeyDown}
         onClick={() => {
           if (open) close();
-          else {
-            setOpen(true);
-            preview(Math.max(selected, 0));
-          }
+          else openAtSelected();
         }}
       >
         <span

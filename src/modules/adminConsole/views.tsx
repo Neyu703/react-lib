@@ -41,6 +41,9 @@ export function matchesLogFilter(
 export const useAdminPanel = (panel: string): AdminPanel =>
   useReactLibSelector((state) => state.adminConsole.panels[panel] ?? EMPTY_PANEL);
 
+const usePanelField = <Key extends keyof AdminPanel>(panel: string, key: Key): AdminPanel[Key] =>
+  useReactLibSelector((state) => (state.adminConsole.panels[panel] ?? EMPTY_PANEL)[key]);
+
 interface ViewDeps {
   texts: AdminTexts;
   thunks: AdminThunks;
@@ -167,7 +170,9 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
     heading?: AdminConsoleProps["actionsHeading"];
   }) {
     const dispatch = useReactLibThunk();
-    const { busy, result, error } = useAdminPanel(panel);
+    const busy = usePanelField(panel, "busy");
+    const result = usePanelField(panel, "result");
+    const error = usePanelField(panel, "error");
     const [sender, setSender] = useState(() => localStorage.getItem(senderStorageKey) ?? "");
     const [confirming, setConfirming] = useState<"" | "request" | "server">("");
     const { sessions } = status;
@@ -247,7 +252,9 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
 
   /** Status, sessions and actions of one server; `children` (e.g. the log) follow once the status is known. */
   function AdminConsole({ panel, composer, actionsHeading, children }: AdminConsoleProps) {
-    const { status, error, needsLogin } = useAdminPanel(panel);
+    const status = usePanelField(panel, "status");
+    const error = usePanelField(panel, "error");
+    const needsLogin = usePanelField(panel, "needsLogin");
     const [target, setTarget] = useState(ADMIN_ALL);
     if (status === null) {
       return (
@@ -277,7 +284,11 @@ export function createAdminViews({ texts, thunks, senderStorageKey }: ViewDeps) 
   /** The live log of one server: filter, level, pause (and optionally clear). Follows the end unless paused. */
   function AdminLog({ panel, canClear = false }: { panel: string; canClear?: boolean }) {
     const dispatch = useReactLibDispatch();
-    const { log, filterText, level, paused, error } = useAdminPanel(panel);
+    const log = usePanelField(panel, "log");
+    const filterText = usePanelField(panel, "filterText");
+    const level = usePanelField(panel, "level");
+    const paused = usePanelField(panel, "paused");
+    const error = usePanelField(panel, "error");
     const patch = (change: Partial<AdminPanel>): void => {
       dispatch(adminPanelPatched({ panel, patch: change }));
     };

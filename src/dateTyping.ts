@@ -13,7 +13,7 @@ function splitFields(raw: string): { fields: string[]; at: number } {
   const fields = ["", "", ""];
   const fieldAt = (index: number): string => fields.slice(index, index + 1).join("");
   let at = 0;
-  for (const char of raw) {
+  for (const char of raw.replace(ISO_DATE, "$3.$2.$1")) {
     if (SEPARATOR.test(char)) {
       if (at < 2 && fields[at]) {
         fields[at] = fieldAt(at).padStart(2, "0");
@@ -48,13 +48,13 @@ function splitFields(raw: string): { fields: string[]; at: number } {
 
 /** What the input shows while typing: "01012026" → "01.01.2026", "9102026" → "09.10.2026". */
 export function autoDateText(raw: string): string {
-  const { fields, at } = splitFields(raw.replace(ISO_DATE, "$3.$2.$1"));
+  const { fields, at } = splitFields(raw);
   return fields.map((field, index) => (index < at ? `${field}.` : field)).join("");
 }
 
 /** Typed text as TT.MM.JJJJ for the final check; a missing year is the current one, "26" is 2026. "" when day or month is missing. */
 export function completeDateText(raw: string): string {
-  const [day = "", month = "", typedYear = ""] = splitFields(raw.replace(ISO_DATE, "$3.$2.$1")).fields.map(
+  const [day = "", month = "", typedYear = ""] = splitFields(raw).fields.map(
     (field, index) => (index < 2 ? field.padStart(2, "0") : field),
   );
   if (day === "00" || month === "00") return "";

@@ -26,7 +26,9 @@ type Props = {
 export function EffectImage({ src, alt, look, modifier, resolution = 128, className }: Props) {
   const [loaded, setLoaded] = useState<{ key: string; tones: ToneMap } | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const wanted = Boolean(look ?? modifier);
+  // a modifier alone colours the figure itself, over a rarity it only adds its marks
+  const base = look ?? modifier;
+  const wanted = Boolean(base);
   const key = `${resolution} ${src}`;
   const tones = wanted && loaded?.key === key ? loaded.tones : null;
   const classes = className ? `effect-image ${className}` : "effect-image";
@@ -47,10 +49,8 @@ export function EffectImage({ src, alt, look, modifier, resolution = 128, classN
 
   useEffect(() => {
     const context = canvas.current?.getContext("2d");
-    if (!tones || !context) return undefined;
+    if (!tones || !context || !base) return undefined;
     const frameData = context.createImageData(tones.width, tones.height);
-    // a modifier alone colours the figure itself, over a rarity it only adds its marks
-    const base = (look ?? modifier) as EffectLook;
     return animate((frame) => {
       paint(tones, base, frame, frameData.data);
       if (look && modifier && isMarkPattern(modifier.pattern))

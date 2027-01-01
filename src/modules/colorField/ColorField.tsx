@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -8,6 +9,7 @@ import {
 } from "react";
 import { PRESETS, HEX, type Hsv, hexToHsv, hsvToHex, clamp } from "./colors.js";
 import { customColorsSet } from "./slice.js";
+import { useDismiss } from "../../useDismiss.js";
 import { reactLibHandlers } from "../../core/host.js";
 import { useReactLibDispatch, useReactLibSelector } from "../../core/hooks.js";
 
@@ -61,28 +63,11 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
       .loadCustomColors()
       .then((colors) => applyIfNewest(request, () => dispatch(customColorsSet(colors))))
       .catch(() => undefined);
-    const close = (event: Event): void => {
-      if (
-        !popoverRef.current?.contains(event.target as Node) &&
-        !buttonRef.current?.contains(event.target as Node)
-      )
-        setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        event.preventDefault(); // a native modal <dialog> would close despite stopPropagation
-        event.stopPropagation();
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", onKey, true);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", onKey, true);
-    };
   }, [open, dispatch]);
+
+  const close = useCallback(() => setOpen(false), []);
+  const focusSwatch = useCallback(() => buttonRef.current?.focus(), []);
+  useDismiss(open, close, buttonRef, popoverRef, focusSwatch);
 
   // keep the popover inside the window when the mixer or a second row of own colours makes it larger
   useLayoutEffect(() => {
@@ -124,6 +109,13 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
   };
   const current = HEX.test(hex) ? hex.toLowerCase() : value.toLowerCase();
 
+  const preview = (next: Hsv): string => {
+    const color = hsvToHex(next);
+    setHsv(next);
+    setHex(color);
+    return color;
+  };
+
   const drag = (apply: (x: number, y: number) => Hsv) => {
     const update = (event: ReactPointerEvent<HTMLDivElement>, release: boolean): void => {
       const rect = event.currentTarget.getBoundingClientRect();
@@ -131,9 +123,8 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
         clamp((event.clientX - rect.left) / rect.width),
         clamp((event.clientY - rect.top) / rect.height),
       );
-      setHsv(next);
-      setHex(hsvToHex(next));
-      if (release) onChange(hsvToHex(next));
+      const color = preview(next);
+      if (release) onChange(color);
     };
     return {
       onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -146,25 +137,37 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
       onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => update(event, true),
     };
   };
-  const mix = (next: Hsv): void => {
-    setHsv(next);
-    setHex(hsvToHex(next));
-    onChange(hsvToHex(next));
-  };
-  const areaKey = (event: ReactKeyboardEvent): void => {
-    const [dx, dy] = ARROWS[event.key] ?? [0, 0];
-    if (!dx && !dy) return;
+  const mix = (next: Hsv): void => onChange(preview(next));
+  const onArrows = (move: (right: number, up: number, shift: boolean) => Hsv) => (event: ReactKeyboardEvent): void => {
+    const [right, up] = ARROWS[event.key] ?? [0, 0];
+    if (!right && !up) return;
     event.preventDefault();
-    mix([hsv[0], clamp(hsv[1] + dx / 100), clamp(hsv[2] + dy / 100)]);
+    mix(move(right, up, event.shiftKey));
   };
-  const hueKey = (event: ReactKeyboardEvent): void => {
-    const [dx, dy] = ARROWS[event.key] ?? [0, 0];
-    if (!dx && !dy) return;
-    event.preventDefault();
-    mix([Math.min(360, Math.max(0, hsv[0] + (dx + dy) * (event.shiftKey ? 10 : 1))), hsv[1], hsv[2]]);
-  };
+  const areaKey = onArrows((right, up) => [hsv[0], clamp(hsv[1] + right / 100), clamp(hsv[2] + up / 100)]);
+  const hueKey = onArrows((right, up, shift) => [
+    Math.min(360, Math.max(0, hsv[0] + (right + up) * (shift ? 10 : 1))),
+    hsv[1],
+    hsv[2],
+  ]);
   const areaHandlers = drag((x, y) => [hsv[0], x, 1 - y]);
   const hueHandlers = drag((x) => [x * 360, hsv[1], hsv[2]]);
+
+  const swatch = (color: string, label: string, title?: string, key?: string) => {
+    const selected = color === value.toLowerCase();
+    return (
+      <button
+        key={key}
+        type="button"
+        className={`color-preset${selected ? " on" : ""}`}
+        style={{ background: color }}
+        aria-label={label}
+        title={title}
+        aria-pressed={selected}
+        onClick={() => pick(color)}
+      />
+    );
+  };
 
   return (
     <span className="color-field">
@@ -193,17 +196,7 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
           }
         >
           <div className="color-presets">
-            {PRESETS.map((color, index) => (
-              <button
-                key={`${color}-${index}`}
-                type="button"
-                className={`color-preset${color === value.toLowerCase() ? " on" : ""}`}
-                style={{ background: color }}
-                aria-label={color}
-                aria-pressed={color === value.toLowerCase()}
-                onClick={() => pick(color)}
-              />
-            ))}
+            {PRESETS.map((color, index) => swatch(color, color, undefined, `${color}-${index}`))}
           </div>
           <div className="color-custom">
             {custom.map((color) => (
@@ -211,15 +204,7 @@ export function ColorField({ value, onChange, id, name, ariaLabel }: ColorFieldP
                 key={color}
                 className="color-custom-item"
               >
-                <button
-                  type="button"
-                  className={`color-preset${color === value.toLowerCase() ? " on" : ""}`}
-                  style={{ background: color }}
-                  aria-label={`Eigene Farbe ${color}`}
-                  title={color}
-                  aria-pressed={color === value.toLowerCase()}
-                  onClick={() => pick(color)}
-                />
+                {swatch(color, `Eigene Farbe ${color}`, color)}
                 <button
                   type="button"
                   className="color-custom-remove"

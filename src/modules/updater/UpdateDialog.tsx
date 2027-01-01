@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { DialogFrame, Modal } from "../dialogs/index.js";
 import { reactLibHandlers } from "../../core/host.js";
+import { TAB_LINK } from "./ChangelogDialog.js";
 import type { ChangelogEntry, UpdateInfo } from "./types.js";
 
 /** Entry text for the update list: {tab|Label} (a link in the changelog dialog) shows as its plain label. */
-const plain = (text: string): string => text.replace(/\{\w+\|([^}]+)\}/g, "$1");
+const plain = (text: string): string => text.replace(TAB_LINK, "$2");
 
 function UpdateNotes({ notes }: { notes: ChangelogEntry[] }) {
   return (

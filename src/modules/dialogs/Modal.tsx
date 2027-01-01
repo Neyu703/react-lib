@@ -86,8 +86,8 @@ function useFloating(
     seenResets.current = resets;
     const dialog = ref.current;
     if (!active || !dialog) return;
-    ["left", "top", "width", "height", "maxWidth", "maxHeight"].forEach((p) => {
-      dialog.style.removeProperty(p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`));
+    ["left", "top", "width", "height", "max-width", "max-height"].forEach((property) => {
+      dialog.style.removeProperty(property);
     });
     dialog.dataset.wantedX = "0.5";
     dialog.dataset.wantedY = "0.5";
@@ -139,10 +139,7 @@ export function Modal({
 
   // Popup window for mode "window"; falls back to floating when the browser blocks it.
   useLayoutEffect(() => {
-    if (!wantsWindow) {
-      setPopup(null);
-      return undefined;
-    }
+    if (!wantsWindow) return undefined;
     // never larger than the app's own window
     const width = Math.min(640, window.outerWidth);
     const height = Math.min(560, window.outerHeight);
@@ -154,10 +151,7 @@ export function Modal({
       `dialog-${instance}`,
       `popup=yes,width=${width},height=${height},left=${Math.round(window.screenX + (window.outerWidth - width) / 2 + offset)},top=${Math.round(window.screenY + (window.outerHeight - height) / 2 + offset)}`,
     );
-    if (!opened) {
-      setPopup(null);
-      return undefined;
-    }
+    if (!opened) return undefined;
     popupSlots.add(slot);
     const doc = opened.document;
     doc.title = `Planner · ${windowTitle}`;

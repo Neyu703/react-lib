@@ -1,5 +1,5 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { ownItems } from "./ContextMenu.js";
+import { focusByKey, ownItems } from "./ContextMenu.js";
 import { inSafeTriangle, type Point } from "./safeTriangle.js";
 
 export type ContextSubmenuProps = {
@@ -97,14 +97,7 @@ export function ContextSubmenu({ label, disabled, children }: ContextSubmenuProp
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
     event.stopPropagation();
-    const items = ownItems(panel.current!);
-    const at = items.indexOf(document.activeElement as HTMLElement);
-    const target =
-      event.key === "Home" ? 0
-      : event.key === "End" ? items.length - 1
-      : event.key === "ArrowDown" ? (at + 1) % items.length
-      : at <= 0 ? items.length - 1 : at - 1;
-    items[target]?.focus();
+    focusByKey(ownItems(panel.current!), event.key);
   };
 
   return (

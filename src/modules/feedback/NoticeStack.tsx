@@ -70,14 +70,14 @@ function TimedNotice({ item, paused, countdown, onDismiss }: TimedNoticeProps) {
   const notice = useRef<HTMLDivElement>(null);
   // Scripted and only on mount: a CSS animation would replay whenever the stack moves into another dialog
   useLayoutEffect(() => {
-    const duration = countdown ? motionMs() : 0;
-    if (duration === 0) return;
+    const entranceMs = countdown ? motionMs() : 0;
+    if (entranceMs === 0) return;
     notice.current?.animate?.(
       [
         { opacity: 0, transform: "translateY(8px)" },
         { opacity: 1, transform: "none" },
       ],
-      { duration, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+      { duration: entranceMs, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
     );
   }, []);
   const closesItself = countdown && duration !== undefined;

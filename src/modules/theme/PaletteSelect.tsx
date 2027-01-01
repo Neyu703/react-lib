@@ -95,7 +95,8 @@ export function PaletteSelect({
       document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKey);
     };
-  });
+    // everything `close` reads besides refs and state setters
+  }, [open, palette, mode, palettes]);
 
   const preview = (event: { target: EventTarget }): void => {
     const id = optionOf(event.target)?.dataset.palette;

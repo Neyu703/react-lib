@@ -29,15 +29,11 @@ const GREY_TINTS = ["#f2f2f2", "#d9d9d9", "#bfbfbf", "#a6a6a6", "#808080"]; // w
 
 const BLACK_TINTS = ["#7f7f7f", "#595959", "#404040", "#262626", "#0d0d0d"]; // black column, lighter
 
-function mix(hex: string, target: number, amount: number): string {
-  return `#${[1, 3, 5]
-    .map((at) =>
-      Math.round(parseInt(hex.slice(at, at + 2), 16) * (1 - amount) + target * amount)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
-}
+const toHex = (channels: number[]): string =>
+  `#${channels.map((channel) => Math.round(channel).toString(16).padStart(2, "0")).join("")}`;
+
+const mix = (hex: string, target: number, amount: number): string =>
+  toHex([1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) * (1 - amount) + target * amount));
 
 const tints = (hex: string): string[] => [
   mix(hex, 255, 0.8),
@@ -86,13 +82,7 @@ export function hsvToHex([hue, saturation, brightness]: Hsv): string {
     const sector = (offset + hue / 60) % 6;
     return brightness - brightness * saturation * Math.max(0, Math.min(sector, 4 - sector, 1));
   };
-  return `#${[channel(5), channel(3), channel(1)]
-    .map((part) =>
-      Math.round(part * 255)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
+  return toHex([channel(5), channel(3), channel(1)].map((part) => part * 255));
 }
 
 export const clamp = (value: number): number => Math.min(1, Math.max(0, value));

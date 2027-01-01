@@ -6,12 +6,14 @@ import { DialogFrame, Modal } from "../dialogs/index.js";
 import { reactLibHandlers } from "../../core/host.js";
 import type { ChangelogData, ChangelogEntry } from "./types.js";
 
+/** `{tab|Label}` in an entry text. */
+export const TAB_LINK = /\{(\w+)\|([^}]+)\}/g;
+
 /** Entry text: {tab|Label} becomes a link that opens that tab. */
 function ChangelogText({ text, onTab }: { text: string; onTab: (tab: string) => void }) {
   const parts: React.ReactNode[] = [];
-  const pattern = /\{(\w+)\|([^}]+)\}/g;
   let last = 0;
-  for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
+  for (const match of text.matchAll(TAB_LINK)) {
     parts.push(text.slice(last, match.index));
     const tab = match[1] as string;
     parts.push(

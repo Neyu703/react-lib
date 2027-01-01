@@ -1,9 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-function isModal(dialog: Element): boolean {
-  return dialog.matches(":modal");
-}
-
 /**
  * A container that stays reachable while modal dialogs are open. Everything outside the topmost modal dialog is inert
  * and below its backdrop, so the container moves into that dialog (else into the body) and is shown as a manual popover,
@@ -26,7 +22,7 @@ export function useTopLayerHost(shown: boolean): { host: HTMLElement; moves: num
   useLayoutEffect(() => {
     let stack: Element[] = [];
     const place = (toggled: ReadonlySet<Node>): void => {
-      const open = Array.from(document.querySelectorAll("dialog[open]")).filter(isModal);
+      const open = Array.from(document.querySelectorAll("dialog[open]")).filter((dialog) => dialog.matches(":modal"));
       const kept = stack.filter((dialog) => open.includes(dialog) && !toggled.has(dialog));
       stack = [...kept, ...open.filter((dialog) => !kept.includes(dialog))];
       if (!wanted.current) {

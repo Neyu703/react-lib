@@ -10,6 +10,7 @@ import {
   createAdminConsole,
   matchesLogFilter,
   selectAdminPanel,
+  useAdminPanel,
   type AdminApi,
   type AdminLogEntry,
   type AdminSession,
@@ -502,5 +503,15 @@ describe("AdminConsole", () => {
     expect(de.notReachable("Keine Verbindung zur API: x")).toBe("Keine Verbindung zur API: x");
     expect(en.buildState("stale")).toBe("stale");
     expect(de.buildState("stale")).toBe("veraltet");
+  });
+
+  it("hands an app the whole panel of one server", () => {
+    function Probe() {
+      return <span>{useAdminPanel("main").level}</span>;
+    }
+    const store = renderWithLibStore(<Probe />).store;
+    expect(screen.getByText("all")).toBeInTheDocument();
+    act(() => void store.dispatch(adminPanelPatched({ panel: "main", patch: { level: "warnings" } })));
+    expect(screen.getByText("warnings")).toBeInTheDocument();
   });
 });

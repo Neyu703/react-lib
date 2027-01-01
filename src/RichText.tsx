@@ -36,7 +36,7 @@ function blocks(text: string): Block[] {
       continue;
     }
     const content = match?.[1] ?? line;
-    if (last && last.kind === kind && !(kind === "p" && last.lines.length === 0 && false)) last.lines.push(content);
+    if (last && last.kind === kind) last.lines.push(content);
     else result.push({ kind, lines: [content] });
   }
   return result.filter((block) => block.lines.length > 0);

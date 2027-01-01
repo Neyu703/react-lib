@@ -14,9 +14,17 @@ export const EDGE_OUTLINE = 2;
 /** Two neighbouring tones further apart than this are drawn as an inner line. */
 const CONTRAST = 0.12;
 
-const lightness = (hex: string): number => {
+export type Rgb = readonly [number, number, number];
+
+/** The three channels 0..255 of a `#rrggbb` colour. */
+export const channels = (hex: string): Rgb => {
   const value = Number.parseInt(hex.slice(1), 16);
-  return (0.299 * ((value >> 16) & 255) + 0.587 * ((value >> 8) & 255) + 0.114 * (value & 255)) / 255;
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+};
+
+const lightness = (hex: string): number => {
+  const [red, green, blue] = channels(hex);
+  return (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
 };
 
 /** One tone 0..1 per colour: half brightness, half rank by area, with a gap so that no two collapse. */

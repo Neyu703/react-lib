@@ -67,7 +67,7 @@ export function StackList({ label, items, selected, onSelectedChange, onReorder,
   const commit = (order: string[], moving: string[]): void => {
     if (order.join("\n") === ids.join("\n")) return;
     onReorder(order);
-    setAnnouncement(texts.moved(moving.length, order.indexOf(order.find((id) => moving.includes(id))!) + 1));
+    setAnnouncement(texts.moved(moving.length, order.findIndex((id) => moving.includes(id)) + 1));
   };
 
   /** The row the pointer is above the middle of decides where the block lands. */

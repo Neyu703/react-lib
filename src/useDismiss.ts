@@ -6,6 +6,8 @@ export function useDismiss(
   close: () => void,
   anchorRef: RefObject<HTMLElement | null>,
   popoverRef: RefObject<HTMLElement | null>,
+  /** Runs after `close` for Escape only, e.g. to give the focus back to the anchor. */
+  onEscape?: () => void,
 ): void {
   useEffect(() => {
     if (!open) return undefined;
@@ -21,6 +23,7 @@ export function useDismiss(
         event.preventDefault(); // a native modal <dialog> would close despite stopPropagation
         event.stopPropagation();
         close();
+        onEscape?.();
       }
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -29,5 +32,5 @@ export function useDismiss(
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKey, true);
     };
-  }, [open, close, anchorRef, popoverRef]);
+  }, [open, close, anchorRef, popoverRef, onEscape]);
 }

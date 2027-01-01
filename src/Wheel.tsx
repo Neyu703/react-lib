@@ -12,6 +12,8 @@ const NOTCH = 100; // several notches that arrive as one event
 
 const PAGE_STEP = 5;
 
+const STEPS: Readonly<Record<string, number>> = { ArrowUp: -1, ArrowDown: 1, PageUp: -PAGE_STEP, PageDown: PAGE_STEP };
+
 /** No gliding when the motion is switched off; without the lib tokens (`--motion` undefined) it stays smooth. */
 const scrollMotion = (): ScrollBehavior =>
   motionMs() === 0 && getComputedStyle(document.documentElement).getPropertyValue("--motion") !== "" ? "auto" : "smooth";
@@ -95,24 +97,12 @@ export function Wheel({ count, value, label, onSelect, format = pad }: WheelProp
       aria-valuemax={count - 1}
       onScroll={onScroll}
       onKeyDown={(event) => {
-        if (event.key === "ArrowUp") {
-          event.preventDefault();
-          nudge(-1);
-        }
-        if (event.key === "ArrowDown") {
-          event.preventDefault();
-          nudge(1);
-        }
-        const page = { PageUp: -PAGE_STEP, PageDown: PAGE_STEP }[event.key];
+        const step = STEPS[event.key];
         const end = { Home: 0, End: count - 1 }[event.key];
-        if (page !== undefined) {
-          event.preventDefault();
-          nudge(page);
-        }
-        if (end !== undefined) {
-          event.preventDefault();
-          jump(end);
-        }
+        if (step === undefined && end === undefined) return;
+        event.preventDefault();
+        if (step !== undefined) nudge(step);
+        if (end !== undefined) jump(end);
       }}
       onPointerDown={(event) => {
         if (event.button !== 0 || !ref.current) return;

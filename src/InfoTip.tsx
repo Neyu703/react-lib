@@ -54,8 +54,8 @@ export function InfoTip({ children }: { children: ReactNode }) {
     if (clamped !== 0) element.style.left = `${element.offsetLeft + clamped}px`;
   }, [shown]);
 
-  const leave = (other: boolean): void => {
-    if (!other) setDismissed(false);
+  const rearmUnless = (stillEngaged: boolean): void => {
+    if (!stillEngaged) setDismissed(false);
   };
 
   return (
@@ -73,7 +73,7 @@ export function InfoTip({ children }: { children: ReactNode }) {
       onPointerLeave={(event) => {
         if (event.pointerType === "touch") return;
         setHovered(false);
-        leave(focused);
+        rearmUnless(focused);
       }}
       // runs before the focus: a tap on the already focused tip toggles it
       onPointerDown={(event) => {
@@ -82,7 +82,7 @@ export function InfoTip({ children }: { children: ReactNode }) {
       onFocus={() => setFocused(true)}
       onBlur={() => {
         setFocused(false);
-        leave(hovered);
+        rearmUnless(hovered);
       }}
     >
       <span

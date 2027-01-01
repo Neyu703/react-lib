@@ -5,12 +5,17 @@ import { useFocusScope } from "./useFocusScope.js";
 /** Height the open calendar needs below its top edge: 333px (six weeks) plus an 8px margin. */
 export const CALENDAR_ROOM = 341;
 
+/** Just below `anchor`, moved up or left so that a popover of this size stays inside the window. */
+export function popoverPosition(anchor: HTMLElement, width: number, height: number): { top: number; left: number } {
+  const rect = anchor.getBoundingClientRect();
+  return {
+    top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - height)),
+    left: Math.min(rect.left, window.innerWidth - width),
+  };
+}
+
 const isoOf = (year: number, month: number, day: number): string =>
   `${year}-${pad(month + 1)}-${pad(day)}`;
-const todayIso = (): string => {
-  const now = new Date();
-  return isoOf(now.getFullYear(), now.getMonth(), now.getDate());
-};
 
 /** The same day-of-month `months` later, or the last day of that month when it is shorter. */
 function addMonths(iso: string, months: number): string {
@@ -63,7 +68,7 @@ export function CalendarPopover({
   label,
   onPick,
 }: Props) {
-  const today = todayIso();
+  const today = toIso(new Date());
   const before = (iso: string): boolean => min !== undefined && min !== "" && iso < min;
   /** Keeps the tab stop on a day that can be picked: days before `min` are disabled. */
   const reachable = (iso: string): string => (before(iso) && min ? min : iso);
@@ -72,11 +77,12 @@ export function CalendarPopover({
   const focusCursor = useRef(false);
   const shown = { year: Number(cursor.slice(0, 4)), month: Number(cursor.slice(5, 7)) - 1 };
   const shiftMonth = (offset: number): void => setCursor(reachable(addMonths(cursor, offset)));
-  useFocusScope(popoverRef, () => popoverRef.current?.querySelector<HTMLElement>('.calendar-day[tabindex="0"]'));
+  const cursorDay = () => popoverRef.current?.querySelector<HTMLElement>('.calendar-day[tabindex="0"]');
+  useFocusScope(popoverRef, cursorDay);
   useEffect(() => {
     if (!focusCursor.current) return;
     focusCursor.current = false;
-    popoverRef.current?.querySelector<HTMLElement>('.calendar-day[tabindex="0"]')?.focus();
+    cursorDay()?.focus();
   }, [cursor, popoverRef]);
   const onGridKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     const next = stepOf(event.key, event.shiftKey, cursor);

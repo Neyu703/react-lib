@@ -1,17 +1,16 @@
 import type { ComponentPropsWithRef, CSSProperties, MouseEvent } from "react";
 
-import type { ButtonSize, ButtonVariant } from "./shared/contracts.js";
+import type { ButtonContract, ButtonSize, ButtonVariant } from "./shared/contracts.js";
+import { clampPercent } from "./shared/defaults.js";
 
 export type { ButtonSize, ButtonVariant };
 /** `attention`: the button has work to do (warning outline, pulsing dot); `ready`: it can be pressed right away (green dot). */
 export type ButtonBadge = "attention" | "ready";
 
-type Props = {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+type Props = Pick<ButtonContract, "variant" | "size" | "loading"> & {
   badge?: ButtonBadge;
   /** Shows a spinner over the label and swallows clicks (no submit); the button keeps its width and stays focusable. */
-  loading?: boolean;
+  loading?: ButtonContract["loading"];
   /** Set it only after real success: a check replaces the label (same width) and `doneLabel` is announced. */
   done?: boolean;
   doneLabel?: string;
@@ -43,7 +42,7 @@ export function Button({
   ...rest
 }: Props) {
   const running = progress !== undefined;
-  const percent = running ? Math.round(Math.min(1, Math.max(0, progress)) * 100) : 0;
+  const percent = running ? Math.round(clampPercent(progress * 100)) : 0;
   const cancellable = running && onCancel !== undefined;
   const button = (
     <button
