@@ -1,11 +1,17 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 import * as sass from "sass";
 import { describe, expect, it } from "vitest";
 
+import { unstyledUses } from "../../scripts/check-pick.mjs";
+
 // @ts-expect-error plain script without types
-import { corePartials, matches, pickMapScss, wordsOf } from "../../scripts/pick-map.mjs";
+import { corePartials, pickMapScss } from "../../scripts/pick-map.mjs";
+// @ts-expect-error plain script without types
+import { matches, wordsOf } from "../../scripts/selectors.mjs";
 
 const compile = (components: string): string =>
   sass.compileString(`@use "pick" with ($components: (${components}));`, { loadPaths: ["scss"] }).css;
@@ -47,5 +53,40 @@ describe("scss/pick", () => {
     expect(check(":root[data-off]", words)).toBe(false);
     expect(check("dialog::backdrop", words)).toBe(true);
     expect(check("label", words)).toBe(false);
+  });
+});
+
+describe("unstyledUses", () => {
+  const app = (components: string, files: Record<string, string>): string[] => {
+    const root = mkdtempSync(path.join(tmpdir(), "pick-"));
+    mkdirSync(path.join(root, "src/__tests__"), { recursive: true });
+    for (const [name, content] of Object.entries(files)) writeFileSync(path.join(root, "src", name), content);
+    const style = path.join(root, "style.scss");
+    writeFileSync(style, `@use "@neyu703/react-lib/scss/pick" with ($components: (${components}));`);
+    return unstyledUses({ sources: path.join(root, "src"), style });
+  };
+  const imports = 'import { Select, type IconName, useShortcut as keys } from "@neyu703/react-lib";\n';
+
+  it("is empty when every styled import is named", () => {
+    expect(app('"Select",', { "App.tsx": imports })).toEqual([]);
+  });
+
+  it("names the component that is missing, but not one a test or a type import mentions", () => {
+    const problems = app('"Select",', {
+      "App.tsx": `${imports}import {\n  Switch,\n} from "@neyu703/react-lib";\nimport type { Tabs } from "@neyu703/react-lib";\n`,
+      "__tests__/App.test.tsx": 'import { Sidebar } from "@neyu703/react-lib";\n',
+    });
+    expect(problems).toEqual(['"Switch" is imported but its styles are not loaded: add it to $components']);
+  });
+
+  it("finds a lib class on the app's own element", () => {
+    const problems = app('"Select",', { "App.tsx": 'export const spinner = <span className="spinner" />;\n' });
+    expect(problems).toEqual([expect.stringContaining('".spinner" of display/spinner')]);
+  });
+
+  it("fails loudly when the style file has no pick list", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "pick-"));
+    writeFileSync(path.join(root, "style.scss"), "");
+    expect(() => unstyledUses({ sources: root, style: path.join(root, "style.scss") })).toThrow("does not load");
   });
 });

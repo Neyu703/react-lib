@@ -30,6 +30,10 @@
       "types": "./dist/testing/setup.d.ts",
       "import": "./dist/testing/setup.js"
     },
+    "./testing/pick": {
+      "types": "./scripts/check-pick.d.mts",
+      "default": "./scripts/check-pick.mjs"
+    },
     "./messages": {
       "types": "./dist/messages/index.d.ts",
       "import": "./dist/messages/index.js"
