@@ -62,6 +62,9 @@
   },
   "files": [
     "dist",
+    "scripts/check-pick.mjs",
+    "scripts/check-pick.d.mts",
+    "scripts/selectors.mjs",
     "scss",
     "tsconfig.base.json",
     "README.md"
