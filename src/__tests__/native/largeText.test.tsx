@@ -26,4 +26,7 @@ it.each([
     const clamp = getComputedStyle(screen.getByText(text)).getPropertyValue("-webkit-line-clamp");
     expect(clamp === "3").toBe(canWrap);
   }
+  for (const text of ["Value text", "Chosen text"]) {
+    expect(getComputedStyle(screen.getByText(text).parentElement!).flexDirection).toBe(canWrap ? "column" : "row");
+  }
 });

@@ -20,7 +20,7 @@ const useStyles = nativeStyles((colors) => StyleSheet.create({
     plain: {},
     locked: { opacity: 0.5 },
     lockedPrimary: { backgroundColor: colors.tintDisabled },
-    label: { flexShrink: 1, fontWeight: "600", ...NO_SELECT },
+    label: { flexShrink: 1, fontWeight: "600", textAlign: "center", ...NO_SELECT },
 }));
 /** A text button with an optional icon. While `loading` a spinner takes the icon's place. */
 export function Button({ variant = "secondary", size = "normal", scale = 1, disabled = false, loading = false, icon, onClick, children, style, "aria-label": name, }) {

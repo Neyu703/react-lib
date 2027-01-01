@@ -26,7 +26,7 @@ const useStyles = nativeStyles((colors) =>
     plain: {},
     locked: { opacity: 0.5 },
     lockedPrimary: { backgroundColor: colors.tintDisabled },
-    label: { flexShrink: 1, fontWeight: "600", ...NO_SELECT },
+    label: { flexShrink: 1, fontWeight: "600", textAlign: "center", ...NO_SELECT },
   }),
 );
 

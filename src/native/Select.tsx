@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { SelectContract } from "../shared/contracts.js";
 import { NO_SELECT, RADIUS_CONTROL, withFeedback, withTint } from "./feedback.js";
 import { Glyph } from "./Glyph.js";
-import { useLineLimit } from "./largeText.js";
+import { useIsLargeText, useLineLimit } from "./largeText.js";
 import { Sheet } from "./Sheet.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
 
@@ -23,6 +23,9 @@ const useStyles = nativeStyles((colors) =>
     locked: { opacity: 0.5 },
     label: { color: colors.labelSecondary, ...NO_SELECT },
     value: { flex: 1, color: colors.label, textAlign: "right", ...NO_SELECT },
+    texts: { flexGrow: 1, flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 8 },
+    textsLarge: { flexDirection: "column", alignItems: "stretch", gap: 2 },
+    valueLarge: { flexGrow: 0, flexShrink: 1, flexBasis: "auto", textAlign: "left" },
     option: {
       flexDirection: "row",
       alignItems: "center",
@@ -51,6 +54,7 @@ export function Select<T extends string>({
   closeLabel,
 }: SelectContract<T> & { scale?: number; closeLabel?: string }) {
   const styles = useStyles();
+  const isLarge = useIsLargeText();
   const lineLimit = useLineLimit();
   const { colors } = useNativeUi();
   const [isOpen, setIsOpen] = useState(false);
@@ -67,10 +71,12 @@ export function Select<T extends string>({
         aria-label={`${label}: ${chosen}`}
         aria-expanded={isOpen}
       >
-        <Text style={[styles.label, { fontSize }]}>{label}</Text>
-        <Text style={[styles.value, { fontSize }]} numberOfLines={lineLimit}>
-          {chosen}
-        </Text>
+        <View style={[styles.texts, isLarge && styles.textsLarge]}>
+          <Text style={[styles.label, { fontSize }]}>{label}</Text>
+          <Text style={[styles.value, isLarge && styles.valueLarge, { fontSize }]} numberOfLines={lineLimit}>
+            {chosen}
+          </Text>
+        </View>
         <Glyph icon="expand" size={16 * scale} color={colors.labelTertiary} />
       </Pressable>
       <Sheet open={isOpen} onClose={() => setIsOpen(false)} title={label} closeLabel={closeLabel}>

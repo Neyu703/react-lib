@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { ListGroupContract, ListRowContract, SwitchRowContract } from "../shared/contracts.js";
 import { NO_SELECT, RADIUS_PANEL, withTint } from "./feedback.js";
 import { Glyph, type NativeIcon } from "./Glyph.js";
-import { useLineLimit } from "./largeText.js";
+import { useIsLargeText, useLineLimit } from "./largeText.js";
 import { SwitchTrack } from "./Switch.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
 
@@ -22,6 +22,11 @@ const useStyles = nativeStyles((colors) =>
     locked: { opacity: 0.5 },
     tile: { width: 30, height: 30, borderRadius: 8, alignItems: "center", justifyContent: "center" },
     label: { flexGrow: 1, flexShrink: 1, color: colors.label, fontSize: 16, ...NO_SELECT },
+    texts: { flexGrow: 1, flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 12 },
+    // Side by side, large texts would leave each other a word's width at most.
+    textsLarge: { flexDirection: "column", alignItems: "stretch", gap: 2 },
+    labelLarge: { flexGrow: 0 },
+    valueLarge: { maxWidth: "100%" },
     action: { color: colors.tintLabel },
     value: { flexShrink: 1, maxWidth: "55%", color: colors.labelSecondary, fontSize: 15, ...NO_SELECT },
   }),
@@ -72,18 +77,21 @@ export function ListRow({
   trailing,
 }: Omit<ListRowContract, "icon"> & { icon?: NativeIcon }) {
   const styles = useStyles();
+  const isLarge = useIsLargeText();
   const lineLimit = useLineLimit();
   const { colors } = useNativeUi();
   const isChoice = trailing === "chosen" || trailing === "unchosen";
   const content = (
     <>
       {icon ? <IconTile icon={icon} color={iconColor} /> : null}
-      <Text style={[styles.label, onClick && !trailing && styles.action]}>{label}</Text>
-      {value !== undefined && (
-        <Text style={styles.value} numberOfLines={lineLimit}>
-          {value}
-        </Text>
-      )}
+      <View style={[styles.texts, isLarge && styles.textsLarge]}>
+        <Text style={[styles.label, isLarge && styles.labelLarge, onClick && !trailing && styles.action]}>{label}</Text>
+        {value !== undefined && (
+          <Text style={[styles.value, isLarge && styles.valueLarge]} numberOfLines={lineLimit}>
+            {value}
+          </Text>
+        )}
+      </View>
       {trailing === "page" && <Glyph icon="open" size={18} color={colors.labelTertiary} />}
       {trailing === "chosen" && <Glyph icon="check" size={20} color={colors.tintLabel} />}
     </>

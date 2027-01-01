@@ -157,7 +157,7 @@ export function Screen({ bottomInset, save }: { bottomInset: number; save: () =>
 - **Icons:** `icon` nimmt einen Namen aus den Icons der App oder ein eigenes Element. Die Lib selbst fragt nach `clear`, `close`, `search`, `expand`, `open`, `check`, `info`, `ok`, `warning` und `error`. Geprüfte Namen: `declare module "@neyu703/react-lib/native" { interface IconNames extends Record<MeineIcons, true> {} }`.
 - **`bottomInset`** hält ein `Sheet` von der Systemleiste frei, meist aus `react-native-safe-area-context`.
 - **`texts`** (`close`, `clearSearch`, `undo`, `loading`, `less`, `more`, `fold`, `clearSelection`) übersetzt die eigenen Wörter der Teile an einer Stelle; vorbelegt ist Deutsch. Ein Prop wie `closeLabel` geht vor, nicht genannte Wörter bleiben, wie sie sind.
-- **Große Systemschrift:** Ab 130 % dürfen Texte in `Button`, `ListRow`, `Select` und `Segmented` umbrechen, statt abgeschnitten zu werden.
+- **Große Systemschrift:** Ab 130 % dürfen Texte in `Button`, `ListRow`, `Select` und `Segmented` umbrechen, statt abgeschnitten zu werden; in `ListRow` und `Select` rückt der Wert unter die Beschriftung.
 - **Nur nativ:** `scale` an `Button`, `Select`, `Segmented` und `ProgressBar` für eine vom Nutzer gewählte Größe, `style` an `Button` und `IconButton`, `tinted` an `IconButton`.
 - **Anders als im Web:** `Collapsible` zeigt den Titel immer, die ganze Titelzeile klappt. `Stepper` zählt beim Loslassen, damit Scrollen nichts verstellt.
 - **Nur im Web:** `step` am `NumberField` (Pfeiltasten), `Ghost`, `className`, `ref`, die nativen HTML-Props sowie `badge`, `done`, `progress` und `onCancel` am `Button`.
