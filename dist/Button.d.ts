@@ -1,14 +1,12 @@
 import type { ComponentPropsWithRef } from "react";
-import type { ButtonSize, ButtonVariant } from "./shared/contracts.js";
+import type { ButtonContract, ButtonSize, ButtonVariant } from "./shared/contracts.js";
 export type { ButtonSize, ButtonVariant };
 /** `attention`: the button has work to do (warning outline, pulsing dot); `ready`: it can be pressed right away (green dot). */
 export type ButtonBadge = "attention" | "ready";
-type Props = {
-    variant?: ButtonVariant;
-    size?: ButtonSize;
+type Props = Pick<ButtonContract, "variant" | "size" | "loading"> & {
     badge?: ButtonBadge;
     /** Shows a spinner over the label and swallows clicks (no submit); the button keeps its width and stays focusable. */
-    loading?: boolean;
+    loading?: ButtonContract["loading"];
     /** Set it only after real success: a check replaces the label (same width) and `doneLabel` is announced. */
     done?: boolean;
     doneLabel?: string;

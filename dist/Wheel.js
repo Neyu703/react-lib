@@ -7,6 +7,7 @@ const COPIES = 5; // the list is repeated so the wheel can spin endlessly; it re
 const WHEEL_STEP = 50; // from this delta on an event is a mouse-wheel notch; smaller ones add up to it
 const NOTCH = 100; // several notches that arrive as one event
 const PAGE_STEP = 5;
+const STEPS = { ArrowUp: -1, ArrowDown: 1, PageUp: -PAGE_STEP, PageDown: PAGE_STEP };
 /** No gliding when the motion is switched off; without the lib tokens (`--motion` undefined) it stays smooth. */
 const scrollMotion = () => motionMs() === 0 && getComputedStyle(document.documentElement).getPropertyValue("--motion") !== "" ? "auto" : "smooth";
 /** One endless scroll-snap wheel (like the iOS time picker): swipe, mouse wheel, drag, click on a number or ↑/↓. */
@@ -67,24 +68,15 @@ export function Wheel({ count, value, label, onSelect, format = pad }) {
         nudge(target - (((index % count) + count) % count));
     };
     return (_jsx("div", { ref: ref, className: "time-wheel", role: "spinbutton", tabIndex: 0, "aria-label": label, "aria-valuenow": value, "aria-valuetext": format(value), "aria-valuemin": 0, "aria-valuemax": count - 1, onScroll: onScroll, onKeyDown: (event) => {
-            if (event.key === "ArrowUp") {
-                event.preventDefault();
-                nudge(-1);
-            }
-            if (event.key === "ArrowDown") {
-                event.preventDefault();
-                nudge(1);
-            }
-            const page = { PageUp: -PAGE_STEP, PageDown: PAGE_STEP }[event.key];
+            const step = STEPS[event.key];
             const end = { Home: 0, End: count - 1 }[event.key];
-            if (page !== undefined) {
-                event.preventDefault();
-                nudge(page);
-            }
-            if (end !== undefined) {
-                event.preventDefault();
+            if (step === undefined && end === undefined)
+                return;
+            event.preventDefault();
+            if (step !== undefined)
+                nudge(step);
+            if (end !== undefined)
                 jump(end);
-            }
         }, onPointerDown: (event) => {
             if (event.button !== 0 || !ref.current)
                 return;

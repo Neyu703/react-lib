@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { isUrgent } from "../../shared/defaults.js";
 const initialState = { nextId: 1, banners: [], toasts: [] };
 const feedbackSlice = createSlice({
     name: "feedback",
@@ -13,7 +14,7 @@ const feedbackSlice = createSlice({
         },
         showToast: (state, { payload }) => {
             const { autoHideMs, ...message } = payload;
-            const stays = payload.kind === "error" || payload.kind === "warning";
+            const stays = isUrgent(payload.kind);
             const toast = stays || autoHideMs === undefined ? message : { ...message, autoHideMs };
             const open = state.toasts.findIndex((item) => item.kind === toast.kind && item.text === toast.text);
             const previous = state.toasts[open];

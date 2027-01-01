@@ -282,9 +282,9 @@
 }
 .giphy-picker__source {
   display: block;
-  overflow: hidden;
   color: var(--muted, var(--label-2, var(--label-secondary, GrayText)));
   font-size: 0.8rem;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

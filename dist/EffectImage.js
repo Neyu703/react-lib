@@ -11,7 +11,9 @@ import { toneMap } from "./effects/tones.js";
 export function EffectImage({ src, alt, look, modifier, resolution = 128, className }) {
     const [loaded, setLoaded] = useState(null);
     const canvas = useRef(null);
-    const wanted = Boolean(look ?? modifier);
+    // a modifier alone colours the figure itself, over a rarity it only adds its marks
+    const base = look ?? modifier;
+    const wanted = Boolean(base);
     const key = `${resolution} ${src}`;
     const tones = wanted && loaded?.key === key ? loaded.tones : null;
     const classes = className ? `effect-image ${className}` : "effect-image";
@@ -32,11 +34,9 @@ export function EffectImage({ src, alt, look, modifier, resolution = 128, classN
     }, [wanted, key, src, resolution]);
     useEffect(() => {
         const context = canvas.current?.getContext("2d");
-        if (!tones || !context)
+        if (!tones || !context || !base)
             return undefined;
         const frameData = context.createImageData(tones.width, tones.height);
-        // a modifier alone colours the figure itself, over a rarity it only adds its marks
-        const base = (look ?? modifier);
         return animate((frame) => {
             paint(tones, base, frame, frameData.data);
             if (look && modifier && isMarkPattern(modifier.pattern))

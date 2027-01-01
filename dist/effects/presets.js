@@ -1,12 +1,10 @@
+import { channels } from "./tones.js";
 /** Five stops from dark to light around one `#rrggbb` colour. */
 export const shades = (colour) => [-0.7, -0.35, 0, 0.35, 0.7].map((by) => {
-    const value = Number.parseInt(colour.slice(1), 16);
-    const channel = (shift) => {
-        const from = (value >> shift) & 255;
-        const to = Math.round(from + ((by < 0 ? 0 : 255) - from) * Math.abs(by));
-        return to.toString(16).padStart(2, "0");
-    };
-    return `#${channel(16)}${channel(8)}${channel(0)}`;
+    const mixed = channels(colour).map((from) => Math.round(from + ((by < 0 ? 0 : 255) - from) * Math.abs(by))
+        .toString(16)
+        .padStart(2, "0"));
+    return `#${mixed.join("")}`;
 });
 const tier = (name, pattern, stops, shape) => ({
     id: name.toLowerCase(),

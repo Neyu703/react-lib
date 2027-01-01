@@ -1,5 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useCallback, useRef, useState } from "react";
+import { popoverPosition } from "./CalendarPopover.js";
 import { pad } from "./shared/dates.js";
 import { useDismiss } from "./useDismiss.js";
 import { Wheel } from "./Wheel.js";
@@ -29,13 +30,9 @@ export function TimeField({ value, onChange, name, required, id, disabled }) {
     const toggle = (keyboard = false) => {
         byKeyboard.current = keyboard;
         if (!open && rootRef.current) {
-            const rect = rootRef.current.getBoundingClientRect();
-            setPosition({
-                top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 270)),
-                left: Math.min(rect.left, window.innerWidth - 220),
-            });
-            const [hour = 0, minute = 0] = TIME.test(value) ? value.split(":").map(Number) : [0, 0];
-            setDraft({ hour, minute });
+            setPosition(popoverPosition(rootRef.current, 220, 270));
+            const match = TIME.exec(value);
+            setDraft({ hour: Number(match?.[1] ?? 0), minute: Number(match?.[2] ?? 0) });
         }
         setOpen(!open);
     };

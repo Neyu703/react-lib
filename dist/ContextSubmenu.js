@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { ownItems } from "./ContextMenu.js";
+import { focusByKey, ownItems } from "./ContextMenu.js";
 import { inSafeTriangle } from "./safeTriangle.js";
 /** A resting pointer counts as "arrived somewhere else" after this long. */
 export const SUBMENU_REST_MS = 50;
@@ -93,13 +93,7 @@ export function ContextSubmenu({ label, disabled, children }) {
             return;
         event.preventDefault();
         event.stopPropagation();
-        const items = ownItems(panel.current);
-        const at = items.indexOf(document.activeElement);
-        const target = event.key === "Home" ? 0
-            : event.key === "End" ? items.length - 1
-                : event.key === "ArrowDown" ? (at + 1) % items.length
-                    : at <= 0 ? items.length - 1 : at - 1;
-        items[target]?.focus();
+        focusByKey(ownItems(panel.current), event.key);
     };
     return (_jsxs("div", { ref: wrap, className: "context-submenu", role: "none", onKeyDown: onKeyDown, children: [_jsx("button", { ref: trigger, type: "button", role: "menuitem", "aria-haspopup": "menu", "aria-expanded": open, "aria-controls": open ? id : undefined, disabled: disabled, className: "context-submenu-trigger", 
                 // the click must not reach the menu's "click closes" handling

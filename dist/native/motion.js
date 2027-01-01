@@ -70,3 +70,19 @@ export function usePresence(isOpen, { useNativeDriver = NATIVE_DRIVER, startsOpe
     }, [isOpen, reduced, progress, useNativeDriver]);
     return { isMounted, isSettled, progress };
 }
+/** A value that slides to `toValue` whenever that changes, at once with reduced motion. It starts there. */
+export function useSlide(toValue, ms, easing) {
+    const reduced = useReducedMotion();
+    const [value] = useState(() => new Animated.Value(toValue));
+    useEffect(() => {
+        Animated.timing(value, { toValue, duration: reduced ? 0 : ms, easing, useNativeDriver: NATIVE_DRIVER }).start();
+    }, [toValue, ms, easing, reduced, value]);
+    return value;
+}
+/** `value` while `isOpen`, afterwards the last one from then: what stays on screen during closing. */
+export function useLastWhile(isOpen, value) {
+    const last = useRef(value);
+    if (isOpen)
+        last.current = value;
+    return last.current;
+}

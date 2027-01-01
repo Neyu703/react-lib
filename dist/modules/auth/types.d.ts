@@ -1,4 +1,4 @@
-/** The signed-in person as the server of `sso_auth` reports it. */
+/** The signed-in person as the server of `entra_auth` reports it. */
 export interface AuthUser {
     readonly id: string;
     readonly name: string;
@@ -17,6 +17,6 @@ export interface AuthApi {
 export interface AuthApiOptions {
     /** Extra headers for sign-in and sign-out (e.g. the token of the program); evaluated per call. */
     readonly headers?: () => Record<string, string>;
-    /** Path of the endpoints of `sso_auth.install_auth`. */
+    /** Path of the endpoints of `entra_auth.install_auth`. */
     readonly basePath?: string;
 }

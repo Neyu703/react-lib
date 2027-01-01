@@ -55,8 +55,8 @@ export function InfoTip({ children }) {
         if (clamped !== 0)
             element.style.left = `${element.offsetLeft + clamped}px`;
     }, [shown]);
-    const leave = (other) => {
-        if (!other)
+    const rearmUnless = (stillEngaged) => {
+        if (!stillEngaged)
             setDismissed(false);
     };
     return (_jsx("span", { ref: root, className: dismissed ? "info-tip info-tip-dismissed" : "info-tip", tabIndex: 0, role: "note", "aria-label": "Info", "aria-describedby": id, 
@@ -68,7 +68,7 @@ export function InfoTip({ children }) {
             if (event.pointerType === "touch")
                 return;
             setHovered(false);
-            leave(focused);
+            rearmUnless(focused);
         }, 
         // runs before the focus: a tap on the already focused tip toggles it
         onPointerDown: (event) => {
@@ -76,6 +76,6 @@ export function InfoTip({ children }) {
                 setDismissed(!dismissed);
         }, onFocus: () => setFocused(true), onBlur: () => {
             setFocused(false);
-            leave(hovered);
+            rearmUnless(hovered);
         }, children: _jsx("span", { ref: tip, id: id, className: "info-tip-text", role: "tooltip", children: children }) }));
 }

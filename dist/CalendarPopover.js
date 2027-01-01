@@ -4,11 +4,15 @@ import { addDays, isoWeekOf, MONTH_NAMES, mondayOf, pad, parseIso, toIso, WEEKDA
 import { useFocusScope } from "./useFocusScope.js";
 /** Height the open calendar needs below its top edge: 333px (six weeks) plus an 8px margin. */
 export const CALENDAR_ROOM = 341;
+/** Just below `anchor`, moved up or left so that a popover of this size stays inside the window. */
+export function popoverPosition(anchor, width, height) {
+    const rect = anchor.getBoundingClientRect();
+    return {
+        top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - height)),
+        left: Math.min(rect.left, window.innerWidth - width),
+    };
+}
 const isoOf = (year, month, day) => `${year}-${pad(month + 1)}-${pad(day)}`;
-const todayIso = () => {
-    const now = new Date();
-    return isoOf(now.getFullYear(), now.getMonth(), now.getDate());
-};
 /** The same day-of-month `months` later, or the last day of that month when it is shorter. */
 function addMonths(iso, months) {
     const date = parseIso(iso);
@@ -34,7 +38,7 @@ function stepOf(key, shift, cursor) {
 }
 /** Month calendar in a popover (shared by DateField and WeekField). It starts on the month of `value` each time it opens. */
 export function CalendarPopover({ popoverRef, position, value, min, required, weekly, label, onPick, }) {
-    const today = todayIso();
+    const today = toIso(new Date());
     const before = (iso) => min !== undefined && min !== "" && iso < min;
     /** Keeps the tab stop on a day that can be picked: days before `min` are disabled. */
     const reachable = (iso) => (before(iso) && min ? min : iso);
@@ -43,12 +47,13 @@ export function CalendarPopover({ popoverRef, position, value, min, required, we
     const focusCursor = useRef(false);
     const shown = { year: Number(cursor.slice(0, 4)), month: Number(cursor.slice(5, 7)) - 1 };
     const shiftMonth = (offset) => setCursor(reachable(addMonths(cursor, offset)));
-    useFocusScope(popoverRef, () => popoverRef.current?.querySelector('.calendar-day[tabindex="0"]'));
+    const cursorDay = () => popoverRef.current?.querySelector('.calendar-day[tabindex="0"]');
+    useFocusScope(popoverRef, cursorDay);
     useEffect(() => {
         if (!focusCursor.current)
             return;
         focusCursor.current = false;
-        popoverRef.current?.querySelector('.calendar-day[tabindex="0"]')?.focus();
+        cursorDay()?.focus();
     }, [cursor, popoverRef]);
     const onGridKeyDown = (event) => {
         const next = stepOf(event.key, event.shiftKey, cursor);

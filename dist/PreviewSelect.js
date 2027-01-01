@@ -9,12 +9,16 @@ export function PreviewSelect({ id, label, value, options, onChange, onPreview }
     const selected = options.findIndex((option) => option.value === value);
     const close = () => {
         setOpen(false);
-        setActive(-1);
-        onPreview(null);
+        preview(-1);
     };
+    /** -1 previews nothing. */
     const preview = (at) => {
         setActive(at);
         onPreview(options[at]?.value ?? null);
+    };
+    const openAtSelected = () => {
+        setOpen(true);
+        preview(Math.max(selected, 0));
     };
     const pick = (at) => {
         const option = options[at];
@@ -71,24 +75,17 @@ export function PreviewSelect({ id, label, value, options, onChange, onPreview }
             event.preventDefault();
             if (open && active >= 0)
                 pick(active);
-            else {
-                setOpen(true);
-                preview(Math.max(selected, 0));
-            }
+            else
+                openAtSelected();
         }
     };
-    return (_jsxs("div", { className: "preview-select", ref: root, onMouseLeave: () => {
-            setActive(-1);
-            onPreview(null);
-        }, onBlur: (event) => {
+    return (_jsxs("div", { className: "preview-select", ref: root, onMouseLeave: () => preview(-1), onBlur: (event) => {
             if (!event.currentTarget.contains(event.relatedTarget))
                 close();
         }, children: [_jsxs("button", { ref: trigger, id: id, type: "button", role: "combobox", className: "preview-select-trigger", "aria-label": label, "aria-haspopup": "listbox", "aria-expanded": open, "aria-controls": `${id}-options`, "aria-activedescendant": open && active >= 0 ? `${id}-option-${active}` : undefined, onKeyDown: onKeyDown, onClick: () => {
                     if (open)
                         close();
-                    else {
-                        setOpen(true);
-                        preview(Math.max(selected, 0));
-                    }
+                    else
+                        openAtSelected();
                 }, children: [_jsx("span", { className: "preview-select-label", "aria-hidden": "true", children: label }), _jsx("span", { className: "preview-select-value", children: options[selected]?.label ?? "Alle" }), _jsx("svg", { className: "preview-select-arrow", viewBox: "0 0 16 16", width: "16", height: "16", fill: "none", stroke: "currentColor", strokeWidth: "1.6", "aria-hidden": "true", children: _jsx("path", { d: "m4 6 4 4 4-4" }) })] }), open ? (_jsx("div", { id: `${id}-options`, className: "preview-select-options", role: "listbox", "aria-label": label, children: options.map((option, at) => (_jsxs("button", { id: `${id}-option-${at}`, type: "button", role: "option", tabIndex: -1, "aria-selected": option.value === value, className: active === at ? "preview-active" : undefined, onMouseEnter: () => preview(at), onMouseDown: (event) => event.preventDefault(), onClick: () => pick(at), children: [_jsx("span", { children: option.label }), option.value === value ? _jsx(CheckIcon, {}) : null] }, option.value))) })) : null] }));
 }

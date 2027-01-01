@@ -14,6 +14,8 @@ type Props = {
 };
 /** The enabled items of this menu level, without those of submenus inside it. */
 export declare const ownItems: (menu: HTMLElement) => HTMLElement[];
+/** Moves the focus for ArrowUp, ArrowDown, Home or End, wrapping at both ends. */
+export declare function focusByKey(items: HTMLElement[], key: string): void;
 /** The right-click menu: buttons with `role="menuitem"` as children. Closes on a click outside, Escape, Tab and when the window loses focus.
  *  By keyboard: the menu takes the focus when it opens; arrow keys, Home and End move between the enabled items, Enter and Space press one,
  *  and the focus returns to where it was when the menu closes. */

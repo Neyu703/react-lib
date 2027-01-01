@@ -2,8 +2,9 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import { useState } from "react";
 import { DialogFrame, Modal } from "../dialogs/index.js";
 import { reactLibHandlers } from "../../core/host.js";
+import { TAB_LINK } from "./ChangelogDialog.js";
 /** Entry text for the update list: {tab|Label} (a link in the changelog dialog) shows as its plain label. */
-const plain = (text) => text.replace(/\{\w+\|([^}]+)\}/g, "$1");
+const plain = (text) => text.replace(TAB_LINK, "$2");
 function UpdateNotes({ notes }) {
     return (_jsxs("div", { id: "update-notes", className: "update-notes", children: [_jsx("p", { className: "muted", children: "Neu seit deiner Version" }), _jsx("ul", { children: notes.map((note, index) => (_jsxs("li", { children: [_jsx("span", { className: "muted", children: note.date.slice(0, 6) }), " ", _jsx("strong", { children: note.title || note.group }), _jsx("div", { children: plain(note.text) })] }, `${note.date}-${note.group}-${note.title}-${index}`))) })] }));
 }

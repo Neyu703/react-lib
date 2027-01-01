@@ -20,6 +20,7 @@ export function matchesLogFilter(entry, text, level) {
 }
 /** The state of one server in the store (the empty panel before the first answer). */
 export const useAdminPanel = (panel) => useReactLibSelector((state) => state.adminConsole.panels[panel] ?? EMPTY_PANEL);
+const usePanelField = (panel, key) => useReactLibSelector((state) => (state.adminConsole.panels[panel] ?? EMPTY_PANEL)[key]);
 /** The components of one console; `createAdminConsole` binds them to its texts and calls. */
 export function createAdminViews({ texts, thunks, senderStorageKey }) {
     function StatusStrip({ status }) {
@@ -34,7 +35,9 @@ export function createAdminViews({ texts, thunks, senderStorageKey }) {
     }
     function AdminActions({ panel, status, target, onTarget, composer, heading, }) {
         const dispatch = useReactLibThunk();
-        const { busy, result, error } = useAdminPanel(panel);
+        const busy = usePanelField(panel, "busy");
+        const result = usePanelField(panel, "result");
+        const error = usePanelField(panel, "error");
         const [sender, setSender] = useState(() => localStorage.getItem(senderStorageKey) ?? "");
         const [confirming, setConfirming] = useState("");
         const { sessions } = status;
@@ -62,7 +65,9 @@ export function createAdminViews({ texts, thunks, senderStorageKey }) {
     }
     /** Status, sessions and actions of one server; `children` (e.g. the log) follow once the status is known. */
     function AdminConsole({ panel, composer, actionsHeading, children }) {
-        const { status, error, needsLogin } = useAdminPanel(panel);
+        const status = usePanelField(panel, "status");
+        const error = usePanelField(panel, "error");
+        const needsLogin = usePanelField(panel, "needsLogin");
         const [target, setTarget] = useState(ADMIN_ALL);
         if (status === null) {
             return (_jsx("p", { className: "admin-hint", role: "status", children: needsLogin ? "" : error ? texts.notReachable(error) : texts.loading }));
@@ -72,7 +77,11 @@ export function createAdminViews({ texts, thunks, senderStorageKey }) {
     /** The live log of one server: filter, level, pause (and optionally clear). Follows the end unless paused. */
     function AdminLog({ panel, canClear = false }) {
         const dispatch = useReactLibDispatch();
-        const { log, filterText, level, paused, error } = useAdminPanel(panel);
+        const log = usePanelField(panel, "log");
+        const filterText = usePanelField(panel, "filterText");
+        const level = usePanelField(panel, "level");
+        const paused = usePanelField(panel, "paused");
+        const error = usePanelField(panel, "error");
         const patch = (change) => {
             dispatch(adminPanelPatched({ panel, patch: change }));
         };

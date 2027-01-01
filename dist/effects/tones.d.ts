@@ -8,4 +8,7 @@ export interface ToneMap {
 }
 export declare const EDGE_INNER = 1;
 export declare const EDGE_OUTLINE = 2;
+export type Rgb = readonly [number, number, number];
+/** The three channels 0..255 of a `#rrggbb` colour. */
+export declare const channels: (hex: string) => Rgb;
 export declare const toneMap: (pixels: PixelGrid) => ToneMap;

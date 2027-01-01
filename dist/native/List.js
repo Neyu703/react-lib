@@ -3,7 +3,7 @@ import { Children, isValidElement } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { NO_SELECT, RADIUS_PANEL, withTint } from "./feedback.js";
 import { Glyph } from "./Glyph.js";
-import { useIsLargeText, useLineLimit } from "./largeText.js";
+import { useTextSize } from "./largeText.js";
 import { SwitchTrack } from "./Switch.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
 const ROW_PADDING = 16;
@@ -40,8 +40,7 @@ function IconTile({ icon, color }) {
 /** A row that opens a page, picks a value, does something or only shows a value. */
 export function ListRow({ label, value, icon, iconColor, onClick, disabled = false, current = false, trailing, }) {
     const styles = useStyles();
-    const isLarge = useIsLargeText();
-    const lineLimit = useLineLimit();
+    const { isLarge, lineLimit } = useTextSize();
     const { colors } = useNativeUi();
     const isChoice = trailing === "chosen" || trailing === "unchosen";
     const content = (_jsxs(_Fragment, { children: [icon ? _jsx(IconTile, { icon: icon, color: iconColor }) : null, _jsxs(View, { style: [styles.texts, isLarge && styles.textsLarge], children: [_jsx(Text, { style: [styles.label, isLarge && styles.labelLarge, onClick && !trailing && styles.action], children: label }), value !== undefined && (_jsx(Text, { style: [styles.value, isLarge && styles.valueLarge], numberOfLines: lineLimit, children: value }))] }), trailing === "page" && _jsx(Glyph, { icon: "open", size: 18, color: colors.labelTertiary }), trailing === "chosen" && _jsx(Glyph, { icon: "check", size: 20, color: colors.tintLabel })] }));

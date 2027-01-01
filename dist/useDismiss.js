@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 /** While `open`: a pointer press outside the popover and its anchor, or Escape, calls `close` (Escape stops there, so a surrounding dialog stays open). */
-export function useDismiss(open, close, anchorRef, popoverRef) {
+export function useDismiss(open, close, anchorRef, popoverRef, 
+/** Runs after `close` for Escape only, e.g. to give the focus back to the anchor. */
+onEscape) {
     useEffect(() => {
         if (!open)
             return undefined;
@@ -14,6 +16,7 @@ export function useDismiss(open, close, anchorRef, popoverRef) {
                 event.preventDefault(); // a native modal <dialog> would close despite stopPropagation
                 event.stopPropagation();
                 close();
+                onEscape?.();
             }
         };
         document.addEventListener("pointerdown", onPointerDown);
@@ -22,5 +25,5 @@ export function useDismiss(open, close, anchorRef, popoverRef) {
             document.removeEventListener("pointerdown", onPointerDown);
             document.removeEventListener("keydown", onKey, true);
         };
-    }, [open, close, anchorRef, popoverRef]);
+    }, [open, close, anchorRef, popoverRef, onEscape]);
 }

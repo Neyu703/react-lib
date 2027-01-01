@@ -28,7 +28,7 @@ function blocks(text) {
             continue;
         }
         const content = match?.[1] ?? line;
-        if (last && last.kind === kind && !(kind === "p" && last.lines.length === 0 && false))
+        if (last && last.kind === kind)
             last.lines.push(content);
         else
             result.push({ kind, lines: [content] });

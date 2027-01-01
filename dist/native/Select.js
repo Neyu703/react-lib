@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { NO_SELECT, RADIUS_CONTROL, withFeedback, withTint } from "./feedback.js";
 import { Glyph } from "./Glyph.js";
-import { useIsLargeText, useLineLimit } from "./largeText.js";
+import { useTextSize } from "./largeText.js";
 import { Sheet } from "./Sheet.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
 const useStyles = nativeStyles((colors) => StyleSheet.create({
@@ -40,8 +40,7 @@ const useStyles = nativeStyles((colors) => StyleSheet.create({
 /** A field that names what is chosen and opens the list of options in a `Sheet`. */
 export function Select({ id, label, value, onChange, options, disabled = false, scale = 1, closeLabel, }) {
     const styles = useStyles();
-    const isLarge = useIsLargeText();
-    const lineLimit = useLineLimit();
+    const { isLarge, lineLimit } = useTextSize();
     const { colors } = useNativeUi();
     const [isOpen, setIsOpen] = useState(false);
     const chosen = options.find(([key]) => key === value)?.[1] ?? "";

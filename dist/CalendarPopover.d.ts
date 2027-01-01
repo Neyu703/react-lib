@@ -1,6 +1,11 @@
 import { type CSSProperties, type RefObject } from "react";
 /** Height the open calendar needs below its top edge: 333px (six weeks) plus an 8px margin. */
 export declare const CALENDAR_ROOM = 341;
+/** Just below `anchor`, moved up or left so that a popover of this size stays inside the window. */
+export declare function popoverPosition(anchor: HTMLElement, width: number, height: number): {
+    top: number;
+    left: number;
+};
 interface Props {
     popoverRef: RefObject<HTMLDivElement | null>;
     position: CSSProperties;

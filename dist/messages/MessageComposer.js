@@ -49,7 +49,8 @@ export function MessageComposer({ busy, label, giphyKey, locale = "de", buttonCl
         const anchor = document.getSelection()?.anchorNode;
         if (!anchor || !editor.current?.contains(anchor))
             return;
-        setActive({ bold: commandState("bold"), italic: commandState("italic"), list: commandState("insertUnorderedList") });
+        const next = { bold: commandState("bold"), italic: commandState("italic"), list: commandState("insertUnorderedList") };
+        setActive((current) => current.bold === next.bold && current.italic === next.italic && current.list === next.list ? current : next);
     };
     useEffect(() => {
         document.addEventListener("selectionchange", refreshActive);

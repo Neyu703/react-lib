@@ -4,7 +4,7 @@ const GIF_ID = /^[a-zA-Z0-9]{1,64}$/;
 export function validGiphyKey(key) {
     return typeof key === "string" && /^[a-zA-Z0-9]{1,128}$/.test(key);
 }
-function object(value) {
+function asRecord(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value)
         ? value
         : undefined;
@@ -25,27 +25,28 @@ function mediaUrl(value) {
     return undefined;
 }
 function parseGif(value, detail = false) {
-    const gif = object(value);
+    const gif = asRecord(value);
     if (typeof gif?.id !== "string" || !GIF_ID.test(gif.id))
         return undefined;
-    const images = object(gif.images);
-    const small = object(images?.fixed_height_small);
-    const still = mediaUrl(object(images?.fixed_height_small_still)?.url);
-    const preview = object(images?.fixed_height);
+    const images = asRecord(gif.images);
+    const small = asRecord(images?.fixed_height_small);
+    const smallUrl = mediaUrl(small?.webp) ?? mediaUrl(small?.url);
+    const still = mediaUrl(asRecord(images?.fixed_height_small_still)?.url);
+    const preview = asRecord(images?.fixed_height);
     const searchImage = mediaUrl(preview?.webp) ?? mediaUrl(preview?.url)
-        ?? mediaUrl(small?.webp) ?? mediaUrl(small?.url) ?? mediaUrl(object(images?.fixed_width_small)?.url) ?? still;
+        ?? smallUrl ?? mediaUrl(asRecord(images?.fixed_width_small)?.url) ?? still;
     const previewUrl = detail
-        ? mediaUrl(object(images?.fixed_width)?.url) ?? mediaUrl(object(images?.downsized)?.url)
-            ?? mediaUrl(object(images?.original)?.url) ?? searchImage
+        ? mediaUrl(asRecord(images?.fixed_width)?.url) ?? mediaUrl(asRecord(images?.downsized)?.url)
+            ?? mediaUrl(asRecord(images?.original)?.url) ?? searchImage
         : searchImage;
     if (!previewUrl)
         return undefined;
     return {
         id: gif.id,
         title: nonEmptyText(gif.title) ?? (detail ? "" : "GIF"),
-        thumbnailUrl: still ?? mediaUrl(small?.webp) ?? mediaUrl(small?.url) ?? previewUrl,
+        thumbnailUrl: still ?? smallUrl ?? previewUrl,
         previewUrl,
-        attribution: nonEmptyText(object(gif.user)?.display_name) ?? nonEmptyText(gif.username)
+        attribution: nonEmptyText(asRecord(gif.user)?.display_name) ?? nonEmptyText(gif.username)
             ?? nonEmptyText(gif.source_tld) ?? "GIPHY",
         pageUrl: `https://giphy.com/gifs/${gif.id}`,
     };
@@ -75,7 +76,7 @@ export async function searchGiphy(key, query, signal) {
         params.set("lang", "de");
     }
     const body = await requestGiphy(query === null ? "trending" : "search", params, signal);
-    const data = object(body)?.data;
+    const data = asRecord(body)?.data;
     if (!Array.isArray(data))
         throw new Error("GIPHY hat keine gültigen Suchergebnisse geliefert.");
     const gifs = new Map();
@@ -91,7 +92,7 @@ export async function lookupGif({ id, apiKey }, signal) {
         return null;
     try {
         const body = await requestGiphy(id, new URLSearchParams({ api_key: apiKey, rating: "g" }), signal);
-        const gif = parseGif(object(body)?.data, true);
+        const gif = parseGif(asRecord(body)?.data, true);
         return gif?.id === id ? gif : null;
     }
     catch {

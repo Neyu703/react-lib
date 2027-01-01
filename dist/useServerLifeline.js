@@ -5,8 +5,8 @@ import { useEffect, useRef } from "react";
  * The handlers are read at call time, so an inline function does not restart the watch.
  */
 export function useServerLifeline({ url, failures, closeDelayMs, intervalMs = 2000, ...options }) {
-    const latest = useRef({ ping: options.ping, onLost: options.onLost, onBack: options.onBack });
-    latest.current = { ping: options.ping, onLost: options.onLost, onBack: options.onBack };
+    const latest = useRef(options);
+    latest.current = options;
     useEffect(() => {
         let failedChecks = 0;
         let lost = false;

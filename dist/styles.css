@@ -1874,9 +1874,7 @@ dialog label:where(:not(.check-row)) {
 .color-presets > :nth-child(10) {
   margin-right: 0;
 }
-.color-presets > :nth-child(n+11):nth-child(-n+20) {
-  margin-top: 4px;
-}
+.color-presets > :nth-child(n+11):nth-child(-n+20),
 .color-presets > :nth-child(n+61) {
   margin-top: 4px;
 }
@@ -3351,13 +3349,18 @@ label.float > .select {
   color: var(--green);
 }
 
-.admin-heading {
-  margin: 0 0 6px;
+.admin-heading,
+.admin-label,
+.admin-field {
   color: var(--label-secondary);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.admin-heading {
+  margin: 0 0 6px;
 }
 
 .admin-status {
@@ -3375,15 +3378,6 @@ label.float > .select {
   align-items: baseline;
   gap: 6px;
   min-width: 0;
-}
-
-.admin-label,
-.admin-field {
-  color: var(--label-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .admin-value {

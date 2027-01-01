@@ -1,4 +1,4 @@
-import { EDGE_INNER, EDGE_OUTLINE } from "./tones.js";
+import { channels, EDGE_INNER, EDGE_OUTLINE } from "./tones.js";
 export const FRAMES = 8;
 const WHITE = [255, 255, 255];
 const BLACK = [0, 0, 0];
@@ -173,22 +173,6 @@ const SHADERS = {
         const star = hash(x, y, 41);
         return star > 0.93 && (Math.floor(star * 991) + frame) % 8 < 5 ? WHITE : ramp(tone);
     },
-    blotch: (pixel) => marked("blotch", pixel),
-    drip: (pixel) => marked("drip", pixel),
-    petals: (pixel) => marked("petals", pixel),
-    dust: (pixel) => marked("dust", pixel),
-    embers: (pixel) => marked("embers", pixel),
-    cap: (pixel) => marked("cap", pixel),
-    cracks: (pixel) => marked("cracks", pixel),
-    sparks: (pixel) => marked("sparks", pixel),
-    glitch: (pixel) => marked("glitch", pixel),
-    web: (pixel) => marked("web", pixel),
-    halo: (pixel) => marked("halo", pixel),
-    twinkle: (pixel) => marked("twinkle", pixel),
-};
-const channels = (hex) => {
-    const value = Number.parseInt(hex.slice(1), 16);
-    return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 };
 /** Turns five colour stops into a smooth gradient. */
 const gradient = (colours) => {
@@ -248,9 +232,13 @@ export const overlay = (tones, look, frame, target) => eachPixel(tones, look, fr
         target.set([...colour, 255], at);
 });
 /** Fills `target` (RGBA, as large as the image) with one animation frame of a look. */
-export const paint = (tones, look, frame, target) => eachPixel(tones, look, frame, (at, pixel) => {
-    const base = pixel && SHADERS[look.pattern](pixel);
-    const shaped = look.shape && pixel && !pixel.rim && SHAPES[look.shape](pixel.x, pixel.y);
-    const colour = base && shaped ? mix(base, WHITE, 0.4) : base;
-    target.set(colour ? [...colour, 255] : [0, 0, 0, 0], at);
-});
+export const paint = (tones, look, frame, target) => {
+    const { pattern } = look;
+    const shade = isMarkPattern(pattern) ? (pixel) => marked(pattern, pixel) : SHADERS[pattern];
+    eachPixel(tones, look, frame, (at, pixel) => {
+        const base = pixel && shade(pixel);
+        const shaped = look.shape && pixel && !pixel.rim && SHAPES[look.shape](pixel.x, pixel.y);
+        const colour = base && shaped ? mix(base, WHITE, 0.4) : base;
+        target.set(colour ? [...colour, 255] : [0, 0, 0, 0], at);
+    });
+};

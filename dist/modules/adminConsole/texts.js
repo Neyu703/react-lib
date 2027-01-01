@@ -63,21 +63,6 @@ const english = {
     clear: "Clear",
     duration: (seconds) => durationText(seconds),
 };
-const germanDuration = (seconds) => {
-    const total = Math.max(0, Math.floor(seconds));
-    const days = Math.floor(total / 86400);
-    const hours = Math.floor((total % 86400) / 3600);
-    const minutes = Math.floor((total % 3600) / 60);
-    const parts = [];
-    if (days)
-        parts.push(`${days} ${days === 1 ? "Tag" : "Tage"}`);
-    if (days || hours)
-        parts.push(`${hours} Std`);
-    if (days || hours || minutes)
-        parts.push(`${minutes} Min`);
-    parts.push(`${total % 60} Sek`);
-    return parts.join(" ");
-};
 const german = {
     loading: "Lade Status …",
     notReachable: (error) => prefixed("Keine Verbindung zur API:", error),
@@ -131,7 +116,7 @@ const german = {
     levelWarnings: "Nur Warnungen und Fehler",
     pause: "Pause",
     clear: "Leeren",
-    duration: germanDuration,
+    duration: (seconds) => durationText(seconds, { day: Math.floor(seconds / 86400) === 1 ? "Tag" : "Tage", hour: "Std", minute: "Min", second: "Sek" }),
 };
 /** The two text sets of the admin console; pass `texts` to the options to change single entries. */
 export const ADMIN_TEXTS = { en: english, de: german };

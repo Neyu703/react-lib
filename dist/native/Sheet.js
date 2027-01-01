@@ -1,9 +1,8 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useRef } from "react";
 import { Animated, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SHEET_MAX_WIDTH } from "../shared/defaults.js";
 import { IconButton } from "./IconButton.js";
-import { usePresence, useReducedMotion } from "./motion.js";
+import { useLastWhile, usePresence, useReducedMotion } from "./motion.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
 const SHEET_TRAVEL = 320;
 const DIALOG_TRAVEL = 16;
@@ -52,9 +51,7 @@ export function Sheet({ open, onClose, title, closeLabel, tall = false, children
     const isSheet = useWindowDimensions().width < SHEET_MAX_WIDTH;
     const { isMounted, progress } = usePresence(open);
     // What to show while closing, when the caller may already have cleared its state.
-    const last = useRef({ title, children });
-    if (open)
-        last.current = { title, children };
+    const shown = useLastWhile(open, { title, children });
     if (!isMounted)
         return null;
     const travel = reduced ? 0 : isSheet ? SHEET_TRAVEL : DIALOG_TRAVEL;
@@ -64,5 +61,5 @@ export function Sheet({ open, onClose, title, closeLabel, tall = false, children
                             tall && styles.tall,
                             isSheet && [styles.sheet, { paddingBottom: PADDING_BOTTOM + bottomInset }],
                             { opacity: progress, transform: [{ translateY }] },
-                        ], children: _jsxs(Pressable, { style: tall ? styles.bodyTall : styles.body, onPress: () => undefined, role: "none", children: [_jsxs(View, { style: styles.header, children: [_jsx(Text, { style: styles.title, numberOfLines: 2, role: "heading", children: last.current.title }), _jsx(IconButton, { icon: "close", label: closeLabel ?? texts.close, onClick: onClose })] }), tall ? (last.current.children) : (_jsx(ScrollView, { style: styles.scroll, contentContainerStyle: styles.content, keyboardShouldPersistTaps: "handled", children: last.current.children }))] }) }) }) })] }));
+                        ], children: _jsxs(Pressable, { style: tall ? styles.bodyTall : styles.body, onPress: () => undefined, role: "none", children: [_jsxs(View, { style: styles.header, children: [_jsx(Text, { style: styles.title, numberOfLines: 2, role: "heading", children: shown.title }), _jsx(IconButton, { icon: "close", label: closeLabel ?? texts.close, onClick: onClose })] }), tall ? (shown.children) : (_jsx(ScrollView, { style: styles.scroll, contentContainerStyle: styles.content, keyboardShouldPersistTaps: "handled", children: shown.children }))] }) }) }) })] }));
 }

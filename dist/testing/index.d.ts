@@ -1,6 +1,6 @@
 import { type EnhancedStore, type ReducersMapObject } from "@reduxjs/toolkit";
-import { type RenderResult } from "@testing-library/react";
-import { type ReactElement } from "react";
+import type { RenderResult } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { REACT_LIB_STATE_KEY, type ReactLibState } from "../core/index.js";
 /** What a store from `createTestStore` holds: the lib state under `REACT_LIB_STATE_KEY` plus whatever the app added. */
 export type TestRootState = {
