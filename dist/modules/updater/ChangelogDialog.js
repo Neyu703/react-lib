@@ -1,8 +1,8 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useCallback, useState } from "react";
-import { Button } from "../../Button.js";
-import { InfoTip } from "../../InfoTip.js";
-import { Switch } from "../../Switch.js";
+import { Button } from "../../web/buttons/Button.js";
+import { InfoTip } from "../../web/overlays/InfoTip.js";
+import { Switch } from "../../web/inputs/Switch.js";
 import { DialogFrame, Modal } from "../dialogs/index.js";
 import { reactLibHandlers } from "../../core/host.js";
 /** `{tab|Label}` in an entry text. */

@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useId, useRef, useState } from "react";
-import { useDismiss } from "../../useDismiss.js";
+import { useDismiss } from "../../web/hooks/useDismiss.js";
 import { classes } from "../motion.js";
 /** A button that reveals a set of destinations. The same button closes it, as do Escape and a click outside. */
 export function RevealMenu({ label, entries, variant = "stagger", className }) {

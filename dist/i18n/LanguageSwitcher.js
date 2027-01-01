@@ -1,6 +1,6 @@
 import { jsx as _jsx } from "react/jsx-runtime";
 import { useTranslation } from "react-i18next";
-import { Segmented } from "../Segmented.js";
+import { Segmented } from "../web/inputs/Segmented.js";
 /** Short language codes as a segmented control: keyboard operable, the current language is `aria-pressed`. */
 export function LanguageSwitcher({ controller, label, names, id = "language-switcher" }) {
     const { i18n } = useTranslation();

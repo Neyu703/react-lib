@@ -1,7 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReactLibDispatch } from "../../core/hooks.js";
-import { motionMs } from "../../useFlip.js";
+import { motionMs } from "../../web/hooks/useFlip.js";
 import { Notice } from "./Notice.js";
 /** Reading time for `autoHideMs: "auto"`: 60 ms per character, at least 4 and at most 10 seconds. */
 export function autoHideDuration(text) {

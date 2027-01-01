@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useId, useState } from "react";
-import { CopyButton } from "../../CopyButton.js";
+import { CopyButton } from "../../web/buttons/CopyButton.js";
 import { classes } from "../motion.js";
 import { Eye, EyeOff } from "./icons.js";
 /** A password or key field: the eye reveals it with a light sweep, and it hides itself again. */

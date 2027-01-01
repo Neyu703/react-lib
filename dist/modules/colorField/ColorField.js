@@ -2,7 +2,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, } from "react";
 import { PRESETS, HEX, hexToHsv, hsvToHex, clamp } from "./colors.js";
 import { customColorsSet } from "./slice.js";
-import { useDismiss } from "../../useDismiss.js";
+import { useDismiss } from "../../web/hooks/useDismiss.js";
 import { reactLibHandlers } from "../../core/host.js";
 import { useReactLibDispatch, useReactLibSelector } from "../../core/hooks.js";
 // Load and save answers may arrive out of order: an older answer must never overwrite a newer one in the shared list.

@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useRef } from "react";
-import { GlassSurface } from "../../GlassSurface.js";
+import { GlassSurface } from "../../web/display/GlassSurface.js";
 import { animate, classes, reducedMotion } from "../motion.js";
 /** A drop of glass that floats over the content after the pointer or finger, a little behind and stretched by speed. */
 export function GlassLens({ size = 110, className, children, onPointerMove, ...rest }) {
