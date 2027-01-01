@@ -1,10 +1,11 @@
 // The native side of the catalogue, drawn by react-native-web. Same ids as EXAMPLES, so a card shows both.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Text, TextInput, View } from "react-native";
 
 import * as native from "../../src/native/index.js";
 import { nativeColors } from "../../src/native/palettes.js";
 import { effectiveMode, findPalette, useSystemDark } from "../../src/modules/theme/index.js";
+import { Live, OPTIONS } from "./shared.js";
 import { useGallerySelector } from "./store.js";
 
 /** Paints the native examples in the palette of the page. */
@@ -16,21 +17,10 @@ export function useNativePalette(): void {
   }, [mode, palette, systemDark]);
 }
 
-function Live<T>({ start, children }: { start: T; children: (value: T, set: (next: T) => void) => ReactNode }) {
-  const [value, set] = useState(start);
-  return <>{children(value, set)}</>;
-}
-
 // A component, as an example itself is called conditionally and may use no hook.
 const Label = ({ children }: { children: string }) => <Text style={{ color: native.useNativeUi().colors.label }}>{children}</Text>;
 const nothing = (): void => undefined;
 const row = (children: ReactNode): ReactNode => <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{children}</View>;
-
-const OPTIONS = [
-  ["day", "Tag"],
-  ["week", "Woche"],
-  ["month", "Monat"],
-] as const;
 
 export const NATIVE_EXAMPLES: Record<string, () => ReactNode> = {
   Button: () =>

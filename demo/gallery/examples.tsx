@@ -5,13 +5,8 @@ import * as lib from "../../src/index.js";
 import { createI18n, LanguageSwitcher } from "../../src/i18n/index.js";
 import * as messages from "../../src/messages/index.js";
 import { ShaderBackground, sceneOfDay } from "../../src/backgrounds/index.js";
+import { Live, OPTIONS } from "./shared.js";
 import { adminConsole, modeSet, paletteSet, useGalleryDispatch, useGallerySelector } from "./store.js";
-
-/** A controlled example that keeps its own value. */
-function Live<T>({ start, children }: { start: T; children: (value: T, set: (next: T) => void) => ReactNode }) {
-  const [value, set] = useState(start);
-  return <>{children(value, set)}</>;
-}
 
 /** Calls of helpers with their real results. */
 const calls = (...lines: [string, unknown][]): ReactNode => (
@@ -37,12 +32,6 @@ const i18n = createI18n({
   storageKey: "gallery.language",
 });
 void i18n.init();
-
-const OPTIONS: [string, string][] = [
-  ["day", "Tag"],
-  ["week", "Woche"],
-  ["month", "Monat"],
-];
 
 function Menu() {
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
@@ -513,7 +502,7 @@ export const EXAMPLES: Record<string, () => ReactNode> = {
     ),
   i18n: () => <LanguageSwitcher controller={i18n} label="Sprache" names={{ de: "Deutsch", en: "English" }} />,
   Interaktion: () => <Hooks />,
-  "Zeit und Zustand": () => <Clock />,
+  "Zeit und Eingaben": () => <Clock />,
   Store: () => code("const store = createAppStore({ settings: settingsReducer });\nconst { useAppSelector } = createAppHooks<typeof store>();"),
   HTTP: () => code('const api = createApiClient({ tokenHeader: "X-Token", token: readLaunchToken() });\nawait api.get<Job>("/api/job");'),
   "Server-Verbindung": () => code("useServerLifeline({ ping: () => api.get(\"/api/ping\"), failures: 3 });"),

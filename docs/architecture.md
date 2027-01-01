@@ -36,14 +36,11 @@ Modulgrenzen: Module importieren sich nicht gegenseitig außer über `index.ts` 
 
 ## Eine App anbinden (Checkliste)
 
-Für den Einbau zuerst die [Anwendungsübersicht mit Beispielen](../README.md#einstieg-für-menschen-und-agenten) öffnen. Dieser Abschnitt beschreibt die gemeinsame Architektur.
+Installation, SCSS, Store, Handler, Anmeldung und Tests stehen mit Beispielen in der [Anwendungsübersicht der README](../README.md#einstieg-für-menschen-und-agenten). Dabei gilt:
 
-1. `pnpm add github:Neyu703/react-lib#<Tag>`. Optional `pnpm add @reduxjs/toolkit react-redux` (Peers).
-2. Store: `{ [REACT_LIB_STATE_KEY]: reactLibReducer }` zu den eigenen Reducern. Ein Store für die ganze App, auch für das Anmelde-Gate.
-3. SCSS: `@use "@neyu703/react-lib/scss/base";` (Tokens, Reset) und `@use "@neyu703/react-lib/scss/styles";` vor den App-Stilen. Bei eigener Palette die benötigten Lib-Tokens auf die App-Variablen abbilden, etwa `--tint`, `--label-secondary`, `--bg-card` und für Statusanzeigen `--green`, `--orange`, `--red`.
-4. `configureReactLib({ ... })` **einmal mit allen Handlern** aufrufen: der Aufruf ersetzt alle Handler. Muss das Anmelde-Gate vorher laufen, wird `authApi` im frühen und im späteren Aufruf mitgegeben.
-5. Anmeldung: `<Provider store><LoginGate title="…"><App/></LoginGate></Provider>`. Alles, was die API anspricht, lädt erst hinter dem Gate.
-6. Tests: `createTestStore`/`renderWithLibStore`, `fakeAuthApi()`, `installDomStubs()` und `resetReactLib()` aus `@neyu703/react-lib/testing`.
+- Ein Store für die ganze App, auch für das Anmelde-Gate.
+- `configureReactLib` ersetzt bei jedem Aufruf alle Handler. Muss das Anmelde-Gate vorher laufen, wird `authApi` im frühen und im späteren Aufruf mitgegeben.
+- Alles, was die API anspricht, lädt erst hinter dem Gate.
 
 ## Python-Gegenstücke
 
@@ -51,7 +48,7 @@ Gleicher Modulname auf beiden Seiten, Router mit `install_*(app)`. Ziel-Zuordnun
 
 | Modul (Lib) | Python-Paket | Stand |
 |---|---|---|
-| `auth` | `sso_auth` (`install_auth`, `/api/auth/*`) | die Lib liefert das Frontend |
+| `auth` | `entra_auth` (`install_auth`, `/api/auth/*`) | die Lib liefert das Frontend |
 | `jobs` | `job_progress` (`install_jobs`, `GET /api/job?since=`) | fertig |
 | `updater` | `auto_updater` (`install_update`, `/api/update`, `/api/update/start`) | fertig |
 | `dialogs`, `portalTheme`, `colorField`, `confirm` | nur Frontend (die App speichert Dialogpositionen/Farben über `configureReactLib`-Handler) | fertig |
@@ -60,5 +57,5 @@ REST-Basis ist **FastAPI überall**.
 
 ## Release
 
-- Version in `package.json`, `pnpm build`, `pnpm test` (100 %), Commit inkl. `dist`, Tag `vX.Y.Z`, Push von Branch und Tag. Apps pinnen den Tag (`github:Neyu703/react-lib#vX.Y.Z`).
+- Ablauf: [Entwickeln und versionieren](../README.md#entwickeln-und-versionieren).
 - Vor dem Merge in den Hauptbranch einer App diese im Browser oder WebView2 prüfen und den Pin auf das Release umstellen.

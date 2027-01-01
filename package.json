@@ -65,12 +65,10 @@
   ],
   "scripts": {
     "build": "tsc --project tsconfig.json && tsc --project tsconfig.native.json && sass --no-source-map --style=expanded scss/base.scss:dist/base.css scss/styles.scss:dist/styles.css scss/search-field-page.scss:dist/search-field.css scss/messages.scss:dist/messages.css",
-    "build:messages": "tsc --project tsconfig.messages.json && sass --no-source-map --style=expanded scss/messages.scss:dist/messages.css",
     "typecheck": "tsc --project tsconfig.json --noEmit && tsc --project tsconfig.native.json --noEmit",
     "test": "vitest run --coverage",
     "gallery": "pnpm build && node demo/gallery/build.mjs",
-    "typecheck:gallery": "tsc --project demo/gallery/tsconfig.json",
-    "build:i18n": "tsc --project tsconfig.i18n.json"
+    "typecheck:gallery": "tsc --project demo/gallery/tsconfig.json"
   },
   "peerDependencies": {
     "@reduxjs/toolkit": "^2.0.0",

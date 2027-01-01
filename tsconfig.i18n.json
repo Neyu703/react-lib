@@ -1,4 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "include": ["src/i18n", "src/Segmented.tsx"]
-}

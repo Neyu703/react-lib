@@ -49,23 +49,9 @@ Seltener gebraucht, der Vollständigkeit halber:
 | Nachrichten prüfen und lesen (`/messages`) | `prepareMessage`, `readImage`, `fetchImage`, `editorText`, `messageInlineParts`, `messagePlainText`, `messageLinks`, `firstPreviewLink`, `LIST_ITEM`, `MessageLinkPreview`, Grenzen `MAX_MESSAGE_CHARS`, `MAX_RICH_TEXT_CHARS`, `MAX_IMAGE_BYTES`, `ACCEPTED_IMAGES` |
 | Giphy (`/messages`) | `searchGiphy`, `lookupGif`, `validGiphyKey`, `MAX_GIPHY_QUERY_CHARS`, `GiphyAttribution`, `GiphySource` |
 
+Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Nach Änderungen an den Nachrichtenbausteinen `pnpm build` ausführen und die Frontend-Abhängigkeiten neu installieren.
+
 **Einbindung:** Apps ziehen einen Tag, der neueste ist `github:Neyu703/react-lib#v0.16.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Während der Entwicklung geht auch ein lokaler `file:`-Pfad (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar).
-
-## Schnellstart
-
-Repo: [Neyu703/react-lib](https://github.com/Neyu703/react-lib), Standard-Branch `develop`.
-
-```powershell
-git clone https://github.com/Neyu703/react-lib.git
-cd react-lib
-.\setup.ps1   # pnpm install --frozen-lockfile (Node.js und pnpm aus Tools\Setup-Python)
-pnpm build
-pnpm test
-```
-
-Der Paketname bleibt `@neyu703/react-lib`. In einer App einbinden: `pnpm add "github:Neyu703/react-lib#v0.16.0"`.
-
-Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Nach Änderungen an den Nachrichtenbausteinen `pnpm build:messages` ausführen und die Frontend-Abhängigkeiten neu installieren.
 
 ## Einstieg für Menschen und Agenten
 
@@ -482,7 +468,7 @@ export default function App() {
 }
 ```
 
-Der Standardclient spricht `GET /api/auth/session`, `POST /api/auth/login` und `POST /api/auth/logout` an. `createAuthApi({ basePath, headers })` passt den Pfad und die zusätzlichen Header für die beiden POSTs an. Der Typ dafür heißt `AuthApiOptions`. Bei einem Starttoken den aktuellen Wert jeweils in `headers()` lesen. `AuthSession` enthält `authRequired` und `user`, `AuthUser` die Felder `id`, `name` und `username`. Ein eigener Client implementiert `AuthApi`. Im Python-Backend stellt `sso_auth.install_auth` den Vertrag bereit. Geschützte App-Endpunkte prüfen ihre Sitzung auf dem Server.
+Der Standardclient spricht `GET /api/auth/session`, `POST /api/auth/login` und `POST /api/auth/logout` an. `createAuthApi({ basePath, headers })` passt den Pfad und die zusätzlichen Header für die beiden POSTs an. Der Typ dafür heißt `AuthApiOptions`. Bei einem Starttoken den aktuellen Wert jeweils in `headers()` lesen. `AuthSession` enthält `authRequired` und `user`, `AuthUser` die Felder `id`, `name` und `username`. Ein eigener Client implementiert `AuthApi`. Im Python-Backend stellt `entra_auth.install_auth` den Vertrag bereit. Geschützte App-Endpunkte prüfen ihre Sitzung auf dem Server.
 
 ### Dialoge, Bestätigen und Fensterdarstellung
 
@@ -549,7 +535,7 @@ Das Demo speichert lokal unter einem stabilen Browser-Origin. Für Desktop-Apps 
 - `paintPalette(id, mode, palettes?)` malt die Tokens und `color-scheme` auf `<html>` und speichert nichts. Beim Start vor `createRoot` aufrufen, damit nichts in falschen Farben aufblitzt. `useThemePaint(palette, mode)` malt neu, sobald sich Auswahl oder Systemmodus ändern.
 - `ThemeToggle` (Sonne/Mond, „A“ bei auto, Klick wechselt auto, hell, dunkel) und `PaletteSelect` (Schaltfläche mit Liste, Vorschau beim Überfahren oder Fokussieren, Übernahme per Klick oder Enter, Schließen verwirft die Vorschau). `PaletteSelect` öffnet nach unten (`direction="down"`) oder oben (`"up"`); `names`, `buttonLabel`, `title`, `listLabel` und `onlyNote` übersetzen die Texte, `palettes` ersetzt die Liste.
 - Beide Komponenten rufen nach der Änderung `onChange` und den Handler `saveTheme({ mode, palette })` (siehe App-Handler); die App speichert dort und setzt ihren Zustand in `onChange`.
-- `effectiveMode(mode)`, `nextMode(mode)`, `findPalette(id)`, `paletteColors(palette, resolved)` und `useSystemDark()` stehen für eigene Oberflächen bereit.
+- `effectiveMode(mode)`, `nextMode(mode)`, `findPalette(id)`, `paletteColors(palette, resolved)` und `useSystemDark()` stehen für eigene Oberflächen bereit. `useSystemDark()` ist `true`, solange das System dunkel bevorzugt, und rendert bei einem Wechsel neu.
 
 ### JSON-Client für lokale Programme
 
@@ -677,7 +663,7 @@ Eine Sass-App lädt Tokens und Reset zuerst, dann Komponentenstile und zuletzt d
 | `@neyu703/react-lib/scss/base` / `@neyu703/react-lib/base.css` | Tokens, Reset und `.container`. `base.css` ist die gebaute Variante für Projekte ohne Sass. |
 | `@neyu703/react-lib/scss/styles` / `@neyu703/react-lib/styles.css` | Alle Komponentenstile. In Projekten ohne Sass CSS-Imports am Browser-Einstieg verwenden. |
 | `@neyu703/react-lib/scss/auth-gate` | Nur die Styles für die Anmeldemaske bei Sass-Nutzung. |
-| `@neyu703/react-lib/scss/mixins` | Sass-Helfer für Typografie (`title-large`, `title`, `headline`, `body`, `subhead`, `footnote`), Eingabeziele (`tap-target`), Flächen und Layouts (`chevron` und `chevron-closed` für den Auf-/Zuklapp-Pfeil eines Titels (im `::before`), `card`, `card-section`, `tile`, `two-column-grid`, `grouped-list`, `filled-button`). Benötigen die Basis-Tokens. |
+| `@neyu703/react-lib/scss/mixins` | Sass-Helfer für Typografie (`title-large`, `title`, `headline`, `body`, `subhead`, `footnote`), Eingabeziele (`tap-target`), Flächen und Layouts (`chevron` und `chevron-closed` für den Auf-/Zuklapp-Pfeil eines Titels (im `::before`), `card`, `card-section`, `tile`, `two-column-grid`, `grouped-list`, `filled-button`) sowie `ellipsis` und `flex-row($gap)`. Benötigen die Basis-Tokens. |
 | `@neyu703/react-lib/search-field.css` | Gebautes CSS für eine eigenständige Suche. |
 | `@neyu703/react-lib/package.json` | Versions- und Paketmetadaten zur Diagnose. |
 
@@ -746,10 +732,8 @@ Alle Funktionen sind ohne App-Texte: Bezeichnungen kommen als Props oder Paramet
 - `useInterval(callback, ms | null)`, `useNow(ms | null)` (aktuelle Zeit, aktualisiert sich), `useStickToEnd(ref, deps, threshold = 80)` (folgt dem Ende eines Scrollbereichs, solange der Nutzer unten ist).
 - `useStoredState(key, fallback)` → `[wert, setWert]`: wie `useState`, aber JSON in `localStorage` (liest einmal, schreibt bei jeder Änderung; blockierter Speicher bricht nichts ab, der Wert hält dann bis zum Neuladen). `readStored(key, fallback)` und `writeStored(key, value)` für Stellen außerhalb von Komponenten. Nur JSON-fähige Werte. Rohe Zeichenketten (`"1"`) aus älteren App-Speichern lesen sie als Fallback.
 - `useFocusScope(ref, initial?)`: setzt den Fokus beim Einblenden in ein Popup (auf `initial()`, sonst das Popup) und gibt ihn beim Ausblenden an das vorherige Element zurück, außer der Nutzer hat ihn inzwischen woanders hingesetzt.
-- `useSystemDark()` (Modul `theme`, siehe [Paletten und Hell/Dunkel](#paletten-und-helldunkel)): `true`, solange das System dunkel bevorzugt; rendert neu bei Wechsel.
 - `useShortcut("Mod+S", handler, { preventDefault? })`: Tasten wie `Ctrl`, `Alt`, `Shift`, `Meta`, `Mod` (Strg oder Cmd). `matchesShortcut(combo, event)` für eigene Listener.
 - `<Spinner label? small? />` und `<ProgressBar value? label />` (ohne `value`: unbestimmt). Bewegung folgt `--motion`.
-- Stile: `@use "@neyu703/react-lib/scss/mixins" as *;` liefert `ellipsis` und `flex-row($gap)`.
 - `createAppStore(reducers, { preloadedState? })` legt den Store mit der Lib unter `REACT_LIB_STATE_KEY` an. `createAppHooks<AppStore<typeof reducers>>()` liefert `useAppDispatch` und `useAppSelector` mit den Typen der App. Typen: `AppStore<R>`, `AppDispatch<R>`, `AppRootState<R>`.
 - `tsconfig.base.json` (Export `@neyu703/react-lib/tsconfig.base.json`): die neun Compiler-Optionen, die alle fünf App-tsconfigs gleich haben. Die App ergänzt `noUncheckedIndexedAccess` selbst, wo sie es will, und `extends` darauf.
 
@@ -814,8 +798,12 @@ it("wechselt mit der Tastatur zum Protokoll", () => {
 
 ## Entwickeln und versionieren
 
+Repo: [Neyu703/react-lib](https://github.com/Neyu703/react-lib), Standard-Branch `develop`.
+
 ```powershell
-pnpm install --frozen-lockfile
+git clone https://github.com/Neyu703/react-lib.git
+cd react-lib
+.\setup.ps1   # pnpm install --frozen-lockfile (Node.js und pnpm aus Tools\Setup-Python)
 pnpm typecheck
 pnpm build
 pnpm test
@@ -823,5 +811,7 @@ pnpm pack
 ```
 
 Der Build erzeugt JavaScript, Deklarationen und CSS in `dist`. Die Lib verlangt 100 % für Statements, Branches, Functions und Lines. Vor einem neuen Tag die Paketversion, `dist` und den Inhalt des gepackten Archivs prüfen. Apps referenzieren den veröffentlichten Git-Tag mit aktualisiertem Lockfile.
+
+Ein Release ist: Version in `package.json`, `pnpm build`, `pnpm test`, Commit inklusive `dist`, Tag `vX.Y.Z`, Push von Branch und Tag.
 
 Bei einer öffentlichen API-Änderung das passende Beispiel und die Tabelle in dieser README im selben Diff mitpflegen. Beispiele gegen den dokumentierten Tag prüfen. Änderungen an Zuständigkeiten und Datenflüssen gehören in die [Architekturdoku](docs/architecture.md).

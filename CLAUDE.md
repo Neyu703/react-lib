@@ -16,7 +16,7 @@ Jeder Commit endet mit einem `Tags:`-Trailer (`Tags: <typ>, <bereich>, …`, sie
 
 - **Komponenten:** `eingabe` (Select, DateField, TimeField, WeekField, SearchField, NumberField, FileDrop, Wheel, Segmented, Switch), `knoepfe` (Button, IconButton, DeleteButton), `overlays` (Float, ContextMenu, CalendarPopover, InfoTip), `layout` (Sidebar, Collapsible, Skeleton, WizardSteps, StatusPill, EmptyState, StatTile, Sparkline), `richtext` (RichText), `nachrichten` (messages/, Giphy, Composer)
 - **React Native:** `native` (src/native, src/shared)
-- **Module & Zustand:** `module` (modules/: auth, confirm, dialogs, jobs, tabs, updater, portalTheme, theme, adminConsole), `core` (createReducers, hooks, host, http), `i18n` (i18n/: createI18n, LanguageSwitcher), `bewegung` (useFlip, useOptimistic), `effekte` (EffectImage, effects/)
+- **Module & Zustand:** `module` (modules/: auth, confirm, dialogs, jobs, tabs, updater, portalTheme, theme, adminConsole, activity, colorField, feedback), `core` (createReducers, hooks, host, http), `i18n` (i18n/: createI18n, LanguageSwitcher), `bewegung` (useFlip, useOptimistic), `effekte` (EffectImage, effects/)
 - **Styles:** `tokens` (_tokens, _reset, base, Mixins), `styles` (Komponenten-SCSS)
 - **Sonstiges:** `release` (Version, dist, Tag), `tests`, `docs`
 
