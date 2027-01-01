@@ -35,11 +35,7 @@
 }
 
 :where(.button-primary) {
-  --button-bg: var(--tint);
-  --button-border: transparent;
-  --button-color: var(--on-tint);
-  --button-bg-hover: color-mix(in srgb, var(--tint) 88%, var(--label));
-  --button-bg-active: color-mix(in srgb, var(--tint) 76%, var(--label));
+  @include button-primary-colors;
 }
 
 :where(.button-plain) {
@@ -64,12 +60,7 @@
 }
 
 :where(.button-danger-outline) {
-  --button-bg: var(--bg-card);
-  --button-border: color-mix(in srgb, var(--red) 70%, var(--bg-card));
-  --button-color: var(--red);
-  --button-bg-hover: color-mix(in srgb, var(--red) 12%, var(--bg-card));
-  --button-border-hover: var(--red);
-  --button-bg-active: color-mix(in srgb, var(--red) 22%, var(--bg-card));
+  @include button-danger-outline-colors;
 }
 
 .button-primary:disabled {

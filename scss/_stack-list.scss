@@ -1,3 +1,6 @@
+@use "mixins" as *;
+@use "button-states" as *;
+
 // Every row and the gap have the same height (--stack-row), so nothing jumps while dragging
 .stack-list {
   --stack-row: 48px;
@@ -21,20 +24,8 @@
   touch-action: none;
   user-select: none;
 
-  @media (hover: hover) {
-    &:hover {
-      background: var(--fill-hover);
-    }
-  }
-
-  &:active {
-    background: var(--fill);
+  @include quiet-button-states(-2px) {
     cursor: grabbing;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--tint);
-    outline-offset: -2px;
   }
 }
 
@@ -67,9 +58,7 @@
 .stack-content {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  @include ellipsis;
 }
 
 .stack-gap {

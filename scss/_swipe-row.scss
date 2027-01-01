@@ -1,3 +1,6 @@
+@use "mixins" as *;
+@use "button-states" as *;
+
 .swipe-row {
   // a spring: it overshoots a little and settles
   --swipe-spring: linear(0, 0.36 8%, 0.77 17%, 1.04 27%, 1.13 35%, 1.09 44%, 1 56%, 0.97 66%, 1 82%, 1);
@@ -38,9 +41,7 @@
 .swipe-row-body {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  @include ellipsis;
 }
 
 .swipe-row-toggle {
@@ -53,20 +54,7 @@
   font: inherit;
   cursor: pointer;
 
-  @media (hover: hover) {
-    &:hover {
-      background: var(--fill-hover);
-    }
-  }
-
-  &:active {
-    background: var(--fill);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--tint);
-    outline-offset: -2px;
-  }
+  @include quiet-button-states(-2px);
 }
 
 .swipe-row-actions {

@@ -27,13 +27,18 @@ $muted: var(--label-secondary);
   color: var(--green);
 }
 
-.admin-heading {
-  margin: 0 0 6px;
+.admin-heading,
+.admin-label,
+.admin-field {
   color: $muted;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.admin-heading {
+  margin: 0 0 6px;
 }
 
 .admin-status {
@@ -51,15 +56,6 @@ $muted: var(--label-secondary);
   align-items: baseline;
   gap: 6px;
   min-width: 0;
-}
-
-.admin-label,
-.admin-field {
-  color: $muted;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .admin-value {

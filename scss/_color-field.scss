@@ -58,9 +58,7 @@
   > :nth-child(10) {
     margin-right: 0;
   }
-  > :nth-child(n + 11):nth-child(-n + 20) {
-    margin-top: 4px;
-  }
+  > :nth-child(n + 11):nth-child(-n + 20),
   > :nth-child(n + 61) {
     margin-top: 4px;
   }

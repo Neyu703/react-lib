@@ -1,3 +1,5 @@
+@use "button-states" as *;
+
 .selection-checkbox {
   display: inline-flex;
   align-items: center;
@@ -152,18 +154,5 @@
   font: inherit;
   cursor: pointer;
 
-  @media (hover: hover) {
-    &:hover {
-      background: var(--fill-hover);
-    }
-  }
-
-  &:active {
-    background: var(--fill);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--tint);
-    outline-offset: 2px;
-  }
+  @include quiet-button-states(2px);
 }

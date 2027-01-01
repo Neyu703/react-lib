@@ -70,3 +70,40 @@
     --button-bg-active: color-mix(in srgb, var(--label) 14%, var(--bg-card));
   }
 }
+
+@mixin button-primary-colors {
+  --button-bg: var(--tint);
+  --button-border: transparent;
+  --button-color: var(--on-tint);
+  --button-bg-hover: color-mix(in srgb, var(--tint) 88%, var(--label));
+  --button-bg-active: color-mix(in srgb, var(--tint) 76%, var(--label));
+}
+
+@mixin button-danger-outline-colors {
+  --button-bg: var(--bg-card);
+  --button-border: color-mix(in srgb, var(--red) 70%, var(--bg-card));
+  --button-color: var(--red);
+  --button-bg-hover: color-mix(in srgb, var(--red) 12%, var(--bg-card));
+  --button-border-hover: var(--red);
+  --button-bg-active: color-mix(in srgb, var(--red) 22%, var(--bg-card));
+}
+
+// Hover, press and focus of a button without its own frame (row toggle, drag handle, "clear selection").
+// A block passed in is added to the pressed state.
+@mixin quiet-button-states($outline-offset) {
+  @media (hover: hover) {
+    &:hover {
+      background: var(--fill-hover);
+    }
+  }
+
+  &:active {
+    background: var(--fill);
+    @content;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: $outline-offset;
+  }
+}

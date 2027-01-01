@@ -1,3 +1,5 @@
+@use "../mixins" as *;
+
 .giphy-picker {
   min-width: 0;
 
@@ -69,11 +71,9 @@
 
   &__source {
     display: block;
-    overflow: hidden;
     color: var(--muted, var(--label-2, var(--label-secondary, GrayText)));
     font-size: 0.8rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @include ellipsis;
   }
 
   &__attribution {
