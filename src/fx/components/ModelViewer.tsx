@@ -1,25 +1,53 @@
-import { type KeyboardEvent, type PointerEvent, useMemo, useRef } from "react";
+import { type KeyboardEvent, type PointerEvent, useMemo, useRef, useState } from "react";
 
 import { useCanvas } from "../canvas.js";
-import { classes } from "../motion.js";
-import { type Mesh, parseGltf, parseObj } from "./mesh.js";
+import { Pause, Play } from "../micro/icons.js";
+import { LatticeLoader } from "../micro/LatticeLoader.js";
+import { classes, reducedMotion } from "../motion.js";
+import type { GltfDecoders } from "./gltf/decompress.js";
+import { UnsupportedModelError } from "./gltf/document.js";
+import type { Mesh, Point } from "./mesh.js";
+import { type ModelSource, useModel } from "./useModel.js";
+
+export type ModelViewerLabels = {
+  play: string;
+  pause: string;
+  animation: string;
+  loading: string;
+  error: string;
+  unsupported: string;
+  empty: string;
+  retry: string;
+};
+
+const LABELS: ModelViewerLabels = {
+  play: "Animation abspielen",
+  pause: "Animation anhalten",
+  animation: "Animation",
+  loading: "Modell lädt",
+  error: "Das Modell konnte nicht gelesen werden.",
+  unsupported: "Dieses Dateiformat wird nicht unterstützt.",
+  empty: "Das Modell enthält keine Flächen.",
+  retry: "Erneut versuchen",
+};
+
+const EMPTY: Mesh = { points: [], faces: [] };
 
 export type ModelViewerProps = {
   /** Accessible name of the model. */
   label: string;
-  /** A Wavefront OBJ text, a glTF file (GLB bytes or JSON with embedded data) or points and faces. */
-  model: string | ArrayBuffer | Mesh;
+  /** A Wavefront OBJ text, a glTF file (GLB bytes or JSON with embedded data) or points and faces. Undefined while the app still fetches it. */
+  model: ModelSource | undefined;
+  /** Loaders for meshopt and Draco compressed glTF files, only called when a file needs them. */
+  decoders?: GltfDecoders;
+  /** Name of the animation to start with; without it the first one. */
+  animation?: string;
+  labels?: Partial<ModelViewerLabels>;
   /** Picture stretched over the faces that have texture coordinates but no picture of their own. */
   texture?: string;
   /** Turns by itself, in radians per second. */
   speed?: number;
   className?: string;
-};
-
-const read = (model: string | ArrayBuffer | Mesh): Mesh => {
-  if (model instanceof ArrayBuffer) return parseGltf(model);
-  if (typeof model !== "string") return model;
-  return model.trimStart().startsWith("{") ? parseGltf(model) : parseObj(model);
 };
 
 /** Stretches the triangle `uv` of a picture over the triangle `to` on the canvas. */
@@ -43,22 +71,46 @@ const texture = (ctx: CanvasRenderingContext2D, image: HTMLImageElement, uv: num
   ctx.restore();
 };
 
-/** Centres the mesh and scales it so that it fits into a sphere of radius 1. */
-const normalise = (mesh: Mesh): Mesh => {
-  const { points } = mesh;
-  const middle = [0, 1, 2].map((axis) => {
-    const values = points.map((point) => point[axis]!);
-    return (Math.min(...values) + Math.max(...values)) / 2;
-  });
-  const moved = points.map(([x, y, z]): [number, number, number] => [x - middle[0]!, y - middle[1]!, z - middle[2]!]);
-  const size = Math.max(...moved.map((point) => Math.hypot(...point))) || 1;
-  return { ...mesh, points: moved.map(([x, y, z]) => [x / size, y / size, z / size]) };
+/** Moves points so that the middle of `samples` is the origin and they fit into a sphere of radius 1. */
+const fit = (samples: readonly (readonly Point[])[]): ((points: readonly Point[]) => Point[]) => {
+  const low = [Infinity, Infinity, Infinity];
+  const high = [-Infinity, -Infinity, -Infinity];
+  for (const points of samples) {
+    for (const point of points) {
+      for (let axis = 0; axis < 3; axis++) {
+        low[axis] = Math.min(low[axis]!, point[axis]!);
+        high[axis] = Math.max(high[axis]!, point[axis]!);
+      }
+    }
+  }
+  const [mx, my, mz] = low.map((value, axis) => (value + high[axis]!) / 2) as [number, number, number];
+  let size = 0;
+  for (const points of samples) for (const [x, y, z] of points) size = Math.max(size, Math.hypot(x - mx, y - my, z - mz));
+  const scale = 1 / (size || 1);
+  return (points) => points.map(([x, y, z]) => [(x - mx) * scale, (y - my) * scale, (z - mz) * scale]);
 };
 
 /** A small model you can turn: drag or arrow keys. Flat shaded on a 2D canvas, so it needs no 3D library. */
-export function ModelViewer({ label, model, texture: skin, speed = 0.5, className }: ModelViewerProps) {
+export function ModelViewer({ label, model, texture: skin, speed = 0.5, className, decoders, animation, labels }: ModelViewerProps) {
+  const text = { ...LABELS, ...labels };
+  const state = useModel(model, decoders);
+  const mesh = state.status === "ready" ? state.mesh : EMPTY;
+  const animations = mesh.animations ?? [];
+  const [chosen, setChosen] = useState<string>();
+  const clip = Math.max(0, animations.findIndex(({ name }) => name === (chosen ?? animation)));
+  // Nothing moves by itself with reduced motion; the button still plays the animation
+  const calm = reducedMotion();
+  const [playing, setPlaying] = useState(!calm);
+  const paused = animations.length > 0 && !playing;
+  const clock = useRef(0);
   const redraw = useRef<() => void>(() => undefined);
-  const mesh = useMemo(() => normalise(read(model)), [model]);
+  const place = useMemo(() => {
+    const samples = [mesh.points];
+    const duration = mesh.animations?.[clip]?.duration ?? 0;
+    // An animation may reach further than the rest pose, so a few of its moments decide the size too
+    for (let at = 0; at < 8 && mesh.pose; at++) samples.push(mesh.pose(clip, (duration * at) / 8));
+    return fit(samples);
+  }, [mesh, clip]);
   const pictures = useMemo(() => {
     const images = new Map<string, HTMLImageElement>();
     for (const source of [skin, ...(mesh.faceTextures ?? [])]) {
@@ -80,7 +132,9 @@ export function ModelViewer({ label, model, texture: skin, speed = 0.5, classNam
         const { ctx, width, height } = frame;
         const { turn, tilt } = view.current;
         const [sin, cos, sinT, cosT] = [Math.sin(turn), Math.cos(turn), Math.sin(tilt), Math.cos(tilt)];
-        const turned = mesh.points.map(([x, y, z]) => {
+        const duration = mesh.animations?.[clip]?.duration ?? 0;
+        const points = mesh.pose ? mesh.pose(clip, clock.current % (duration || 1)) : mesh.points;
+        const turned = place(points).map(([x, y, z]) => {
           const tx = x * cos + z * sin;
           const tz = z * cos - x * sin;
           return [tx, y * cosT - tz * sinT, y * sinT + tz * cosT] as const;
@@ -130,13 +184,15 @@ export function ModelViewer({ label, model, texture: skin, speed = 0.5, classNam
         }
       };
       redraw.current = paint;
+      if (playing) clock.current += frame.delta;
       if (!drag.current) {
-        view.current.turn += (speed + view.current.spin) * frame.delta;
+        view.current.turn += ((paused || calm ? 0 : speed) + view.current.spin) * frame.delta;
         view.current.spin *= 0.95;
       }
       paint();
     },
-    [mesh, speed, pictures],
+    [mesh, speed, pictures, clip, playing, paused, calm, place],
+    calm && playing && animations.length > 0,
   );
 
   const rotate = (turn: number, tilt: number): void => {
@@ -159,26 +215,74 @@ export function ModelViewer({ label, model, texture: skin, speed = 0.5, classNam
     rotate(step[0]!, step[1]!);
   };
 
+  const failure = state.status === "error" ? state : undefined;
   return (
     <div className={classes("fx-model", className)}>
-      <canvas
-        ref={canvas}
-        role="img"
-        aria-label={label}
-        tabIndex={0}
-        onKeyDown={keys}
-        onPointerDown={(event) => {
-          drag.current = { x: event.clientX, y: event.clientY };
-          event.currentTarget.setPointerCapture(event.pointerId);
-        }}
-        onPointerMove={move}
-        onPointerUp={() => {
-          drag.current = null;
-        }}
-        onPointerCancel={() => {
-          drag.current = null;
-        }}
-      />
+      <div className="fx-model-stage">
+        <canvas
+          ref={canvas}
+          role="img"
+          aria-label={label}
+          aria-busy={state.status === "loading"}
+          tabIndex={0}
+          onKeyDown={keys}
+          onPointerDown={(event) => {
+            drag.current = { x: event.clientX, y: event.clientY };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={move}
+          onPointerUp={() => {
+            drag.current = null;
+          }}
+          onPointerCancel={() => {
+            drag.current = null;
+          }}
+        />
+        {state.status === "loading" && (
+          <div className="fx-model-note">
+            <LatticeLoader label={text.loading} />
+          </div>
+        )}
+        {failure && (
+          <div className="fx-model-note" role="alert">
+            <p>{failure.error instanceof UnsupportedModelError ? text.unsupported : text.error}</p>
+            <small>{failure.error.message}</small>
+            {failure.retry && !(failure.error instanceof UnsupportedModelError) && (
+              <button type="button" onClick={failure.retry}>
+                {text.retry}
+              </button>
+            )}
+          </div>
+        )}
+        {state.status === "ready" && mesh.faces.length === 0 && (
+          <div className="fx-model-note">
+            <p>{text.empty}</p>
+          </div>
+        )}
+      </div>
+      {animations.length > 0 && (
+        <div className="fx-model-controls">
+          <button type="button" aria-label={playing ? text.pause : text.play} title={playing ? text.pause : text.play} onClick={() => setPlaying(!playing)}>
+            {playing ? <Pause /> : <Play />}
+          </button>
+          {animations.length > 1 && (
+            <select
+              aria-label={text.animation}
+              value={clip}
+              onChange={(event) => {
+                clock.current = 0;
+                setChosen(animations[Number(event.target.value)]!.name);
+              }}
+            >
+              {animations.map(({ name }, at) => (
+                <option key={at} value={at}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
     </div>
   );
 }
