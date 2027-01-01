@@ -5,7 +5,8 @@ import { afterEach } from "vitest";
 import { installDomStubs } from "../testing/domStubs.js";
 import { resetReactLib } from "../testing/reset.js";
 
-installDomStubs();
+// Tests of build scripts run in Node, which has no DOM to stub
+if (typeof Element !== "undefined") installDomStubs();
 
 afterEach(() => {
   cleanup();

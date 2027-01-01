@@ -49,6 +49,7 @@
     "./scss/styles": "./scss/styles.scss",
     "./styles-core.css": "./dist/styles-core.css",
     "./scss/styles-core": "./scss/styles-core.scss",
+    "./scss/pick": "./scss/pick.scss",
     "./scss/mixins": "./scss/_mixins.scss",
     "./package.json": "./package.json",
     "./search-field.css": "./dist/search-field.css",
