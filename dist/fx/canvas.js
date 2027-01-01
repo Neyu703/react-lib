@@ -4,7 +4,9 @@ import { reducedMotion } from "./motion.js";
  * Runs `draw` every frame while the canvas is on screen. The element listening for the pointer is the
  * canvas' parent, so content layered above the canvas does not swallow it.
  */
-export function useCanvas(draw, deps = []) {
+export function useCanvas(draw, deps = [], 
+/** Runs the loop despite reduced motion, because the user asked for the movement. */
+moving = false) {
     const ref = useRef(null);
     const latest = useRef(draw);
     latest.current = draw;
@@ -14,7 +16,7 @@ export function useCanvas(draw, deps = []) {
         if (!ctx)
             return undefined;
         const host = canvas.parentElement;
-        const still = reducedMotion();
+        const still = reducedMotion() && !moving;
         const pointer = { x: 0, y: 0, inside: false, down: false };
         let width = 0;
         let height = 0;
@@ -89,6 +91,6 @@ export function useCanvas(draw, deps = []) {
             host.removeEventListener("pointerup", up);
             host.removeEventListener("pointerleave", leave);
         };
-    }, deps);
+    }, [...deps, moving]);
     return ref;
 }

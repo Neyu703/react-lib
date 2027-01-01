@@ -11,11 +11,13 @@ export type Mesh = {
     faceTextures?: readonly (string | undefined)[];
     /** Per face: CSS colour instead of the colour of the element. */
     faceColours?: readonly (string | undefined)[];
+    /** Animations that `pose` can play, durations in seconds. */
+    animations?: readonly {
+        name: string;
+        duration: number;
+    }[];
+    /** The points at a time of one of the `animations`; the faces stay the same. */
+    pose?: (animation: number, time: number) => readonly Point[];
 };
 /** Reads `v`, `vt` and `f` lines of a Wavefront OBJ file. Negative indices count from the end, as the format allows. */
 export declare function parseObj(source: string): Mesh;
-/**
- * Reads the triangles of a glTF 2.0 file (GLB, or JSON with embedded data) with node transforms, base colours and
- * base colour textures. Skins, animations and external files are not read.
- */
-export declare function parseGltf(data: ArrayBuffer | string): Mesh;
