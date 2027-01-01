@@ -21,5 +21,7 @@ export { OptionArc } from "./OptionArc.js";
 export { RevealMenu } from "./RevealMenu.js";
 export { GlassLens } from "./GlassLens.js";
 export { Lanyard } from "./Lanyard.js";
-export { parseGltf, parseObj } from "./mesh.js";
+export { parseObj } from "./mesh.js";
+export { loadGltf, parseGltf } from "./gltf/parse.js";
+export { UnsupportedModelError } from "./gltf/document.js";
 export { ModelViewer } from "./ModelViewer.js";

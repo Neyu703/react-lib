@@ -10,3 +10,5 @@ export declare const Bell: () => import("react").JSX.Element;
 export declare const Star: () => import("react").JSX.Element;
 export declare const Chevron: () => import("react").JSX.Element;
 export declare const Mic: () => import("react").JSX.Element;
+export declare const Play: () => import("react").JSX.Element;
+export declare const Pause: () => import("react").JSX.Element;

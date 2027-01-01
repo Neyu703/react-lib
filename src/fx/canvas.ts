@@ -20,7 +20,12 @@ export type CanvasFrame = {
  * Runs `draw` every frame while the canvas is on screen. The element listening for the pointer is the
  * canvas' parent, so content layered above the canvas does not swallow it.
  */
-export function useCanvas(draw: (frame: CanvasFrame) => void, deps: readonly unknown[] = []): RefObject<HTMLCanvasElement | null> {
+export function useCanvas(
+  draw: (frame: CanvasFrame) => void,
+  deps: readonly unknown[] = [],
+  /** Runs the loop despite reduced motion, because the user asked for the movement. */
+  moving = false,
+): RefObject<HTMLCanvasElement | null> {
   const ref = useRef<HTMLCanvasElement>(null);
   const latest = useRef(draw);
   latest.current = draw;
@@ -30,7 +35,7 @@ export function useCanvas(draw: (frame: CanvasFrame) => void, deps: readonly unk
     const ctx = canvas.getContext("2d");
     if (!ctx) return undefined;
     const host = canvas.parentElement as HTMLElement;
-    const still = reducedMotion();
+    const still = reducedMotion() && !moving;
     const pointer = { x: 0, y: 0, inside: false, down: false };
     let width = 0;
     let height = 0;
@@ -106,7 +111,7 @@ export function useCanvas(draw: (frame: CanvasFrame) => void, deps: readonly unk
       host.removeEventListener("pointerup", up);
       host.removeEventListener("pointerleave", leave);
     };
-  }, deps);
+  }, [...deps, moving]);
 
   return ref;
 }

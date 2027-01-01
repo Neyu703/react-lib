@@ -13,3 +13,5 @@ export const Bell = () => _jsx(Glyph, { path: "M18 9a6 6 0 0 0-12 0c0 6-2.500 7.
 export const Star = () => _jsx(Glyph, { path: "M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800-4.300-4.100 5.900-.9z" });
 export const Chevron = () => _jsx(Glyph, { path: "M9 6l6 6-6 6" });
 export const Mic = () => _jsx(Glyph, { path: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21" });
+export const Play = () => _jsx(Glyph, { path: "M8 5.5v13l10-6.5z" });
+export const Pause = () => _jsx(Glyph, { path: "M9 5v14M15 5v14" });

@@ -7928,8 +7928,9 @@ label.option-row[aria-current] {
   }
 }
 .fx-model {
+  display: grid;
+  gap: 8px;
   width: 100%;
-  height: var(--fx-model-height, 240px);
 }
 .fx-model canvas {
   display: block;
@@ -7946,6 +7947,89 @@ label.option-row[aria-current] {
 .fx-model canvas:focus-visible {
   outline: 2px solid var(--fx-accent);
   outline-offset: -2px;
+}
+
+.fx-model-stage {
+  position: relative;
+  height: var(--fx-model-height, 240px);
+}
+
+.fx-model-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px;
+  overflow: auto;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.fx-model-note p {
+  margin: 0;
+}
+.fx-model-note small {
+  opacity: 0.7;
+}
+
+.fx-model-note button,
+.fx-model-controls :is(button, select) {
+  min-height: 32px;
+  border: 1px solid color-mix(in srgb, currentcolor 45%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx-model-note button:hover,
+  .fx-model-controls :is(button, select):hover {
+    background: color-mix(in srgb, currentcolor 8%, transparent);
+  }
+}
+.fx-model-note button:active,
+.fx-model-controls :is(button, select):active {
+  background: color-mix(in srgb, currentcolor 14%, transparent);
+}
+.fx-model-note button:focus-visible,
+.fx-model-controls :is(button, select):focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .fx-model-note button,
+  .fx-model-controls :is(button, select) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+.fx-model-note button {
+  padding: 0 12px;
+}
+
+.fx-model-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+.fx-model-controls button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  padding: 0;
+}
+.fx-model-controls select {
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 8px;
+}
+.fx-model-controls select option {
+  background: Canvas;
+  color: CanvasText;
 }
 
 .fx-lanyard {
