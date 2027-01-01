@@ -1,6 +1,6 @@
 # React-Lib (`@neyu703/react-lib`)
 
-Gemeinsame Bausteine für React und React Native, dazu Redux-Module und SCSS. Diese Anleitung verwendet den veröffentlichten Tag `v0.16.0`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen fest.
+Gemeinsame Bausteine für React und React Native, dazu Redux-Module und SCSS. Diese Anleitung verwendet den veröffentlichten Tag `v0.17.0`. Die [Architekturdoku](docs/architecture.md) hält die Entscheidungen fest.
 
 ## Galerie: alles ansehen und ausprobieren
 
@@ -51,7 +51,7 @@ Seltener gebraucht, der Vollständigkeit halber:
 
 Die Nachrichtenbausteine liegen im Paketeinstieg `./messages` und verwenden `./messages.css`. Der Editor liefert Text und optional ein Bild oder eine GIF-ID an den Sendehandler der App. Die Anzeige bekommt Handler für das Öffnen von Links und das Laden der Vorschau. Nach Änderungen an den Nachrichtenbausteinen `pnpm build` ausführen und die Frontend-Abhängigkeiten neu installieren.
 
-**Einbindung:** Apps ziehen einen Tag, der neueste ist `github:Neyu703/react-lib#v0.16.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Während der Entwicklung geht auch ein lokaler `file:`-Pfad (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar).
+**Einbindung:** Apps ziehen einen Tag, der neueste ist `github:Neyu703/react-lib#v0.17.0`. Neue Lib-Hooks stehen einer App also erst nach Tag, Push und angehobenem Pin zur Verfügung. Während der Entwicklung geht auch ein lokaler `file:`-Pfad (Änderungen nach `pnpm build` und `pnpm install --offline` sichtbar).
 
 ## Einstieg für Menschen und Agenten
 
@@ -76,7 +76,7 @@ Voraussetzung ist ein React-19-Frontend mit pnpm und einem Browser-Build für ES
 Im Frontend-Verzeichnis installieren. Das GitHub-Repository ist öffentlich.
 
 ```powershell
-pnpm add "github:Neyu703/react-lib#v0.16.0"
+pnpm add "github:Neyu703/react-lib#v0.17.0"
 ```
 
 Dieses Beispiel kann als `App.tsx` in einer vorhandenen React-App gerendert werden. Die Eingabe führt ihren Wert in der App.
