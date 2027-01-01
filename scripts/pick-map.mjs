@@ -13,6 +13,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const inRoot = (file) => path.join(root, file);
 const ENTRIES = ["src/index.ts", "src/i18n/index.ts", "src/messages/index.ts"].map(inRoot);
 
+// Store wiring over all modules renders nothing; whoever shows a module names its component or `…Module`.
+const STATE_ONLY = new Set(["ALL_REACT_LIB_MODULES", "createAppStore", "createReactLibReducers", "reactLibReducer"]);
+
 /** Partials of styles-core in cascade order. */
 export function corePartials() {
   return [...readFileSync(inRoot("scss/styles-core.scss"), "utf8").matchAll(/@use "([^"]+)"/g)].map((match) => match[1]);
@@ -69,7 +72,7 @@ export function pickMap() {
       if (!missing) break;
       needed.add(missing.name);
     }
-    map[name] = partials.filter((partial) => needed.has(partial.name)).map((partial) => partial.name);
+    map[name] = STATE_ONLY.has(name) ? [] : partials.filter((partial) => needed.has(partial.name)).map((partial) => partial.name);
   }
   return map;
 }

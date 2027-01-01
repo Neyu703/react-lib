@@ -37,6 +37,10 @@ describe("scss/pick", () => {
     expect(compile('"Select", "Button"')).toBe(compile('"Button", "Select"'));
   });
 
+  it("ships nothing for the store wiring", () => {
+    expect(compile('"reactLibReducer",')).toBe(compile('"useShortcut",'));
+  });
+
   it("rejects a name that is no export", () => {
     expect(() => compile('"Buton",')).toThrow("react-lib has no export Buton");
   });
