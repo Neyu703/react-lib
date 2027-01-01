@@ -1,7 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Animated, View } from "react-native";
 
-import { usePresence } from "./motion.js";
+import { useLastWhile, usePresence } from "./motion.js";
 
 /**
  * Folds its content open and shut, so that nothing below it jumps. While it closes it keeps showing the last content,
@@ -21,8 +21,7 @@ export function Fold({
   // Heights cannot run on the native driver.
   const { isMounted, isSettled, progress } = usePresence(isOpen, { useNativeDriver: false, startsOpen, onClosed });
   const [height, setHeight] = useState(0);
-  const last = useRef(children);
-  if (isOpen) last.current = children;
+  const shown = useLastWhile(isOpen, children);
   if (!isMounted) return null;
 
   // Once open, the height is free again: content may grow, and focus rings are not cut off.
@@ -30,7 +29,7 @@ export function Fold({
   return (
     <Animated.View style={folding}>
       <View testID="fold-content" onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
-        {last.current}
+        {shown}
       </View>
     </Animated.View>
   );

@@ -1,9 +1,8 @@
-import { useEffect, useRef } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { SwitchContract } from "../shared/contracts.js";
 import { NO_SELECT, withFeedback } from "./feedback.js";
-import { NATIVE_DRIVER, useReducedMotion } from "./motion.js";
+import { useSlide } from "./motion.js";
 import { nativeStyles } from "./ui.js";
 
 const KNOB_TRAVEL = 20;
@@ -33,13 +32,7 @@ const useStyles = nativeStyles((colors) =>
 /** The picture of a switch. The row around it takes the press and carries the state for screen readers. */
 export function SwitchTrack({ checked }: { checked: boolean }) {
   const styles = useStyles();
-  const reduced = useReducedMotion();
-  const position = useRef(new Animated.Value(checked ? 1 : 0)).current;
-
-  useEffect(() => {
-    Animated.timing(position, { toValue: checked ? 1 : 0, duration: reduced ? 0 : SLIDE_MS, useNativeDriver: NATIVE_DRIVER }).start();
-  }, [checked, reduced, position]);
-
+  const position = useSlide(checked ? 1 : 0, SLIDE_MS);
   const translateX = position.interpolate({ inputRange: [0, 1], outputRange: [0, KNOB_TRAVEL] });
   return (
     <View style={[styles.track, checked && styles.trackOn]}>

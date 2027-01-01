@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { SegmentedContract } from "../shared/contracts.js";
 import { NO_SELECT } from "./feedback.js";
 import { useLineLimit } from "./largeText.js";
-import { EASE_IN_OUT, NATIVE_DRIVER, OPEN_MS, useReducedMotion } from "./motion.js";
+import { EASE_IN_OUT, OPEN_MS, useSlide } from "./motion.js";
 import { nativeStyles } from "./ui.js";
 
 const FRAME = 3;
@@ -29,20 +29,10 @@ const useStyles = nativeStyles((colors) =>
 export function Segmented<T extends string>({ id, label, options, value, onPick, scale = 1 }: SegmentedContract<T> & { scale?: number }) {
   const styles = useStyles();
   const lineLimit = useLineLimit();
-  const reduced = useReducedMotion();
   const [width, setWidth] = useState(0);
   const at = options.findIndex(([key]) => key === value);
-  const position = useRef(new Animated.Value(at)).current;
+  const position = useSlide(at, OPEN_MS, EASE_IN_OUT);
   const segmentWidth = Math.max(0, width - FRAME * 2) / options.length;
-
-  useEffect(() => {
-    Animated.timing(position, {
-      toValue: at,
-      duration: reduced ? 0 : OPEN_MS,
-      easing: EASE_IN_OUT,
-      useNativeDriver: NATIVE_DRIVER,
-    }).start();
-  }, [at, reduced, position]);
 
   return (
     <View id={id} style={styles.group} onLayout={(event) => setWidth(event.nativeEvent.layout.width)} role="radiogroup" aria-label={label}>

@@ -46,7 +46,7 @@ export function useNumberText({ value, onChange, min, max, locale, required, tex
   };
 
   const [text, setText] = useState(() => show(value));
-  const [left, setLeft] = useState(false);
+  const [wasLeft, setWasLeft] = useState(false);
 
   // A value set by the app replaces the text; the echo of what was just typed does not ("1," stays "1,")
   useEffect(() => {
@@ -65,7 +65,7 @@ export function useNumberText({ value, onChange, min, max, locale, required, tex
 
   return {
     text,
-    message: left ? problem : "",
+    message: wasLeft ? problem : "",
     show,
     type: (raw) => {
       setText(raw);
@@ -73,7 +73,7 @@ export function useNumberText({ value, onChange, min, max, locale, required, tex
       if (next !== value) onChange(next);
     },
     leave: () => {
-      setLeft(true);
+      setWasLeft(true);
       const number = read(text);
       if (number !== null) setText(show(number));
     },

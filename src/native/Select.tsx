@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { SelectContract } from "../shared/contracts.js";
 import { NO_SELECT, RADIUS_CONTROL, withFeedback, withTint } from "./feedback.js";
 import { Glyph } from "./Glyph.js";
-import { useIsLargeText, useLineLimit } from "./largeText.js";
+import { useTextSize } from "./largeText.js";
 import { Sheet } from "./Sheet.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
 
@@ -54,8 +54,7 @@ export function Select<T extends string>({
   closeLabel,
 }: SelectContract<T> & { scale?: number; closeLabel?: string }) {
   const styles = useStyles();
-  const isLarge = useIsLargeText();
-  const lineLimit = useLineLimit();
+  const { isLarge, lineLimit } = useTextSize();
   const { colors } = useNativeUi();
   const [isOpen, setIsOpen] = useState(false);
   const chosen = options.find(([key]) => key === value)?.[1] ?? "";

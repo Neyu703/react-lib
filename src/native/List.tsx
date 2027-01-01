@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { ListGroupContract, ListRowContract, SwitchRowContract } from "../shared/contracts.js";
 import { NO_SELECT, RADIUS_PANEL, withTint } from "./feedback.js";
 import { Glyph, type NativeIcon } from "./Glyph.js";
-import { useIsLargeText, useLineLimit } from "./largeText.js";
+import { useTextSize } from "./largeText.js";
 import { SwitchTrack } from "./Switch.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
 
@@ -78,8 +78,7 @@ export function ListRow({
   trailing,
 }: Omit<ListRowContract, "icon"> & { icon?: NativeIcon }) {
   const styles = useStyles();
-  const isLarge = useIsLargeText();
-  const lineLimit = useLineLimit();
+  const { isLarge, lineLimit } = useTextSize();
   const { colors } = useNativeUi();
   const isChoice = trailing === "chosen" || trailing === "unchosen";
   const content = (

@@ -1,10 +1,9 @@
-import { useEffect, useRef } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { CollapsibleContract } from "../shared/contracts.js";
 import { NO_SELECT, RADIUS_CONTROL, RADIUS_PANEL, withFeedback } from "./feedback.js";
 import { Glyph } from "./Glyph.js";
-import { EASE_IN_OUT, NATIVE_DRIVER, OPEN_MS, useReducedMotion } from "./motion.js";
+import { EASE_IN_OUT, OPEN_MS, useSlide } from "./motion.js";
 import { Fold } from "./Fold.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
 
@@ -21,18 +20,7 @@ const useStyles = nativeStyles((colors) =>
 export function Collapsible({ collapsed, onToggle, title, id, toggleLabel, children }: CollapsibleContract) {
   const styles = useStyles();
   const { colors, texts } = useNativeUi();
-  const reduced = useReducedMotion();
-  const turn = useRef(new Animated.Value(collapsed ? 0 : 1)).current;
-
-  useEffect(() => {
-    Animated.timing(turn, {
-      toValue: collapsed ? 0 : 1,
-      duration: reduced ? 0 : OPEN_MS,
-      easing: EASE_IN_OUT,
-      useNativeDriver: NATIVE_DRIVER,
-    }).start();
-  }, [collapsed, reduced, turn]);
-
+  const turn = useSlide(collapsed ? 0 : 1, OPEN_MS, EASE_IN_OUT);
   const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });
   return (
     <View id={id} style={styles.card}>
