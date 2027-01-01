@@ -98,9 +98,9 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-i18next": "18.0.4",
-    "react-native": "0.86.2",
-    "react-native-web": "0.21.4",
-    "react-redux": "9.3.2",
+    "react-native": "0.89.1",
+    "react-native-web": "0.22.0",
+    "react-redux": "9.3.3",
     "sass": "1.109.0",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
