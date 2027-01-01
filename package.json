@@ -47,6 +47,8 @@
     "./base.css": "./dist/base.css",
     "./scss/base": "./scss/base.scss",
     "./scss/styles": "./scss/styles.scss",
+    "./styles-core.css": "./dist/styles-core.css",
+    "./scss/styles-core": "./scss/styles-core.scss",
     "./scss/mixins": "./scss/_mixins.scss",
     "./package.json": "./package.json",
     "./search-field.css": "./dist/search-field.css",
@@ -64,7 +66,7 @@
     "**/*.scss"
   ],
   "scripts": {
-    "build": "tsc --project tsconfig.json && tsc --project tsconfig.native.json && sass --no-source-map --style=expanded scss/base.scss:dist/base.css scss/styles.scss:dist/styles.css scss/search-field-page.scss:dist/search-field.css scss/messages.scss:dist/messages.css",
+    "build": "tsc --project tsconfig.json && tsc --project tsconfig.native.json && sass --no-source-map --style=expanded scss/base.scss:dist/base.css scss/styles.scss:dist/styles.css scss/styles-core.scss:dist/styles-core.css scss/search-field-page.scss:dist/search-field.css scss/messages.scss:dist/messages.css",
     "typecheck": "tsc --project tsconfig.json --noEmit && tsc --project tsconfig.native.json --noEmit",
     "test": "vitest run --coverage",
     "gallery": "pnpm build && node demo/gallery/build.mjs",
