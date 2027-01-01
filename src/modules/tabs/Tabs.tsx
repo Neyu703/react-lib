@@ -38,7 +38,7 @@ export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal
   const sliding = horizontal && (slide || folder);
   const list = useRef<HTMLDivElement>(null);
   const indicator = useRef<HTMLSpanElement>(null);
-  useTabIndicator(list, indicator, sliding);
+  useTabIndicator(list, indicator, sliding, JSON.stringify([variant, tabs.map((tab) => tab.id)]));
   const select = (id: string): void => {
     if (activeTab === undefined) dispatch(tabSelected({ group, tab: id }));
     onTabChange?.(id);
