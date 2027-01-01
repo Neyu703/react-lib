@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "../../Button.js";
+import { Button } from "../../web/buttons/Button.js";
 import type { MessageContent } from "../../messages/draft.js";
-import { SearchField } from "../../SearchField.js";
-import { Select } from "../../Select.js";
-import { Switch } from "../../Switch.js";
+import { SearchField } from "../../web/inputs/SearchField.js";
+import { Select } from "../../web/inputs/Select.js";
+import { Switch } from "../../web/inputs/Switch.js";
 import { useReactLibDispatch, useReactLibSelector, useReactLibThunk } from "../../core/hooks.js";
 import { Notice } from "../feedback/index.js";
 import { EMPTY_PANEL, adminPanelPatched } from "./slice.js";

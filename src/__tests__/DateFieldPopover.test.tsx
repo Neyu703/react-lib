@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { DateField } from "../DateField.js";
+import { DateField } from "../web/inputs/DateField.js";
 
 type Props = Partial<Parameters<typeof DateField>[0]>;
 const setup = (initial = "", props: Props = {}) => {

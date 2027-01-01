@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { ProgressBar } from "../ProgressBar.js";
-import { Spinner } from "../Spinner.js";
+import { ProgressBar } from "../web/display/ProgressBar.js";
+import { Spinner } from "../web/display/Spinner.js";
 
 describe("Spinner", () => {
   it("is a status region with a German default name", () => {

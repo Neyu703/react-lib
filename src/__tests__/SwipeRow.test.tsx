@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SwipeRow } from "../SwipeRow.js";
+import { SwipeRow } from "../web/layout/SwipeRow.js";
 
 const setup = () => {
   const archive = vi.fn();

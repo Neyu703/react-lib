@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeEventSource } from "../testing/eventSource.js";
-import { reportWindowClosed, useServerLifeline } from "../useServerLifeline.js";
+import { reportWindowClosed, useServerLifeline } from "../web/hooks/useServerLifeline.js";
 
 beforeEach(() => {
   FakeEventSource.reset();

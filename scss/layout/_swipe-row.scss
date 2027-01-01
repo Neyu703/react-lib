@@ -1,0 +1,113 @@
+@use "../mixins" as *;
+@use "../buttons/button-states" as *;
+
+.swipe-row {
+  // a spring: it overshoots a little and settles
+  --swipe-spring: linear(0, 0.36 8%, 0.77 17%, 1.04 27%, 1.13 35%, 1.09 44%, 1 56%, 0.97 66%, 1 82%, 1);
+  --swipe-time: calc(var(--motion, 0.22s) * 2.2);
+
+  display: grid;
+  overflow: hidden;
+  background: var(--bg-card);
+  color: var(--label);
+
+  // content and actions share one cell, the content on top
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  &[data-open] .swipe-row-content {
+    margin-inline-end: var(--swipe-width, 0px);
+  }
+}
+
+.swipe-row-content {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+  background: var(--bg-card);
+  touch-action: pan-y;
+  min-width: 0;
+  transition: margin-inline-end var(--swipe-time) var(--swipe-spring);
+}
+
+.swipe-row[data-dragging] .swipe-row-content {
+  transition: none;
+  user-select: none;
+}
+
+.swipe-row-body {
+  flex: 1;
+  min-width: 0;
+  @include ellipsis;
+}
+
+.swipe-row-toggle {
+  min-width: var(--tap-target, 36px);
+  min-height: var(--tap-target, 36px);
+  border: 0;
+  border-radius: var(--radius-control, 8px);
+  background: transparent;
+  color: var(--label-secondary);
+  font: inherit;
+  cursor: pointer;
+
+  @include quiet-button-states(-2px);
+}
+
+.swipe-row-actions {
+  display: flex;
+  justify-self: end;
+
+  // hidden while shut, so the keyboard does not reach what is not there; only after the row has closed
+  .swipe-row:not([data-open], [data-dragging]) & {
+    visibility: hidden;
+    transition: visibility 0s var(--swipe-time);
+  }
+}
+
+.swipe-row-action {
+  // the first action colours the gap the spring and the rubber band open
+  &:first-child {
+    box-shadow: -48px 0 0 var(--tint);
+
+    &[data-tone="danger"] {
+      box-shadow: -48px 0 0 var(--red);
+    }
+
+    &:dir(rtl) {
+      box-shadow: 48px 0 0 var(--tint);
+    }
+  }
+
+  min-width: 72px;
+  min-height: var(--tap-target, 36px);
+  padding: 0 14px;
+  border: 0;
+  background: var(--tint);
+  color: var(--on-tint);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &[data-tone="danger"] {
+    background: var(--red);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+
+  &:active {
+    filter: brightness(0.9);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--on-tint);
+    outline-offset: -4px;
+  }
+}

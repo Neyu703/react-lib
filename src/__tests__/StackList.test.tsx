@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { StackList } from "../StackList.js";
+import { StackList } from "../web/layout/StackList.js";
 import { moveBlock, shiftBlock } from "../shared/stackOrder.js";
 
 function Harness({ picked = [] as string[] }) {

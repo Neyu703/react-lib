@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CopyButton } from "../CopyButton.js";
-import { copyText } from "../clipboard.js";
+import { CopyButton } from "../web/buttons/CopyButton.js";
+import { copyText } from "../web/hooks/clipboard.js";
 
 function setClipboard(value: unknown): void {
   Object.defineProperty(navigator, "clipboard", { value, configurable: true });

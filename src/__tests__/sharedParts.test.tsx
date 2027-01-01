@@ -2,15 +2,15 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { ActionBar } from "../ActionBar.js";
-import { Button } from "../Button.js";
-import { Chip } from "../Chip.js";
-import { ExternalLink } from "../ExternalLink.js";
-import { ListGroup, ListRow, SwitchRow } from "../List.js";
+import { ActionBar } from "../web/layout/ActionBar.js";
+import { Button } from "../web/buttons/Button.js";
+import { Chip } from "../web/display/Chip.js";
+import { ExternalLink } from "../web/buttons/ExternalLink.js";
+import { ListGroup, ListRow, SwitchRow } from "../web/layout/List.js";
 import { Notice } from "../modules/feedback/index.js";
-import { SearchField } from "../SearchField.js";
-import { Sheet } from "../Sheet.js";
-import { UndoBar } from "../UndoBar.js";
+import { SearchField } from "../web/inputs/SearchField.js";
+import { Sheet } from "../web/overlays/Sheet.js";
+import { UndoBar } from "../web/overlays/UndoBar.js";
 
 describe("texts set by a prop", () => {
   it("names the clear button of a search field", () => {

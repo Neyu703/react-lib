@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoDateText, completeDateText } from "../dateTyping.js";
+import { autoDateText, completeDateText } from "../web/inputs/dateTyping.js";
 
 const year = String(new Date().getFullYear());
 

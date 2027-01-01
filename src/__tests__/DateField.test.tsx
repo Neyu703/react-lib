@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { DateField, formatDate, parseDate } from "../DateField.js";
+import { DateField, formatDate, parseDate } from "../web/inputs/DateField.js";
 
 const year = new Date().getFullYear();
 

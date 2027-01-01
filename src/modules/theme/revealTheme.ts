@@ -1,5 +1,5 @@
 import { flushSync } from "react-dom";
-import { motionMs } from "../../useFlip.js";
+import { motionMs } from "../../web/hooks/useFlip.js";
 
 /** Runs `change` so that the new look spreads in a circle from `origin`. Without View Transitions, with motion off
  *  or reduced, `change` just runs. */

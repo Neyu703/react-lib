@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EffectImage } from "../EffectImage.js";
+import { EffectImage } from "../web/display/EffectImage.js";
 import { readPixels } from "../effects/readPixels.js";
 import { MODIFIER_EFFECTS, RARITY_TIERS } from "../effects/presets.js";
 

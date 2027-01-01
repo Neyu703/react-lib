@@ -1,4 +1,4 @@
-import { Button } from "../../Button.js";
+import { Button } from "../../web/buttons/Button.js";
 import { CLOSE, isUrgent } from "../../shared/defaults.js";
 import type { NoticeProps } from "./types.js";
 

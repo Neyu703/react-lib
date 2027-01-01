@@ -1,7 +1,7 @@
 import { useCallback, useState, type CSSProperties } from "react";
-import { Button } from "../../Button.js";
-import { InfoTip } from "../../InfoTip.js";
-import { Switch } from "../../Switch.js";
+import { Button } from "../../web/buttons/Button.js";
+import { InfoTip } from "../../web/overlays/InfoTip.js";
+import { Switch } from "../../web/inputs/Switch.js";
 import { DialogFrame, Modal } from "../dialogs/index.js";
 import { reactLibHandlers } from "../../core/host.js";
 import type { ChangelogData, ChangelogEntry } from "./types.js";

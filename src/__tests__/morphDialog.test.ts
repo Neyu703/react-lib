@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { morphDialog } from "../morphDialog.js";
+import { morphDialog } from "../web/overlays/morphDialog.js";
 
 const root = document.documentElement;
 const named = (element: HTMLElement) => element.style.getPropertyValue("view-transition-name");

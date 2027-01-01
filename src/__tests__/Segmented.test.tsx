@@ -48,7 +48,7 @@ describe("Segmented", () => {
 });
 
 describe("Segmented styles", () => {
-  const css = compile(resolve(process.cwd(), "scss/_segmented.scss")).css;
+  const css = compile(resolve(process.cwd(), "scss/inputs/_segmented.scss")).css;
 
   it("keeps the group at least as wide as its labels so flex parents cannot squeeze them together", () => {
     expect(css).toMatch(/\.segmented \{[^}]*min-width: max-content;/);
