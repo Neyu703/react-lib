@@ -12,7 +12,8 @@ const useStyles = nativeStyles((colors) =>
     notice: { flexDirection: "row", gap: 8 },
     // The controls are taller than one line of text.
     withControls: { alignItems: "center" },
-    text: { flex: 1, color: colors.label, fontSize: 14, lineHeight: 19 },
+    // Without a minimum of 0 a browser would not break a long word, such as an address.
+    text: { flex: 1, minWidth: 0, color: colors.label, fontSize: 14, lineHeight: 19 },
   }),
 );
 
