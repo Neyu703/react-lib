@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { SelectContract } from "../shared/contracts.js";
 import { NO_SELECT, RADIUS_CONTROL, withFeedback, withTint } from "./feedback.js";
 import { Glyph } from "./Glyph.js";
+import { useLineLimit } from "./largeText.js";
 import { Sheet } from "./Sheet.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
 
@@ -13,6 +14,7 @@ const useStyles = nativeStyles((colors) =>
       flexDirection: "row",
       alignItems: "center",
       gap: 8,
+      paddingVertical: 4,
       borderWidth: 1,
       borderColor: colors.separatorStrong,
       borderRadius: RADIUS_CONTROL,
@@ -49,6 +51,7 @@ export function Select<T extends string>({
   closeLabel,
 }: SelectContract<T> & { scale?: number; closeLabel?: string }) {
   const styles = useStyles();
+  const lineLimit = useLineLimit();
   const { colors } = useNativeUi();
   const [isOpen, setIsOpen] = useState(false);
   const chosen = options.find(([key]) => key === value)?.[1] ?? "";
@@ -65,7 +68,7 @@ export function Select<T extends string>({
         aria-expanded={isOpen}
       >
         <Text style={[styles.label, { fontSize }]}>{label}</Text>
-        <Text style={[styles.value, { fontSize }]} numberOfLines={1}>
+        <Text style={[styles.value, { fontSize }]} numberOfLines={lineLimit}>
           {chosen}
         </Text>
         <Glyph icon="expand" size={16 * scale} color={colors.labelTertiary} />

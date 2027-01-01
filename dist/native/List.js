@@ -3,6 +3,7 @@ import { Children, isValidElement } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { NO_SELECT, RADIUS_PANEL, withTint } from "./feedback.js";
 import { Glyph } from "./Glyph.js";
+import { useLineLimit } from "./largeText.js";
 import { SwitchTrack } from "./Switch.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
 const ROW_PADDING = 16;
@@ -33,9 +34,10 @@ function IconTile({ icon, color }) {
 /** A row that opens a page, picks a value, does something or only shows a value. */
 export function ListRow({ label, value, icon, iconColor, onClick, disabled = false, current = false, trailing, }) {
     const styles = useStyles();
+    const lineLimit = useLineLimit();
     const { colors } = useNativeUi();
     const isChoice = trailing === "chosen" || trailing === "unchosen";
-    const content = (_jsxs(_Fragment, { children: [icon ? _jsx(IconTile, { icon: icon, color: iconColor }) : null, _jsx(Text, { style: [styles.label, onClick && !trailing && styles.action], children: label }), value !== undefined && (_jsx(Text, { style: styles.value, numberOfLines: 1, children: value })), trailing === "page" && _jsx(Glyph, { icon: "open", size: 18, color: colors.labelTertiary }), trailing === "chosen" && _jsx(Glyph, { icon: "check", size: 20, color: colors.tintLabel })] }));
+    const content = (_jsxs(_Fragment, { children: [icon ? _jsx(IconTile, { icon: icon, color: iconColor }) : null, _jsx(Text, { style: [styles.label, onClick && !trailing && styles.action], children: label }), value !== undefined && (_jsx(Text, { style: styles.value, numberOfLines: lineLimit, children: value })), trailing === "page" && _jsx(Glyph, { icon: "open", size: 18, color: colors.labelTertiary }), trailing === "chosen" && _jsx(Glyph, { icon: "check", size: 20, color: colors.tintLabel })] }));
     if (!onClick)
         return _jsx(View, { style: styles.row, children: content });
     return (_jsx(Pressable, { style: withTint([styles.row, current && styles.active, disabled && styles.locked], styles.active), onPress: () => onClick(), disabled: disabled, role: isChoice ? "radio" : "button", "aria-label": value ? `${label}, ${value}` : label, "aria-checked": isChoice ? trailing === "chosen" : undefined, ...(current ? { "aria-current": "page" } : {}), children: content }));

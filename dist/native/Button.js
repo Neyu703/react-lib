@@ -2,6 +2,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 import { NO_SELECT, RADIUS_CONTROL, withFeedback } from "./feedback.js";
 import { Glyph } from "./Glyph.js";
+import { useLineLimit } from "./largeText.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
 const SIZES = {
     small: { minHeight: 36, paddingHorizontal: 12, fontSize: 13, icon: 16, hitSlop: 4 },
@@ -11,7 +12,7 @@ const SIZES = {
 /** Less padding, so that its text lines up with what is around it. */
 const PLAIN_PADDING = 8;
 const useStyles = nativeStyles((colors) => StyleSheet.create({
-    button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: RADIUS_CONTROL },
+    button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 4, borderRadius: RADIUS_CONTROL },
     primary: { backgroundColor: colors.tint },
     secondary: { backgroundColor: colors.tintSoft },
     danger: { backgroundColor: colors.red },
@@ -24,6 +25,7 @@ const useStyles = nativeStyles((colors) => StyleSheet.create({
 /** A text button with an optional icon. While `loading` a spinner takes the icon's place. */
 export function Button({ variant = "secondary", size = "normal", scale = 1, disabled = false, loading = false, icon, onClick, children, style, "aria-label": name, }) {
     const styles = useStyles();
+    const lineLimit = useLineLimit();
     const { colors } = useNativeUi();
     const measures = SIZES[size];
     const isLocked = disabled || loading;
@@ -45,5 +47,5 @@ export function Button({ variant = "secondary", size = "normal", scale = 1, disa
             },
             isLocked && lockedLook,
             style,
-        ]), onPress: () => onClick?.(), disabled: isLocked, hitSlop: measures.hitSlop, role: "button", "aria-label": name ?? (typeof children === "string" ? children : undefined), "aria-busy": loading, children: [sign, _jsx(Text, { style: [styles.label, { color, fontSize: measures.fontSize * scale }], numberOfLines: 1, children: children })] }));
+        ]), onPress: () => onClick?.(), disabled: isLocked, hitSlop: measures.hitSlop, role: "button", "aria-label": name ?? (typeof children === "string" ? children : undefined), "aria-busy": loading, children: [sign, _jsx(Text, { style: [styles.label, { color, fontSize: measures.fontSize * scale }], numberOfLines: lineLimit, children: children })] }));
 }

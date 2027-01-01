@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type Vi
 import type { ButtonContract } from "../shared/contracts.js";
 import { NO_SELECT, RADIUS_CONTROL, withFeedback } from "./feedback.js";
 import { Glyph, type NativeIcon } from "./Glyph.js";
+import { useLineLimit } from "./largeText.js";
 import { nativeStyles, useNativeUi } from "./ui.js";
 
 const SIZES = {
@@ -17,7 +18,7 @@ const PLAIN_PADDING = 8;
 
 const useStyles = nativeStyles((colors) =>
   StyleSheet.create({
-    button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: RADIUS_CONTROL },
+    button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 4, borderRadius: RADIUS_CONTROL },
     primary: { backgroundColor: colors.tint },
     secondary: { backgroundColor: colors.tintSoft },
     danger: { backgroundColor: colors.red },
@@ -50,6 +51,7 @@ export function Button({
   "aria-label": name,
 }: ButtonProps) {
   const styles = useStyles();
+  const lineLimit = useLineLimit();
   const { colors } = useNativeUi();
   const measures = SIZES[size];
   const isLocked = disabled || loading;
@@ -81,7 +83,7 @@ export function Button({
       aria-busy={loading}
     >
       {sign}
-      <Text style={[styles.label, { color, fontSize: measures.fontSize * scale }]} numberOfLines={1}>
+      <Text style={[styles.label, { color, fontSize: measures.fontSize * scale }]} numberOfLines={lineLimit}>
         {children}
       </Text>
     </Pressable>
