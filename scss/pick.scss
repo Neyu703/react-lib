@@ -1,0 +1,79 @@
+// Styles of only the exports an app uses, in the order of styles-core:
+// @use "@neyu703/react-lib/scss/pick" with ($components: ("Button", "Select"));
+@use "sass:map";
+@use "sass:meta";
+@use "pick-map" as pick;
+
+$components: () !default;
+
+$needed: ("utilities": true);
+@each $component in $components {
+  @if not map.has-key(pick.$map, $component) {
+    @error "react-lib has no export #{$component}";
+  }
+  @each $partial in map.get(pick.$map, $component) {
+    $needed: map.set($needed, $partial, true);
+  }
+}
+
+// meta.load-css instead of @use: which files load depends on $components
+$order: (
+  "inputs/segmented",
+  "modules/language-switcher",
+  "buttons/icon-button",
+  "overlays/info-tip",
+  "layout/wizard-steps",
+  "overlays/float",
+  "display/skeleton",
+  "modules/auth",
+  "inputs/search-field",
+  "inputs/date-field",
+  "inputs/time-field",
+  "inputs/preview-select",
+  "modules/theme",
+  "modules/dialog",
+  "modules/color-field",
+  "buttons/button",
+  "buttons/unstyled",
+  "display/status-pill",
+  "inputs/select",
+  "modules/tabs",
+  "layout/sidebar",
+  "inputs/switch",
+  "layout/collapsible",
+  "overlays/context-menu",
+  "modules/optimistic",
+  "display/spinner",
+  "display/effect-image",
+  "display/progress-bar",
+  "modules/notice",
+  "modules/activity",
+  "modules/admin-console",
+  "inputs/stepper",
+  "inputs/number-field",
+  "inputs/file-drop",
+  "display/empty-state",
+  "display/stat-tile",
+  "display/sparkline",
+  "inputs/selection",
+  "display/surfaces",
+  "buttons/hold-button",
+  "layout/swipe-row",
+  "layout/stack-list",
+  "display/cover-glow",
+  "modules/theme-reveal",
+  "overlays/dialog-morph",
+  "display/chip",
+  "buttons/external-link",
+  "overlays/undo-bar",
+  "layout/action-bar",
+  "overlays/sheet",
+  "layout/list",
+  "utilities",
+);
+
+@each $partial in $order {
+  @if map.has-key($needed, $partial) {
+    @include meta.load-css($partial);
+  }
+}
