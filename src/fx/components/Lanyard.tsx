@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { animate, classes, reducedMotion } from "../motion.js";
 
@@ -66,7 +66,8 @@ export function Lanyard({ label, children, back, length = 90, className }: Lanya
     });
   };
 
-  useEffect(() => {
+  // Layout effect: its cleanup runs before a pending frame could find the nodes gone
+  useLayoutEffect(() => {
     // Falls in once
     state.current = { x: -50, y: -30, vx: 0, vy: 0, twist: -35, spin: 0 };
     swing();
