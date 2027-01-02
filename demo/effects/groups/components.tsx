@@ -183,6 +183,11 @@ function crate(): ArrayBuffer {
   return glb.buffer;
 }
 
+const tile = (hue: number, mark: string): string =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="hsl(${hue} 80% 62%)"/><stop offset="1" stop-color="hsl(${hue + 70} 70% 30%)"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><text x="200" y="260" font-family="sans-serif" font-size="170" font-weight="800" text-anchor="middle" fill="#fff">${mark}</text></svg>`,
+  )}`;
+
 export const components: Group = {
   title: "Komponenten",
   blocks: [
@@ -345,6 +350,11 @@ export const components: Group = {
           <div className="spacer" />
         </div>
       ),
+    },
+    {
+      name: "GooeyMelt",
+      note: "Kacheln zusammenziehen oder antippen, Escape trennt.",
+      render: () => <fx.GooeyMelt first={{ src: tile(200, "A"), alt: "Bild A" }} second={{ src: tile(340, "B"), alt: "Bild B" }} />,
     },
   ],
 };

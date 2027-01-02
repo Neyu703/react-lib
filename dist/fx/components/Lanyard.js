@@ -1,5 +1,5 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { animate, classes, reducedMotion } from "../motion.js";
 const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
 /** A badge on a strap: grab it, swing it, let go. It twists in space as it moves and comes to rest like a pendulum. */
@@ -48,7 +48,8 @@ export function Lanyard({ label, children, back, length = 90, className }) {
             return energy > 0.6;
         });
     };
-    useEffect(() => {
+    // Layout effect: its cleanup runs before a pending frame could find the nodes gone
+    useLayoutEffect(() => {
         // Falls in once
         state.current = { x: -50, y: -30, vx: 0, vy: 0, twist: -35, spin: 0 };
         swing();

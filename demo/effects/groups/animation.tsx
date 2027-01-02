@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import * as fx from "../../../src/fx/index.js";
 import type { Group } from "../block.js";
 
@@ -9,6 +11,33 @@ const PICTURES = [picture("#0a6cff", "#19c3a6"), picture("#ff5f6d", "#ffc371"), 
 const MARK = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><text x="320" y="270" font-family="system-ui,sans-serif" font-weight="900" font-size="220" text-anchor="middle">SLOP</text></svg>',
 )}`;
+
+function WaveDemo() {
+  const [done, setDone] = useState(false);
+  return (
+    <fx.ConfirmWave
+      done={done}
+      className="fill"
+      after={
+        <div className="column" style={{ padding: 24, textAlign: "center" }}>
+          <strong>Bestellt</strong>
+          <span>3 Artikel sind unterwegs.</span>
+          <button type="button" onClick={() => setDone(false)}>
+            Zurück
+          </button>
+        </div>
+      }
+    >
+      <div className="column" style={{ padding: 24, textAlign: "center" }}>
+        <strong>Warenkorb</strong>
+        <span>3 Artikel, 48,90 €</span>
+        <button type="button" onClick={() => setDone(true)}>
+          Kostenpflichtig bestellen
+        </button>
+      </div>
+    </fx.ConfirmWave>
+  );
+}
 
 export const animation: Group = {
   title: "Animation",
@@ -345,5 +374,6 @@ export const animation: Group = {
         </fx.Marquee>
       ),
     },
+    { name: "ConfirmWave", note: "Bestätigen schickt eine Welle vom Knopf aus.", render: () => <WaveDemo /> },
   ],
 };

@@ -34,3 +34,4 @@ export { PromptBar } from "./PromptBar.js";
 export { RefineFrame } from "./RefineFrame.js";
 export { RewriteDiff } from "./RewriteDiff.js";
 export { VoicePill } from "./VoicePill.js";
+export { VoiceGlow } from "./VoiceGlow.js";

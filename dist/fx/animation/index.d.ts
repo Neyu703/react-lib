@@ -20,3 +20,4 @@ export { PixelSwap, type PixelSwapProps } from "./PixelSwap.js";
 export { ScrollExpand, type ScrollExpandProps } from "./ScrollExpand.js";
 export { StickerPeel, type StickerPeelProps } from "./StickerPeel.js";
 export type { TrailVariant } from "./trailScenes.js";
+export { ConfirmWave, type ConfirmWaveProps } from "./ConfirmWave.js";

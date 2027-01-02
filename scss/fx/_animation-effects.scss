@@ -772,3 +772,71 @@
     animation-name: fx-upright;
   }
 }
+
+// ConfirmWave
+.fx-flood {
+  --fx-flood: 0;
+  --fx-crest: 0;
+  --fx-x: 50%;
+  --fx-y: 50%;
+  --fx-reach: 150%;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--separator);
+  border-radius: var(--fx-radius);
+  background: var(--bg-card);
+  color: var(--label);
+  isolation: isolate;
+
+  &[data-done] {
+    --fx-flood: 1;
+  }
+}
+
+.fx-flood-surface {
+  display: grid;
+}
+
+// both states share one cell, so the box keeps the height of the taller one
+.fx-flood-layer {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  background: var(--bg-card);
+  outline: none;
+
+  &:nth-of-type(2) {
+    clip-path: circle(calc(var(--fx-flood) * var(--fx-reach)) at var(--fx-x) var(--fx-y));
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--fx-accent);
+  }
+}
+
+.fx-flood:not([data-running]) .fx-flood-layer:not([data-active]) {
+  visibility: hidden;
+}
+
+.fx-flood-crest {
+  --fx-crest-size: calc(var(--fx-flood) * var(--fx-reach) * 2);
+  position: absolute;
+  top: var(--fx-y);
+  left: var(--fx-x);
+  inline-size: var(--fx-crest-size);
+  block-size: var(--fx-crest-size);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    transparent 62%,
+    color-mix(in oklab, var(--fx-flood-colour, var(--fx-accent)) 35%, transparent) 82%,
+    var(--fx-flood-colour, var(--fx-accent)) 97%,
+    transparent
+  );
+  opacity: var(--fx-crest);
+  pointer-events: none;
+}
+
+.fx-flood-filter {
+  position: absolute;
+}

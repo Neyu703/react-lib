@@ -6240,6 +6240,63 @@ label.option-row[aria-current] {
     animation-name: fx-upright;
   }
 }
+.fx-flood {
+  --fx-flood: 0;
+  --fx-crest: 0;
+  --fx-x: 50%;
+  --fx-y: 50%;
+  --fx-reach: 150%;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--separator);
+  border-radius: var(--fx-radius);
+  background: var(--bg-card);
+  color: var(--label);
+  isolation: isolate;
+}
+.fx-flood[data-done] {
+  --fx-flood: 1;
+}
+
+.fx-flood-surface {
+  display: grid;
+}
+
+.fx-flood-layer {
+  grid-area: 1/1;
+  min-inline-size: 0;
+  background: var(--bg-card);
+  outline: none;
+}
+.fx-flood-layer:nth-of-type(2) {
+  clip-path: circle(calc(var(--fx-flood) * var(--fx-reach)) at var(--fx-x) var(--fx-y));
+}
+.fx-flood-layer:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--fx-accent);
+}
+
+.fx-flood:not([data-running]) .fx-flood-layer:not([data-active]) {
+  visibility: hidden;
+}
+
+.fx-flood-crest {
+  --fx-crest-size: calc(var(--fx-flood) * var(--fx-reach) * 2);
+  position: absolute;
+  top: var(--fx-y);
+  left: var(--fx-x);
+  inline-size: var(--fx-crest-size);
+  block-size: var(--fx-crest-size);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 62%, color-mix(in oklab, var(--fx-flood-colour, var(--fx-accent)) 35%, transparent) 82%, var(--fx-flood-colour, var(--fx-accent)) 97%, transparent);
+  opacity: var(--fx-crest);
+  pointer-events: none;
+}
+
+.fx-flood-filter {
+  position: absolute;
+}
+
 .fx-reveal {
   opacity: 0;
   transition: opacity var(--fx-slow) var(--fx-ease), translate var(--fx-slow) var(--fx-spring), scale var(--fx-slow) var(--fx-ease), filter var(--fx-slow) var(--fx-ease);
@@ -8241,6 +8298,58 @@ label.option-row[aria-current] {
     transition: none;
   }
 }
+.fx-melt {
+  position: relative;
+  inline-size: min(100%, 520px);
+  aspect-ratio: 25/11;
+}
+.fx-melt canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.fx-melt > .fx-melt-tile {
+  position: absolute;
+  inset-block-start: 6.8%;
+  inline-size: 38%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 13%;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.fx-melt > .fx-melt-tile:nth-of-type(1) {
+  left: calc(6% + var(--fx-melt) * 13%);
+}
+.fx-melt > .fx-melt-tile:nth-of-type(2) {
+  right: calc(6% + var(--fx-melt) * 13%);
+}
+.fx-melt > .fx-melt-tile:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 3px;
+}
+.fx-melt > .fx-melt-tile img {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.fx-melt[data-liquid] > .fx-melt-tile img {
+  opacity: 0;
+}
+
+.fx-melt[data-dragging] > .fx-melt-tile {
+  cursor: grabbing;
+}
+
 .fx-secret-box, .fx-code-slot, .fx-scrub, .fx-glide {
   box-sizing: border-box;
   border: 1px solid var(--separator);
@@ -9120,8 +9229,19 @@ label.option-row[aria-current] {
   animation-duration: 1.4s, 1.2s;
   border-radius: 30% 70% 62% 38%/55% 35% 65% 45%;
 }
+.fx-orb[data-state=searching] i {
+  animation-duration: 2.2s, 2.4s;
+}
 .fx-orb[data-state=speaking] i {
   animation-duration: 3s, 0.6s;
+}
+.fx-orb canvas {
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--fx-accent);
+}
+.fx-orb[data-variant=dots] {
+  scale: 1;
 }
 
 @keyframes fx-gauge-breathe {
@@ -10538,6 +10658,47 @@ button.fx-call-head:focus-visible {
     outline: 2px solid Highlight;
   }
 }
+.fx-voiceglow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--fx-voiceglow-radius, 24px);
+}
+
+.fx-voiceglow-light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.fx-voiceglow-light i {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 100%;
+  background: radial-gradient(55% 70% at 32% 108%, color-mix(in oklab, var(--fx-accent) 70%, transparent), transparent 72%), radial-gradient(55% 60% at 70% 110%, color-mix(in oklab, var(--fx-accent-2) 70%, transparent), transparent 72%), linear-gradient(to top, var(--fx-accent) 0 2px, transparent 2px);
+  opacity: 0;
+  scale: 1 calc(0.35 + var(--fx-level) * 0.65);
+  transform-origin: bottom;
+  transition: opacity var(--fx-mid) var(--fx-ease), scale var(--fx-fast) var(--fx-ease);
+}
+
+.fx-voiceglow[data-active] .fx-voiceglow-light i {
+  opacity: calc(0.45 + var(--fx-level) * 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-voiceglow-light i {
+    scale: 1 0.6;
+    transition: none;
+  }
+}
+:root[data-motion=off] .fx-voiceglow-light i {
+  scale: 1 0.6;
+  transition: none;
+}
+
 .fx-draw path {
   stroke-dasharray: 1;
   animation: fx-stroke var(--fx-mid) var(--fx-ease);

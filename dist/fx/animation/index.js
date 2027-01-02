@@ -18,3 +18,4 @@ export { Orbit } from "./Orbit.js";
 export { PixelSwap } from "./PixelSwap.js";
 export { ScrollExpand } from "./ScrollExpand.js";
 export { StickerPeel } from "./StickerPeel.js";
+export { ConfirmWave } from "./ConfirmWave.js";

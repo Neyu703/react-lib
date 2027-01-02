@@ -25,3 +25,4 @@ export { parseObj } from "./mesh.js";
 export { loadGltf, parseGltf } from "./gltf/parse.js";
 export { UnsupportedModelError } from "./gltf/document.js";
 export { ModelViewer } from "./ModelViewer.js";
+export { GooeyMelt } from "./GooeyMelt.js";

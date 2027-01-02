@@ -1,10 +1,13 @@
+import { type OrbState } from "./OrbDots.js";
 export type SignalOrbProps = {
-    state: "idle" | "listening" | "thinking" | "speaking";
+    state: OrbState;
+    /** `blob` is a soft orb, `dots` a swarm of points that moves differently per state. */
+    variant?: "blob" | "dots";
     /** Loudness from 0 to 1, for listening and speaking. */
     level?: number;
     label?: string;
     size?: number;
     className?: string;
 };
-/** A soft orb that shows what an assistant is doing: it breathes, listens, swirls or pulses. */
-export declare function SignalOrb({ state, level, label, size, className }: SignalOrbProps): import("react").JSX.Element;
+/** An orb that shows what an assistant is doing: it breathes, listens, works, searches or speaks. */
+export declare function SignalOrb({ state, variant, level, label, size, className }: SignalOrbProps): import("react").JSX.Element;

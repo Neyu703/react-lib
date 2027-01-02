@@ -4,7 +4,9 @@ Alle 39 Effekte der Gruppe haben eine eigene Version. Alles selbst geschrieben, 
 
 ## Exporte
 
-Reveal, ScrollExpand, PixelSwap, Marquee, Magnet, CursorReticle, ClickSpark, BorderBeam, NeonMark, Glare, CursorTrail, ImageTrail, EdgeBlur, Grain, DitherVeil, BlurShape, Distortion, CubeField, Orbit, StickerPeel
+Reveal, ScrollExpand, PixelSwap, Marquee, Magnet, CursorReticle, ClickSpark, BorderBeam, NeonMark, Glare, CursorTrail, ImageTrail, EdgeBlur, Grain, DitherVeil, BlurShape, Distortion, CubeField, Orbit, StickerPeel, ConfirmWave
+
+`ConfirmWave` (`done`, `children`, `after`, `color`): Beim Bestätigen läuft eine Farbwelle vom Knopf aus, verbiegt die Fläche und lässt den nächsten Zustand zurück. Der Fokus wandert mit. Reduzierte Bewegung wechselt sofort; wo der Browser keinen SVG-Filter auf HTML anwendet, fehlt nur das Verbiegen.
 
 ## Zuordnung
 

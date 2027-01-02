@@ -26,3 +26,4 @@ export { loadGltf, parseGltf } from "./gltf/parse.js";
 export { type DracoModule, type GltfDecoders, type MeshoptDecoder } from "./gltf/decompress.js";
 export { UnsupportedModelError } from "./gltf/document.js";
 export { ModelViewer, type ModelViewerLabels, type ModelViewerProps } from "./ModelViewer.js";
+export { GooeyMelt, type GooeyMeltProps, type MeltPicture } from "./GooeyMelt.js";

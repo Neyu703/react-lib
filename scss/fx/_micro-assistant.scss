@@ -706,3 +706,53 @@ button.fx-call-head {
     outline: 2px solid Highlight;
   }
 }
+
+// VoiceGlow
+.fx-voiceglow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  // matches the PromptBar; set it for a field with other corners
+  border-radius: var(--fx-voiceglow-radius, 24px);
+}
+
+.fx-voiceglow-light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 100%;
+    background:
+      radial-gradient(55% 70% at 32% 108%, color-mix(in oklab, var(--fx-accent) 70%, transparent), transparent 72%),
+      radial-gradient(55% 60% at 70% 110%, color-mix(in oklab, var(--fx-accent-2) 70%, transparent), transparent 72%),
+      linear-gradient(to top, var(--fx-accent) 0 2px, transparent 2px);
+    opacity: 0;
+    scale: 1 calc(0.35 + var(--fx-level) * 0.65);
+    transform-origin: bottom;
+    transition:
+      opacity var(--fx-mid) var(--fx-ease),
+      scale var(--fx-fast) var(--fx-ease);
+  }
+}
+
+.fx-voiceglow[data-active] .fx-voiceglow-light i {
+  opacity: calc(0.45 + var(--fx-level) * 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-voiceglow-light i {
+    scale: 1 0.6;
+    transition: none;
+  }
+}
+
+:root[data-motion="off"] .fx-voiceglow-light i {
+  scale: 1 0.6;
+  transition: none;
+}

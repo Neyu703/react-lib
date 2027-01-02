@@ -4,7 +4,7 @@ Stand pro Zeile: abgedeckt, teilweise oder offen. Alles selbst geschrieben, nich
 
 ## Exporte
 
-`SpotlightCard`, `CardGrid`, `DecayCard`, `SpecularButton`, `Dock`, `CardStack`, `CardFan`, `ScrollStack`, `Folder`, `Carousel`, `SphereGallery`, `DriftWall`, `FlyingPosters`, `Masonry`, `GlidingNav`, `RevealMenu`, `FlowingMenu`, `OptionArc`, `ElasticSlider`, `ArcSlider`, `AnimatedList`, `ModelViewer` (+ `parseObj`, `parseGltf`, `loadGltf`), `Lanyard`, `GlassLens`
+`SpotlightCard`, `CardGrid`, `DecayCard`, `SpecularButton`, `Dock`, `CardStack`, `CardFan`, `ScrollStack`, `Folder`, `Carousel`, `SphereGallery`, `DriftWall`, `FlyingPosters`, `Masonry`, `GlidingNav`, `RevealMenu`, `FlowingMenu`, `OptionArc`, `ElasticSlider`, `ArcSlider`, `AnimatedList`, `ModelViewer` (+ `parseObj`, `parseGltf`, `loadGltf`), `Lanyard`, `GlassLens`, `GooeyMelt`
 
 ## Zuordnung
 
@@ -30,6 +30,10 @@ Stand pro Zeile: abgedeckt, teilweise oder offen. Alles selbst geschrieben, nich
 | `GlassSurface` (gab es schon), `GlassLens` | GlassSurface, FluidGlass | abgedeckt |
 | `ModelViewer` | ModelViewer | abgedeckt: OBJ und glTF 2.0 (GLB oder eingebettete Daten) mit Farben, Texturen, Skins, Morph-Targets und Animationen, auf 2D-Canvas für kleine Modelle. meshopt- und Draco-Kompression mit einem Decoder der App (`decoders`). Ohne externe Dateien und KTX2-Texturen |
 | `Lanyard` (`back`) | Lanyard | abgedeckt: die Karte verdreht sich beim Schwingen in 3D und lässt sich umdrehen |
+
+## GooeyMelt
+
+Zwei Bildkacheln, die beim Zusammenziehen ineinanderfließen. Antippen oder Enter verschmilzt, Escape trennt; `merged`/`onMergedChange` steuern von außen. Die Bilder brauchen bei fremder Herkunft CORS, ohne WebGL2 überlappen die Kacheln nur.
 
 ## ModelViewer: Animationen und Kompression
 

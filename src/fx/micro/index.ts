@@ -35,3 +35,5 @@ export { RefineFrame, type RefineFrameProps } from "./RefineFrame.js";
 export { RewriteDiff, type RewriteDiffProps } from "./RewriteDiff.js";
 export { VoicePill, type VoicePillProps } from "./VoicePill.js";
 export type { ActionState } from "./useAction.js";
+export { VoiceGlow, type VoiceGlowProps } from "./VoiceGlow.js";
+export type { OrbState } from "./OrbDots.js";

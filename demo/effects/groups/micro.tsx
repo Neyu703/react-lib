@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import * as fx from "../../../src/fx/index.js";
 import { AgentGate, AgentRelay, CallChip, PromptBar, RefineFrame, RewriteDiff, VoicePill, ChapterRail, Discard, Dodge, FanStack, FocusLens, SwipeToast, TearTicket, WarmTooltip, ActivityRibbon, CometDial, ContextMeter, LatticeLoader, SignalOrb, SloshGauge, StatusMark, ThoughtLine, Checkbox, CodeInput, FlipCard, GlideList, RadioGroup, Rating, ScrubField, SecretField, Slider, SendButton, SlideConfirm, ToggleBurst, UndoButton } from "../../../src/fx/index.js";
 import { Segmented } from "../../../src/web/inputs/Segmented.js";
 import { Switch } from "../../../src/web/inputs/Switch.js";
@@ -243,6 +244,27 @@ function Chat() {
   );
 }
 
+function OrbAndGlow() {
+  const states: fx.OrbState[] = ["idle", "listening", "thinking", "searching", "speaking"];
+  const [at, setAt] = useState(1);
+  const [level, setLevel] = useState(0.6);
+  const [text, setText] = useState("");
+  return (
+    <div className="column" style={{ inlineSize: "100%", gridTemplateColumns: "minmax(0, 1fr)", justifyItems: "center" }}>
+      <fx.SignalOrb variant="dots" state={states[at % states.length]!} level={level} size={150} />
+      <button type="button" onClick={() => setAt(at + 1)}>
+        {states[at % states.length]}
+      </button>
+      <label>
+        Pegel <input type="range" min={0} max={1} step={0.05} value={level} onChange={(event) => setLevel(Number(event.target.value))} />
+      </label>
+      <fx.VoiceGlow active level={level} className="fill">
+        <fx.PromptBar label="Nachricht" placeholder="Sag was" value={text} onChange={setText} onSubmit={() => setText("")} />
+      </fx.VoiceGlow>
+    </div>
+  );
+}
+
 export const micro: Group = {
   title: "Micro",
   blocks: [
@@ -285,5 +307,6 @@ export const micro: Group = {
     { name: "Hinweise", note: "WarmTooltip und FocusLens.", render: () => <Hints /> },
     { name: "Agenten", note: "AgentGate, AgentRelay, CallChip.", render: () => <Agents /> },
     { name: "Chat", note: "RefineFrame, RewriteDiff, VoicePill, PromptBar (tipp Fa, dann Tab).", render: () => <Chat /> },
+    { name: "Punktschwarm", note: "SignalOrb variant=dots je Status, VoiceGlow folgt dem Pegel.", render: () => <OrbAndGlow /> },
   ],
 };
