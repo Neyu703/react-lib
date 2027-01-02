@@ -2,15 +2,10 @@ import { useEffect, useRef } from "react";
 
 import type { RulerDialContract } from "../../shared/contracts.js";
 import { RULER_GAP, TAP_SLOP, rulerKey, ticksAround, useRulerDial } from "../../shared/useRulerDial.js";
-import { reducedMotion } from "../../effects/ticker.js";
-import { motionMs } from "../hooks/useFlip.js";
+import { isStill } from "../hooks/isStill.js";
 
 /** From this wheel delta on an event is one notch; smaller ones add up to it. */
 const WHEEL_STEP = 40;
-
-/** Reduced motion, or the app has switched the motion off (without the lib tokens `--motion` is undefined). */
-const isStill = (): boolean =>
-  reducedMotion() || (motionMs() === 0 && getComputedStyle(document.documentElement).getPropertyValue("--motion") !== "");
 
 /**
  * A number ruler under a fixed needle: swipe it, and it coasts on and locks into a number; the needle leans with the

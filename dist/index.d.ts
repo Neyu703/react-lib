@@ -56,6 +56,8 @@ export { MODIFIER_EFFECTS, RARITY_TIERS, shades } from './effects/presets.js';
 export type { EffectLook, EffectPattern, EffectPreset, EffectShape, MarkPattern } from './effects/types.js';
 export { Stepper, type StepperProps } from './web/inputs/Stepper.js';
 export { RulerDial } from './web/inputs/RulerDial.js';
+export { CompareSlider } from './web/inputs/CompareSlider.js';
+export { MorphMenu } from './web/overlays/MorphMenu.js';
 export { useInputBuffer, type InputBufferOptions } from './shared/useInputBuffer.js';
 export { SelectionCheckbox, type SelectionCheckboxProps } from './web/inputs/SelectionCheckbox.js';
 export { BulkBar, type BulkBarProps } from './web/layout/BulkBar.js';

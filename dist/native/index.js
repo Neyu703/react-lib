@@ -25,6 +25,8 @@ export { Spinner } from "./Spinner.js";
 export { StatGrid, StatTile } from "./StatTile.js";
 export { StatusPill } from "./StatusPill.js";
 export { RulerDial } from "./RulerDial.js";
+export { CompareSlider } from "./CompareSlider.js";
+export { MorphMenu } from "./MorphMenu.js";
 export { Stepper } from "./Stepper.js";
 export { Switch } from "./Switch.js";
 export { UndoBar } from "./UndoBar.js";

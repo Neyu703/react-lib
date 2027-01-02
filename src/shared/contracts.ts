@@ -301,3 +301,39 @@ export interface BulkBarContract {
   countText?: (count: number) => string;
   clearLabel?: string;
 }
+
+export interface CompareSliderContract {
+  /** Accessible name of the handle. */
+  label: string;
+  /** Shown left of the line, usually an image that fills the width. */
+  before: ReactNode;
+  /** Shown right of the line; it gives the slider its size, so `before` should have the same shape. */
+  after: ReactNode;
+  /** Share of `before` that is visible, 0 to 100. */
+  value: number;
+  onChange: (value: number) => void;
+  beforeLabel?: string;
+  afterLabel?: string;
+  disabled?: boolean;
+  id?: string;
+}
+
+export interface MorphMenuItem {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  disabled?: boolean;
+  /** For destructive entries. */
+  danger?: boolean;
+}
+
+export interface MorphMenuContract {
+  /** Text of the button, e.g. "Erstellen". */
+  label: string;
+  items: readonly MorphMenuItem[];
+  onSelect: (id: string) => void;
+  /** Replaces the plus, which turns into a cross while the menu is open. */
+  icon?: ReactNode;
+  disabled?: boolean;
+  id?: string;
+}

@@ -12,3 +12,10 @@ export const OPTIONS = [
   ["week", "Woche"],
   ["month", "Monat"],
 ] as const;
+
+export const MENU = [
+  { id: "ordner", label: "Ordner" },
+  { id: "dokument", label: "Dokument" },
+  { id: "import", label: "Importieren", disabled: true },
+  { id: "loeschen", label: "Alles löschen", danger: true },
+];

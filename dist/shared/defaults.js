@@ -7,6 +7,8 @@ export const LESS = "Weniger";
 export const MORE = "Mehr";
 export const FOLD = "Ein- oder ausklappen";
 export const CLEAR_SELECTION = "Auswahl aufheben";
+export const BEFORE = "Vorher";
+export const AFTER = "Nachher";
 export const countPicked = (count) => `${count} ausgewählt`;
 /** Below this width a `Sheet` sits at the bottom edge, within reach of the thumb. */
 export const SHEET_MAX_WIDTH = 600;

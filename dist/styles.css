@@ -3739,6 +3739,299 @@ label.float > .select {
     background: Highlight;
   }
 }
+.compare {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  border-radius: var(--radius-card, 12px);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+.compare[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.compare img,
+.compare video {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+.compare-before {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-card, light-dark(#fff, #1c1c1e));
+}
+.compare-before img,
+.compare-before video {
+  height: 100%;
+  object-fit: cover;
+}
+
+.compare-label {
+  position: absolute;
+  top: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.compare-label[data-side=before] {
+  left: 8px;
+}
+.compare-label[data-side=after] {
+  right: 8px;
+}
+
+.compare-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.7));
+}
+.compare-line polyline {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3px;
+}
+
+.compare-handle {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #15233a;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
+  transition: scale var(--motion, 0.12s) var(--motion-ease, ease-out);
+}
+.compare-handle::before {
+  content: "‹ ›";
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.compare-handle:focus-visible {
+  outline: 3px solid var(--tint, light-dark(#005bbb, #0a84ff));
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .compare:where(:hover):not([data-disabled]) .compare-handle {
+    scale: 1.08;
+  }
+}
+.compare[data-dragging] .compare-handle {
+  scale: 0.94;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-handle {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .compare-line polyline {
+    stroke: CanvasText;
+  }
+  .compare-handle {
+    border: 2px solid ButtonText;
+  }
+}
+.morph-menu {
+  --morph-time: var(--motion, 0.26s);
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+.morph-menu[data-open] {
+  z-index: 50;
+}
+
+.morph-menu-size,
+.morph-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 8px 18px 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.morph-menu-size {
+  visibility: hidden;
+  border: 1px solid transparent;
+}
+
+.morph-menu-surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 1.375rem;
+  background: var(--tint, light-dark(#005bbb, #0a84ff));
+  color: var(--on-tint, #fff);
+  transition: width var(--morph-time) var(--motion-ease, ease-out), height var(--morph-time) var(--motion-ease, ease-out), border-radius var(--morph-time) var(--motion-ease, ease-out), background-color var(--morph-time), color var(--morph-time), box-shadow var(--morph-time);
+}
+.morph-menu-surface:has(.morph-menu-trigger:focus-visible) {
+  outline: 2px solid var(--tint, light-dark(#005bbb, #0a84ff));
+  outline-offset: 2px;
+}
+
+.morph-menu[data-up] .morph-menu-surface {
+  top: auto;
+  bottom: 0;
+  flex-direction: column-reverse;
+}
+
+.morph-menu[data-end] .morph-menu-surface {
+  right: 0;
+  left: auto;
+  align-items: flex-end;
+}
+
+.morph-menu[data-open] .morph-menu-surface {
+  border-color: var(--separator, light-dark(#c9ced8, #48484a));
+  border-radius: 14px;
+  background: var(--bg-card, light-dark(#fff, #1c1c1e));
+  color: var(--label, light-dark(#15233a, #fff));
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.morph-menu-trigger {
+  flex: none;
+  align-self: stretch;
+  min-height: calc(2.75rem - 2px);
+  padding-block: 7px;
+  padding-inline: 14px 18px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.morph-menu-trigger:focus-visible {
+  outline: none;
+}
+.morph-menu-trigger:disabled {
+  cursor: not-allowed;
+}
+
+.morph-menu:has(> .morph-menu-surface > .morph-menu-trigger:disabled) {
+  opacity: 0.45;
+}
+
+.morph-menu-icon {
+  display: inline-flex;
+  flex: none;
+  transition: rotate var(--morph-time) var(--motion-ease, ease-out);
+}
+
+.morph-menu[data-open] .morph-menu-icon[data-turns] {
+  rotate: 45deg;
+}
+
+.morph-menu-list {
+  visibility: hidden;
+  flex: none;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 12rem;
+  max-width: min(20rem, 90vw);
+  max-height: min(20rem, 60svh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 6px 6px;
+  opacity: 0;
+  transition: opacity var(--morph-time), visibility 0s var(--morph-time);
+}
+.morph-menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--label, light-dark(#15233a, #fff));
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.morph-menu-list button[data-danger] {
+  color: var(--red, light-dark(#b3261e, #ff7a76));
+}
+@media (hover: hover) and (pointer: fine) {
+  .morph-menu-list button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--tint, #005bbb) 16%, transparent);
+  }
+}
+.morph-menu-list button:focus-visible {
+  outline: 2px solid var(--tint, light-dark(#005bbb, #0a84ff));
+  outline-offset: -2px;
+}
+.morph-menu-list button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--tint, #005bbb) 28%, transparent);
+}
+.morph-menu-list button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.morph-menu[data-open] .morph-menu-list {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity var(--morph-time), visibility 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .morph-menu:not([data-open]) .morph-menu-surface:has(.morph-menu-trigger:hover:not(:disabled)) {
+    filter: brightness(1.08);
+  }
+}
+.morph-menu:not([data-open]) .morph-menu-surface:has(.morph-menu-trigger:active:not(:disabled)) {
+  scale: 0.97;
+}
+
+@media (pointer: coarse) {
+  .morph-menu-list button {
+    min-height: 2.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .morph-menu {
+    --morph-time: 0s;
+  }
+}
+@media (forced-colors: active) {
+  .morph-menu-surface {
+    border-color: ButtonText;
+  }
+}
 .number-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

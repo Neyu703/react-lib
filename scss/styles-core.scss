@@ -32,6 +32,8 @@
 @use "modules/admin-console";
 @use "inputs/stepper";
 @use "inputs/ruler-dial";
+@use "inputs/compare-slider";
+@use "overlays/morph-menu";
 @use "inputs/number-field";
 @use "inputs/file-drop";
 @use "display/empty-state";

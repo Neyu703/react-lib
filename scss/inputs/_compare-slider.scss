@@ -1,0 +1,127 @@
+// CompareSlider: two pictures on top of each other with a bending line between them. Vertical swipes scroll the page.
+.compare {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  border-radius: var(--radius-card, 12px);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+
+  &[data-disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  img,
+  video {
+    display: block;
+    width: 100%;
+    pointer-events: none;
+  }
+}
+
+.compare-before {
+  position: absolute;
+  inset: 0;
+  // opaque, so that a picture with gaps does not show the other one through
+  background: var(--bg-card, light-dark(#fff, #1c1c1e));
+
+  img,
+  video {
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.compare-label {
+  position: absolute;
+  top: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.65);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  &[data-side="before"] {
+    left: 8px;
+  }
+
+  &[data-side="after"] {
+    right: 8px;
+  }
+}
+
+// white with a dark edge: readable on any picture, in both themes
+.compare-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.7));
+
+  polyline {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 3px;
+  }
+}
+
+.compare-handle {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #15233a;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.45);
+  transform: translate(-50%, -50%);
+  transition: scale var(--motion, 0.12s) var(--motion-ease, ease-out);
+
+  &::before {
+    content: "‹ ›";
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--tint, light-dark(#005bbb, #0a84ff));
+    outline-offset: 2px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .compare:where(:hover):not([data-disabled]) .compare-handle {
+    scale: 1.08;
+  }
+}
+
+.compare[data-dragging] .compare-handle {
+  scale: 0.94;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-handle {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .compare-line polyline {
+    stroke: CanvasText;
+  }
+
+  .compare-handle {
+    border: 2px solid ButtonText;
+  }
+}

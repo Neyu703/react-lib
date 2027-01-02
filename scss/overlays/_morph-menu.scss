@@ -1,0 +1,205 @@
+// MorphMenu: a button whose own surface stretches into its menu
+.morph-menu {
+  --morph-time: var(--motion, 0.26s);
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+
+  &[data-open] {
+    z-index: 50;
+  }
+}
+
+.morph-menu-size,
+.morph-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 8px 18px 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.morph-menu-size {
+  visibility: hidden;
+  border: 1px solid transparent;
+}
+
+.morph-menu-surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 1.375rem;
+  background: var(--tint, light-dark(#005bbb, #0a84ff));
+  color: var(--on-tint, #fff);
+  transition:
+    width var(--morph-time) var(--motion-ease, ease-out),
+    height var(--morph-time) var(--motion-ease, ease-out),
+    border-radius var(--morph-time) var(--motion-ease, ease-out),
+    background-color var(--morph-time),
+    color var(--morph-time),
+    box-shadow var(--morph-time);
+
+  // the focus ring of the button sits inside, where `overflow: hidden` keeps it
+  &:has(.morph-menu-trigger:focus-visible) {
+    outline: 2px solid var(--tint, light-dark(#005bbb, #0a84ff));
+    outline-offset: 2px;
+  }
+}
+
+.morph-menu[data-up] .morph-menu-surface {
+  top: auto;
+  bottom: 0;
+  flex-direction: column-reverse;
+}
+
+.morph-menu[data-end] .morph-menu-surface {
+  right: 0;
+  left: auto;
+  align-items: flex-end;
+}
+
+.morph-menu[data-open] .morph-menu-surface {
+  border-color: var(--separator, light-dark(#c9ced8, #48484a));
+  border-radius: 14px;
+  background: var(--bg-card, light-dark(#fff, #1c1c1e));
+  color: var(--label, light-dark(#15233a, #fff));
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+
+.morph-menu-trigger {
+  flex: none;
+  align-self: stretch;
+  min-height: calc(2.75rem - 2px);
+  padding-block: 7px;
+  padding-inline: 14px 18px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none; // drawn on the surface
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.morph-menu:has(> .morph-menu-surface > .morph-menu-trigger:disabled) {
+  opacity: 0.45;
+}
+
+.morph-menu-icon {
+  display: inline-flex;
+  flex: none;
+  transition: rotate var(--morph-time) var(--motion-ease, ease-out);
+}
+
+.morph-menu[data-open] .morph-menu-icon[data-turns] {
+  rotate: 45deg;
+}
+
+.morph-menu-list {
+  visibility: hidden;
+  flex: none;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 12rem;
+  max-width: min(20rem, 90vw);
+  max-height: min(20rem, 60svh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 6px 6px;
+  opacity: 0;
+  transition:
+    opacity var(--morph-time),
+    visibility 0s var(--morph-time);
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--label, light-dark(#15233a, #fff));
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &[data-danger] {
+      color: var(--red, light-dark(#b3261e, #ff7a76));
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--tint, #005bbb) 16%, transparent);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tint, light-dark(#005bbb, #0a84ff));
+      outline-offset: -2px;
+    }
+
+    &:active:not(:disabled) {
+      background: color-mix(in srgb, var(--tint, #005bbb) 28%, transparent);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.morph-menu[data-open] .morph-menu-list {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity var(--morph-time),
+    visibility 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .morph-menu:not([data-open]) .morph-menu-surface:has(.morph-menu-trigger:hover:not(:disabled)) {
+    filter: brightness(1.08);
+  }
+}
+
+.morph-menu:not([data-open]) .morph-menu-surface:has(.morph-menu-trigger:active:not(:disabled)) {
+  scale: 0.97;
+}
+
+@media (pointer: coarse) {
+  .morph-menu-list button {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morph-menu {
+    --morph-time: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  .morph-menu-surface {
+    border-color: ButtonText;
+  }
+}

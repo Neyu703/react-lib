@@ -5,7 +5,7 @@ import { Text, TextInput, View } from "react-native";
 import * as native from "../../src/native/index.js";
 import { nativeColors } from "../../src/native/palettes.js";
 import { effectiveMode, findPalette, useSystemDark } from "../../src/modules/theme/index.js";
-import { Live, OPTIONS } from "./shared.js";
+import { Live, MENU, OPTIONS } from "./shared.js";
 import { useGallerySelector } from "./store.js";
 
 /** Paints the native examples in the palette of the page. */
@@ -153,6 +153,20 @@ export const NATIVE_EXAMPLES: Record<string, () => ReactNode> = {
     </Live>
   ),
   RulerDial: () => <Live start={40}>{(value, set) => <native.RulerDial label="Gewicht" value={value} onChange={set} />}</Live>,
+  CompareSlider: () => (
+    <Live start={50}>
+      {(value, set) => (
+        <native.CompareSlider
+          label="Bearbeitung vergleichen"
+          value={value}
+          onChange={set}
+          before={<View style={{ height: 160, backgroundColor: "#5b606b" }} />}
+          after={<View style={{ height: 160, backgroundColor: "#0b3d7a" }} />}
+        />
+      )}
+    </Live>
+  ),
+  MorphMenu: () => row(<native.MorphMenu label="Erstellen" items={MENU} onSelect={() => undefined} />),
   Stepper: () => <Live start={4}>{(value, set) => row(<native.Stepper label="Menge" value={value} onChange={set} min={0} max={99} />)}</Live>,
   NumberField: () => (
     <Live<number | null> start={12.5}>{(value, set) => <native.NumberField label="Gewicht" value={value} onChange={set} min={0} max={100} unit="kg" />}</Live>

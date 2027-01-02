@@ -5,7 +5,7 @@ import * as lib from "../../src/index.js";
 import { createI18n, LanguageSwitcher } from "../../src/i18n/index.js";
 import * as messages from "../../src/messages/index.js";
 import { ShaderBackground, sceneOfDay } from "../../src/backgrounds/index.js";
-import { Live, OPTIONS } from "./shared.js";
+import { Live, MENU, OPTIONS } from "./shared.js";
 import { adminConsole, modeSet, paletteSet, useGalleryDispatch, useGallerySelector } from "./store.js";
 
 /** Calls of helpers with their real results. */
@@ -20,6 +20,9 @@ const calls = (...lines: [string, unknown][]): ReactNode => (
 );
 
 const row = (children: ReactNode): ReactNode => <div className="row">{children}</div>;
+
+const scene = (sky: string, ground: string): string =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="640" height="400"><path fill="${sky}" d="M0 0h320v200H0z"/><circle fill="#ffd166" cx="240" cy="55" r="24"/><path fill="${ground}" d="M0 200l90-110 60 70 50-40 120 80z"/></svg>`)}`;
 
 const picture = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="128" height="128" shape-rendering="crispEdges"><path fill="#888" d="M6 2h4v2H9v3h2v1h1v5h-1v1H5v-1H4V8h1V7h2V4H6z"/><path fill="#ddd" d="M5 9h6v4H5z"/></svg>',
@@ -341,6 +344,23 @@ export const EXAMPLES: Record<string, () => ReactNode> = {
   ),
   RulerDial: () => <Live start={40}>{(value, set) => <lib.RulerDial label="Gewicht" value={value} onChange={set} format={(kg) => `${kg} kg`} />}</Live>,
   Stepper: () => <Live start={3}>{(value, set) => <lib.Stepper label="Anzahl" value={value} min={0} max={10} onChange={set} />}</Live>,
+  CompareSlider: () => (
+    <Live start={50}>
+      {(value, set) => <lib.CompareSlider label="Bearbeitung vergleichen" value={value} onChange={set} before={<img src={scene("#8a8f99", "#5b606b")} alt="unbearbeitet" />} after={<img src={scene("#4aa3ff", "#0b3d7a")} alt="bearbeitet" />} />}
+    </Live>
+  ),
+  MorphMenu: () => (
+    <Live start="">
+      {(picked, set) =>
+        row(
+          <>
+            <lib.MorphMenu label="Erstellen" items={MENU} onSelect={set} />
+            <span>{picked}</span>
+          </>,
+        )
+      }
+    </Live>
+  ),
   NumberField: () => (
     <Live<number | null> start={72.5}>
       {(value, set) => <lib.NumberField label="Gewicht (30 bis 250)" value={value} onChange={set} min={30} max={250} step={0.5} unit="kg" />}

@@ -55,6 +55,8 @@ export { EffectImage } from './web/display/EffectImage.js';
 export { MODIFIER_EFFECTS, RARITY_TIERS, shades } from './effects/presets.js';
 export { Stepper } from './web/inputs/Stepper.js';
 export { RulerDial } from './web/inputs/RulerDial.js';
+export { CompareSlider } from './web/inputs/CompareSlider.js';
+export { MorphMenu } from './web/overlays/MorphMenu.js';
 export { useInputBuffer } from './shared/useInputBuffer.js';
 export { SelectionCheckbox } from './web/inputs/SelectionCheckbox.js';
 export { BulkBar } from './web/layout/BulkBar.js';
