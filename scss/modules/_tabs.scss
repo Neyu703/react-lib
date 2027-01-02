@@ -92,6 +92,30 @@
   }
 }
 
+// `slide="elastic"`: the leading edge runs ahead, the trailing one follows, so the mark stretches and pulls together
+.tabs-elastic .tabs-indicator {
+  --tabs-run: var(--motion, 0.22s);
+
+  &[data-ready] {
+    transition:
+      right var(--tabs-run) var(--motion-ease-in-out, ease),
+      left var(--tabs-run) var(--motion-ease-in-out, ease) calc(var(--tabs-run) * 0.7);
+  }
+
+  &[data-ready][data-dir="back"] {
+    transition:
+      left var(--tabs-run) var(--motion-ease-in-out, ease),
+      right var(--tabs-run) var(--motion-ease-in-out, ease) calc(var(--tabs-run) * 0.7);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-ready],
+    &[data-ready][data-dir="back"] {
+      transition: none;
+    }
+  }
+}
+
 // Folder tabs: the selected tab and the panel are one surface with one 1px edge. The surface is the indicator,
 // so it glides from tab to tab; the labels lie above it.
 .tabs-folder {

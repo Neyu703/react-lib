@@ -2554,6 +2554,21 @@ label.float > .select {
   }
 }
 
+.tabs-elastic .tabs-indicator {
+  --tabs-run: var(--motion, 0.22s);
+}
+.tabs-elastic .tabs-indicator[data-ready] {
+  transition: right var(--tabs-run) var(--motion-ease-in-out, ease), left var(--tabs-run) var(--motion-ease-in-out, ease) calc(var(--tabs-run) * 0.7);
+}
+.tabs-elastic .tabs-indicator[data-ready][data-dir=back] {
+  transition: left var(--tabs-run) var(--motion-ease-in-out, ease), right var(--tabs-run) var(--motion-ease-in-out, ease) calc(var(--tabs-run) * 0.7);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabs-elastic .tabs-indicator[data-ready], .tabs-elastic .tabs-indicator[data-ready][data-dir=back] {
+    transition: none;
+  }
+}
+
 .tabs-folder {
   --folder-radius: 8px;
   gap: 0;
@@ -3632,6 +3647,98 @@ label.float > .select {
   border-radius: 4px;
 }
 
+.ruler-dial {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  padding: 10px 0 8px;
+  border: 1px solid var(--separator, light-dark(#c9ced8, #48484a));
+  border-radius: var(--radius-card, 12px);
+  background: var(--bg-card, light-dark(#fff, #1c1c1e));
+  color: var(--label, light-dark(#15233a, #fff));
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.ruler-dial:active {
+  cursor: grabbing;
+}
+.ruler-dial:focus-visible {
+  outline: 2px solid var(--tint, light-dark(#005bbb, #0a84ff));
+  outline-offset: 2px;
+}
+.ruler-dial[aria-disabled=true] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ruler-dial-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.ruler-dial-scale {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.ruler-dial-tick {
+  position: absolute;
+  top: 6px;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--label-tertiary, light-dark(rgba(60, 60, 67, 0.3019607843), rgba(235, 235, 245, 0.3019607843)));
+}
+.ruler-dial-tick[data-major] {
+  height: 18px;
+  background: var(--label-secondary, light-dark(rgba(60, 60, 67, 0.7803921569), rgba(235, 235, 245, 0.6)));
+}
+.ruler-dial-tick span {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--label-secondary, light-dark(rgba(60, 60, 67, 0.7803921569), rgba(235, 235, 245, 0.6)));
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ruler-dial-needle {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 28px;
+  border-radius: 2px;
+  background: var(--tint, light-dark(#005bbb, #0a84ff));
+  transform-origin: 50% 100%;
+  transition: rotate var(--motion, 0.15s) var(--motion-ease, ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruler-dial-needle {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .ruler-dial-tick {
+    background: CanvasText;
+  }
+  .ruler-dial-needle {
+    background: Highlight;
+  }
+}
 .number-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

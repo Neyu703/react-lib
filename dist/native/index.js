@@ -24,6 +24,7 @@ export { Loading, Skeleton, SkeletonGrid, SkeletonLines } from "./Skeleton.js";
 export { Spinner } from "./Spinner.js";
 export { StatGrid, StatTile } from "./StatTile.js";
 export { StatusPill } from "./StatusPill.js";
+export { RulerDial } from "./RulerDial.js";
 export { Stepper } from "./Stepper.js";
 export { Switch } from "./Switch.js";
 export { UndoBar } from "./UndoBar.js";
