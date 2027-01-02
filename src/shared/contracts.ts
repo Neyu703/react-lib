@@ -225,6 +225,22 @@ export interface CollapsibleContract {
   children: ReactNode;
 }
 
+export interface RulerDialContract {
+  /** Accessible name. */
+  label: string;
+  value: number;
+  /** Called for every number the ruler passes. */
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  /** Every how many steps a long, labelled tick stands. */
+  major?: number;
+  disabled?: boolean;
+  id?: string;
+  format?: (value: number) => string;
+}
+
 export interface StepperContract {
   /** Accessible name of the value. */
   label: string;

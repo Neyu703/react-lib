@@ -23,8 +23,9 @@ export interface TabsProps {
     className?: string;
     /** `folder`: the active tab is a surface that flows into the panel below (`.tabs-panel`) and glides between the tabs. Horizontal bars only. */
     variant?: "line" | "folder";
-    /** The mark under the active tab glides to the next one. Horizontal `line` bars only. */
-    slide?: boolean;
+    /** The mark under the active tab glides to the next one; `elastic`: it stretches to the new tab first and then
+     *  pulls itself together. Horizontal bars only; folder tabs always glide. */
+    slide?: boolean | "elastic";
     /** Auswahl einer bereits von der App gesteuerten Navigation. */
     activeTab?: string;
     onTabChange?: (id: string) => void;

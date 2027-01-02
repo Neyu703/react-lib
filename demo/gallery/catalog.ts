@@ -39,6 +39,7 @@ export const CATALOG: Category[] = [
       entry("Segmented", "Gleich breite Optionen mit gleitendem Daumen.", "Segmented"),
       entry("Switch", "Schalter mit Text.", "Switch"),
       entry("Stepper", "Plus und Minus um eine Zahl.", "Stepper"),
+      entry("RulerDial", "Zahlenlineal zum Wischen, läuft mit Schwung aus.", "RulerDial"),
       entry("NumberField", "Zahl tippen, mit Einheit und Grenzen.", "NumberField parseNumber"),
       entry("FileDrop", "Dateien wählen oder hineinziehen.", "FileDrop acceptsFile"),
       entry("Selection", "Mehrfachauswahl mit Sammelaktionen.", "SelectionCheckbox BulkBar selectionState toggleSelected toggleAllSelected"),

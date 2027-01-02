@@ -7,14 +7,30 @@ export function useTabIndicator(
   list: RefObject<HTMLElement | null>,
   indicator: RefObject<HTMLElement | null>,
   enabled: boolean,
+  elastic: boolean,
   layout: string,
 ): void {
   const place = useCallback((): void => {
     const tab = list.current!.querySelector<HTMLElement>('[aria-selected="true"]');
     const mark = indicator.current!;
-    mark.style.width = `${tab?.offsetWidth ?? 0}px`;
-    mark.style.transform = `translateX(${tab?.offsetLeft ?? 0}px)`;
-  }, [list, indicator]);
+    const left = tab?.offsetLeft ?? 0;
+    const width = tab?.offsetWidth ?? 0;
+    if (!elastic) {
+      mark.style.right = "";
+      mark.style.left = "";
+      mark.style.width = `${width}px`;
+      mark.style.transform = `translateX(${left}px)`;
+      return;
+    }
+    // Both edges are placed on their own, so that the styles can let the leading one run ahead
+    const before = Number.parseFloat(mark.style.left);
+    if (left !== before) mark.dataset.dir = left < before ? "back" : "forward";
+    mark.style.width = "";
+    mark.style.transform = "";
+    mark.style.left = `${left}px`;
+    // Negative past the visible part of a scrolled bar, which is fine
+    mark.style.right = `${list.current!.clientWidth - left - width}px`;
+  }, [list, indicator, elastic]);
 
   useLayoutEffect(() => {
     if (enabled) place();

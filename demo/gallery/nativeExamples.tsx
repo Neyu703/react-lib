@@ -152,6 +152,7 @@ export const NATIVE_EXAMPLES: Record<string, () => ReactNode> = {
       )}
     </Live>
   ),
+  RulerDial: () => <Live start={40}>{(value, set) => <native.RulerDial label="Gewicht" value={value} onChange={set} />}</Live>,
   Stepper: () => <Live start={4}>{(value, set) => row(<native.Stepper label="Menge" value={value} onChange={set} min={0} max={99} />)}</Live>,
   NumberField: () => (
     <Live<number | null> start={12.5}>{(value, set) => <native.NumberField label="Gewicht" value={value} onChange={set} min={0} max={100} unit="kg" />}</Live>

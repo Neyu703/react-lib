@@ -339,6 +339,7 @@ export const EXAMPLES: Record<string, () => ReactNode> = {
       )}
     </Live>
   ),
+  RulerDial: () => <Live start={40}>{(value, set) => <lib.RulerDial label="Gewicht" value={value} onChange={set} format={(kg) => `${kg} kg`} />}</Live>,
   Stepper: () => <Live start={3}>{(value, set) => <lib.Stepper label="Anzahl" value={value} min={0} max={10} onChange={set} />}</Live>,
   NumberField: () => (
     <Live<number | null> start={72.5}>
@@ -371,7 +372,7 @@ export const EXAMPLES: Record<string, () => ReactNode> = {
     <lib.Tabs
       group="gallery-demo"
       label="Bereiche"
-      slide
+      slide="elastic"
       tabs={[
         { id: "general", label: "Allgemein" },
         { id: "log", label: "Protokoll", badge: 3 },

@@ -35,10 +35,11 @@ export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal
   const horizontal = orientation === "horizontal";
   const folder = horizontal && variant === "folder";
   // folder tabs always glide, the underline only on request
-  const sliding = horizontal && (slide || folder);
+  const sliding = horizontal && (slide !== false || folder);
+  const elastic = sliding && slide === "elastic";
   const list = useRef<HTMLDivElement>(null);
   const indicator = useRef<HTMLSpanElement>(null);
-  useTabIndicator(list, indicator, sliding, JSON.stringify([variant, tabs.map((tab) => tab.id)]));
+  useTabIndicator(list, indicator, sliding, elastic, JSON.stringify([variant, tabs.map((tab) => tab.id)]));
   const select = (id: string): void => {
     if (activeTab === undefined) dispatch(tabSelected({ group, tab: id }));
     onTabChange?.(id);
@@ -64,7 +65,7 @@ export function Tabs({ group, tabs, defaultTab, label, orientation = "horizontal
       role="tablist"
       aria-label={label}
       aria-orientation={orientation}
-      className={["tabs", folder ? "tabs-folder" : "", sliding ? "tabs-slide" : "", className ?? ""]
+      className={["tabs", folder ? "tabs-folder" : "", sliding ? "tabs-slide" : "", elastic ? "tabs-elastic" : "", className ?? ""]
         .filter(Boolean)
         .join(" ")}
     >

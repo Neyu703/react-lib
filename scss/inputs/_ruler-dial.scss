@@ -1,0 +1,100 @@
+// RulerDial: a number ruler that moves under a fixed needle. Vertical swipes still scroll the page.
+.ruler-dial {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  padding: 10px 0 8px;
+  border: 1px solid var(--separator, light-dark(#c9ced8, #48484a));
+  border-radius: var(--radius-card, 12px);
+  background: var(--bg-card, light-dark(#fff, #1c1c1e));
+  color: var(--label, light-dark(#15233a, #fff));
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint, light-dark(#005bbb, #0a84ff));
+    outline-offset: 2px;
+  }
+
+  &[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.ruler-dial-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.ruler-dial-scale {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.ruler-dial-tick {
+  position: absolute;
+  top: 6px;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--label-tertiary, light-dark(#3c3c434d, #ebebf54d));
+
+  &[data-major] {
+    height: 18px;
+    background: var(--label-secondary, light-dark(#3c3c43c7, #ebebf599));
+  }
+
+  span {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    translate: -50% 0;
+    color: var(--label-secondary, light-dark(#3c3c43c7, #ebebf599));
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.ruler-dial-needle {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 28px;
+  border-radius: 2px;
+  background: var(--tint, light-dark(#005bbb, #0a84ff));
+  transform-origin: 50% 100%;
+  transition: rotate var(--motion, 0.15s) var(--motion-ease, ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruler-dial-needle {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ruler-dial-tick {
+    background: CanvasText;
+  }
+
+  .ruler-dial-needle {
+    background: Highlight;
+  }
+}
